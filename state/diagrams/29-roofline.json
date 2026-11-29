@@ -5,7 +5,7 @@
     {
       "id": "bandwidth-roof-loglog",
       "title": "The 3,350 GB/s roof, with model ceilings on it",
-      "caption": "The bandwidth roof is 3,350 GB/s divided by the bytes read per token, so attainable throughput falls as the read grows. Every point is computed from that number; none is measured. A 70B model at FP16 reads 140 GB and tops out at 23.9 tok/s, at four bits 35 GB and 95.7; a 7B model at FP16 14 GB and 239, at four bits 3.5 GB and 957; GPT-3 at FP16 350 GB and 9.57. The roof line is sampled at 4, 8, 16, 32, 64, 128 and 256 GB per token, each sample 3,350 ÷ that read, and it enters the plot at 837.5 tokens per second.",
+      "caption": "The bandwidth roof is 3,350 GB/s divided by the bytes read per token, so attainable throughput falls as the read grows. Every point is computed from that number; none is measured. A 70B model at FP16 reads 140 GB and tops out at 23.9 tok/s, at four bits 35 GB and 95.7; a 7B model at FP16 14 GB and 239, at four bits 3.5 GB and 957; GPT-3 at FP16 350 GB and 9.57. The roof line is sampled at 4, 8, 16, 32, 64, 128 and 256 GB per token, each sample 3,350 ÷ that read, and it enters the plot at 837.5 tokens per second.\n\nThe roof assumes one read of every byte per token; batching reuses each read across B rows and moves a point right. The H100 ridge point is 295 FLOPs per byte, roughly three hundred times the intensity of a decode step, so no compute roof appears in this window. The points are ceilings, not predictions: a real kernel reaches a fraction of peak bandwidth, and KV traffic and collectives share the same bus.",
       "alt": "A log-log plot. The x axis is gigabytes read per token from 1 to 10,000; the y axis is tokens per second from 1 to 1,000. A descending straight line labelled 3,350 GB/s roof enters at 837.5 tokens per second for 4 GB and passes through 209.4 at 16 GB and 13.1 at 256 GB. Five points sit on it: 7B four-bit at 3.5 GB and 957 tokens per second; 7B FP16 at 14 GB and 239; 70B four-bit at 35 GB and 95.7; 70B FP16 at 140 GB and 23.9; GPT-3 FP16 at 350 GB and 9.57.",
       "anchor": "the-roofline-model-and-decode-s-intensity",
       "kind": "logaxes",
@@ -82,7 +82,6 @@
         ],
         "x_label": "GB read per token (log)",
         "y_label": "tokens/s (log)",
-        "note": "The roof assumes one read of every byte per token; batching reuses each read across B rows and moves a point right. The H100 ridge point is 295 FLOPs per byte, roughly three hundred times the intensity of a decode step, so no compute roof appears in this window. The points are ceilings, not predictions: a real kernel reaches a fraction of peak bandwidth, and KV traffic and collectives share the same bus.",
         "parts": {
           "series": [
             "roof",
@@ -151,7 +150,7 @@
     {
       "id": "step-budget-two-term-fit",
       "title": "The step read: 35 GB shared, 32.77 GB per stream",
-      "caption": "A read budget rather than a fit. One pass over the weights serves every row, so the weight term is fixed at 35 GB for 70B at four bits; the KV cache is re-read for each stream, so each stream adds 100,000 × 327,680 = 32,768,000,000 bytes at a 100,000-token context. Four streams add 4 × 32,768,000,000 = 131,072,000,000 bytes, so the KV term grows by 3 × 32,768,000,000 = 98,304,000,000 extra bytes per step on top of the 35 GB weight read. Aggregate throughput rises with the row count; per-stream throughput falls, because the read grows faster than the rows it serves.",
+      "caption": "A read budget rather than a fit. One pass over the weights serves every row, so the weight term is fixed at 35 GB for 70B at four bits; the KV cache is re-read for each stream, so each stream adds 100,000 × 327,680 = 32,768,000,000 bytes at a 100,000-token context. Four streams add 4 × 32,768,000,000 = 131,072,000,000 bytes, so the KV term grows by 3 × 32,768,000,000 = 98,304,000,000 extra bytes per step on top of the 35 GB weight read. Aggregate throughput rises with the row count; per-stream throughput falls, because the read grows faster than the rows it serves.\n\nThe weight term does not grow with batch; the KV term does. At one stream the cache is nearly the whole weight read, at four streams it is nearly four times the weight read. Attention arithmetic grows the same way, so the crossover from bandwidth-bound to compute-bound arrives sooner at long context and large batch.",
       "alt": "Three horizontal bars. The shared weight read is 35 GB. The KV read for one stream at a 100,000-token context is 32.77 GB, from 100,000 × 327,680 bytes. The KV read for four streams is 131.07 GB, from 4 × 32,768,000,000 bytes, nearly four times the weight read while serving four times the rows.",
       "anchor": "what-real-decode-reveals-about-the-step-budget",
       "kind": "bars",
@@ -175,7 +174,6 @@
           }
         ],
         "group": "bytes read per decode step, 70B at 4 bits, 100,000-token context",
-        "note": "The weight term does not grow with batch; the KV term does. At one stream the cache is nearly the whole weight read, at four streams it is nearly four times the weight read. Attention arithmetic grows the same way, so the crossover from bandwidth-bound to compute-bound arrives sooner at long context and large batch.",
         "parts": {
           "bars": [
             "b-weight",

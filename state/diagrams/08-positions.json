@@ -5,7 +5,7 @@
     {
       "id": "sinusoidal-ladder",
       "title": "The sinusoidal ladder: angle per position and frequency",
-      "caption": "A heatmap of the sinusoidal encoding's angle. Each row is a position p, each column a dimension pair i, and the cell is pθ_i mod 2π, where θ_i = 10000^(−2i/d) and the two slots at that pair are its sine and cosine. The geometric ladder is visible as columns of different slope: the fastest pair wraps every 2π positions, the slowest takes about 10000·2π. The angles are illustrative, computed from the chapter's formula for d_model = 512; the chapter prints the formula, the wavelength ladder, and the p = 1 to p = 2 rotation, not this grid.",
+      "caption": "A heatmap of the sinusoidal encoding's angle. Each row is a position p, each column a dimension pair i, and the cell is pθ_i mod 2π, where θ_i = 10000^(−2i/d) and the two slots at that pair are its sine and cosine. The geometric ladder is visible as columns of different slope: the fastest pair wraps every 2π positions, the slowest takes about 10000·2π. The angles are illustrative, computed from the chapter's formula for d_model = 512; the chapter prints the formula, the wavelength ladder, and the p = 1 to p = 2 rotation, not this grid.\n\nAngles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 512 and four pairs. θ_0 = 1, θ_1 = 0.9647, θ_2 = 0.9306, θ_3 = 0.8977; the full ladder runs to a wavelength of about 10000·2π. At p = 1 the pair (sin 1, cos 1) is (0.841, 0.540); the k = 1 rotation [[0.540, 0.841], [−0.841, 0.540]] gives (0.908, −0.415) = (sin 2, cos 2).",
       "alt": "An 8 by 4 matrix of angles in radians. Rows are positions 0 to 7, columns are pairs 0 to 3. Column 0 advances 1 radian per position and wraps from 6 to 0.72 at the last row. Column 1 advances 0.965, column 2 0.931, column 3 0.898. The note prints the offset example: at p = 1 the pair (sin 1, cos 1) is (0.841, 0.540), and the k = 1 rotation gives (0.908, −0.415) = (sin 2, cos 2).",
       "anchor": "sinusoidal-encodings-and-the-offset-property",
       "kind": "matrix",
@@ -70,7 +70,6 @@
         "row_head": "position p",
         "corner": "p",
         "scale": 0.15,
-        "note": "Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 512 and four pairs. θ_0 = 1, θ_1 = 0.9647, θ_2 = 0.9306, θ_3 = 0.8977; the full ladder runs to a wavelength of about 10000·2π. At p = 1 the pair (sin 1, cos 1) is (0.841, 0.540); the k = 1 rotation [[0.540, 0.841], [−0.841, 0.540]] gives (0.908, −0.415) = (sin 2, cos 2).",
         "parts": {
           "cols": [
             "pair-0",
@@ -184,7 +183,7 @@
     {
       "id": "rope-vs-alibi",
       "title": "Two ways to put position into the score",
-      "caption": "RoPE rotates each query/key pair by an angle proportional to position, so the dot product depends only on the offset i − j; the absolute positions cancel. ALiBi adds no positional vector: it subtracts a per-head penalty m_h|i − j|, with eight slopes from 1/2 to 1/256. RoPE's base 10000 is the extension knob; NTK-aware scaling raises it to 20,220 for d = 128 and s = 2, and YaRN multiplies the logits by 0.967 at s = 2 and 0.910 at s = 8.",
+      "caption": "RoPE rotates each query/key pair by an angle proportional to position, so the dot product depends only on the offset i − j; the absolute positions cancel. ALiBi adds no positional vector: it subtracts a per-head penalty m_h|i − j|, with eight slopes from 1/2 to 1/256. RoPE's base 10000 is the extension knob; NTK-aware scaling raises it to 20,220 for d = 128 and s = 2, and YaRN multiplies the logits by 0.967 at s = 2 and 0.910 at s = 8.\n\n ",
       "alt": "Two aligned panels. Left, RoPE: theta_m = 10000 to the minus 2m over d; q at i becomes cos i theta, sin i theta; k at j becomes cos j theta, sin j theta; their dot product is cos of (i minus j) theta; absolute positions cancel; the cached k is already rotated. Right, ALiBi: m_h = 2 to the minus 8h over n; eight heads have slopes 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128 and 1/256; the penalty is m_h times |i minus j|; m = 1/2 gives 50 at 100 tokens, m = 1/256 gives 0.39; there is no positional vector and no base knob.",
       "anchor": "rotary-position-embedding-and-the-scaling-knob",
       "kind": "panels",
@@ -199,8 +198,7 @@
               "q · k = cos((i − j)θ)",
               "absolute positions cancel",
               "cached k is already rotated"
-            ],
-            "note": "Base 10000 is the knob: NTK-aware scaling gives 20,220 at d = 128 and s = 2; YaRN multiplies logits by 0.967 at s = 2 and 0.910 at s = 8."
+            ]
           },
           {
             "title": "ALiBi: subtract m_h |i − j|",
@@ -211,8 +209,7 @@
               "m = 1/2: 50 at 100 tokens",
               "m = 1/256: 0.39 at 100 tokens",
               "no positional vector, no base knob"
-            ],
-            "note": "The penalty grows linearly, so far scores go to negative infinity with no periodic ambiguity."
+            ]
           }
         ],
         "parts": {
@@ -310,7 +307,7 @@
     {
       "id": "kv-admission-ceiling",
       "title": "One reservation, two pool sizes",
-      "caption": "Admission reserves the same 32,786 positions per stream either way: the 32,768-token reply budget plus 16 batch rows plus 2 reserved rows. The equal share of the pool grows with the pool, so the ceiling left for a prompt grows with it. At a quarter pool the share is 65,536 and the ceiling 32,750; at the full window the share is 262,144 and the ceiling 229,358, seven times the first.",
+      "caption": "Admission reserves the same 32,786 positions per stream either way: the 32,768-token reply budget plus 16 batch rows plus 2 reserved rows. The equal share of the pool grows with the pool, so the ceiling left for a prompt grows with it. At a quarter pool the share is 65,536 and the ceiling 32,750; at the full window the share is 262,144 and the ceiling 229,358, seven times the first.\n\n262,144 / 4 = 65,536 and 65,536 − 32,786 = 32,750. 1,048,576 / 4 = 262,144 and 262,144 − 32,786 = 229,358, which is 229,358 / 32,750 ≈ seven times the first ceiling. The reservation does not shrink as the pool grows.",
       "alt": "Grouped horizontal bars at one scale. Top group, pool of 262,144 positions across 4 streams: equal share 65,536, reservation 32,786, ceiling 32,750. Bottom group, pool of 1,048,576 positions: equal share 262,144, the same reservation 32,786, ceiling 229,358. The reservation bar is identical in both groups; only the share and the ceiling move.",
       "anchor": "kv-cache-memory-and-admission",
       "kind": "bars",
@@ -359,7 +356,6 @@
             ]
           }
         ],
-        "note": "262,144 / 4 = 65,536 and 65,536 − 32,786 = 32,750. 1,048,576 / 4 = 262,144 and 262,144 − 32,786 = 229,358, which is 229,358 / 32,750 ≈ seven times the first ceiling. The reservation does not shrink as the pool grows.",
         "parts": {
           "groups": [
             "g-262k",

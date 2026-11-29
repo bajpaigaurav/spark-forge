@@ -5,7 +5,7 @@
     {
       "id": "reservation-versus-paging",
       "title": "Contiguous reservation wastes the tail; paged blocks waste only the last block",
-      "caption": "Orca-style contiguous allocation holds the worst-case share for a sequence's whole life, so a 100-token reply reserves 65,536 positions and leaves 65,436 idle. PagedAttention allocates 16-position blocks on demand: the same request takes seven blocks, 112 positions, with 12 positions of tail waste.",
+      "caption": "Orca-style contiguous allocation holds the worst-case share for a sequence's whole life, so a 100-token reply reserves 65,536 positions and leaves 65,436 idle. PagedAttention allocates 16-position blocks on demand: the same request takes seven blocks, 112 positions, with 12 positions of tail waste.\n\n ",
       "alt": "Two aligned panels. The contiguous panel reserves 65,536 positions per stream from admission, so a 100-token reply leaves 65,436 positions idle for its whole life; the note records that only 20 to 40 percent of reserved KV memory held token state in the vLLM measurements. The paged panel allocates 16-position physical blocks: 100 tokens need seven blocks, 112 positions, and only the last block's 12 positions are wasted.",
       "anchor": "the-worst-case-reservation-and-its-arithmetic",
       "kind": "panels",
@@ -17,8 +17,7 @@
               "65,536 positions per stream, held from admission",
               "a 100-token reply still holds the full share",
               "65,436 positions idle for its whole life"
-            ],
-            "note": "Internal fragmentation. Between 20 and 40 percent of reserved KV memory actually held token state in the vLLM measurements."
+            ]
           },
           {
             "title": "Paged blocks",
@@ -26,8 +25,7 @@
               "16-position physical blocks, allocated on demand",
               "100 tokens take 7 blocks: six full, one with 4 tokens",
               "12 positions of tail waste"
-            ],
-            "note": "External fragmentation collapses to the unused tail of the last block; a growing sequence allocates one more block and writes one more pointer."
+            ]
           }
         ],
         "parts": {
@@ -100,7 +98,7 @@
     {
       "id": "block-table-cow",
       "title": "A block table is the indirection that makes sharing and copy-on-write cheap",
-      "caption": "A 100-token prompt fills seven 16-position blocks whose physical ids are 7, 12, 3, 19, 22, 8, and 41. After B forks, both block tables point at the same blocks with refcount 2; when B writes into logical block 6, the engine copies physical block 41 into free block 55 and drops 41 to refcount 1.",
+      "caption": "A 100-token prompt fills seven 16-position blocks whose physical ids are 7, 12, 3, 19, 22, 8, and 41. After B forks, both block tables point at the same blocks with refcount 2; when B writes into logical block 6, the engine copies physical block 41 into free block 55 and drops 41 to refcount 1.\n\nThe strip is a 64-block window of a pool that holds 262,144 positions, 16 per block. Scattered physical blocks are free placement; the table is what turns them back into a contiguous logical sequence.",
       "alt": "A memory strip showing eight occupied physical block ids scattered across a 64-block window: 7, 12, 3, 19, 22, 8, 41 for request A, and 55 as B's copy. Below it a table maps logical blocks 0 through 6 to those physical blocks with refcount 2, plus logical block 6 for B mapped to physical block 55 with refcount 1.",
       "anchor": "from-page-tables-to-pagedattention",
       "kind": "memory",
@@ -207,7 +205,6 @@
             ]
           ]
         },
-        "note": "The strip is a 64-block window of a pool that holds 262,144 positions, 16 per block. Scattered physical blocks are free placement; the table is what turns them back into a contiguous logical sequence.",
         "parts": {
           "spans": [
             "a-blocks",
@@ -254,7 +251,7 @@
     {
       "id": "block-size-tradeoff",
       "title": "Block size trades tail waste against table entries",
-      "caption": "On the same 100-token sequence, smaller blocks cut waste and multiply table entries: 8-position blocks waste 4 positions and need 13 entries, 16-position blocks waste 12 and need 7, and 64-position blocks waste 28 and need 2. The kernel walks every entry to gather a sequence's blocks, so 16 is the common default.",
+      "caption": "On the same 100-token sequence, smaller blocks cut waste and multiply table entries: 8-position blocks waste 4 positions and need 13 entries, 16-position blocks waste 12 and need 7, and 64-position blocks waste 28 and need 2. The kernel walks every entry to gather a sequence's blocks, so 16 is the common default.\n\nTail waste is the unused tail of the last block; entries are the block-table rows the gather walks. Sixteen positions is the common default.",
       "alt": "Four horizontal bars of tail waste for a 100-token sequence. Block size 8 wastes 4 positions and needs 13 table entries. Block size 16 wastes 12 positions and needs 7 entries. Block size 32 wastes 28 positions and needs 4 entries. Block size 64 wastes 28 positions and needs 2 entries.",
       "anchor": "admission-block-size-and-where-paging-stops-paying",
       "kind": "bars",
@@ -282,7 +279,6 @@
             "display": "28 wasted, 2 entries"
           }
         ],
-        "note": "Tail waste is the unused tail of the last block; entries are the block-table rows the gather walks. Sixteen positions is the common default.",
         "parts": {
           "bars": [
             "b-8",

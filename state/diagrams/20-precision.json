@@ -11,7 +11,6 @@
       "kind": "bits",
       "data": {
         "label": "fp32",
-        "caption": "fp16: 1 + 5 + 10; bf16: 1 + 8 + 7; e4m3: 1 + 4 + 3; e5m2: 1 + 5 + 2.",
         "fields": [
           {
             "name": "sign",
@@ -67,7 +66,7 @@
     {
       "id": "mixed-precision-policy",
       "title": "Mixed precision: fp32 state and reductions, low-precision matmuls",
-      "caption": "A mixed-precision step keeps master weights, optimizer state, gradient accumulation, the loss and its scale, softmax, layer norm, batch norm, reductions, and post-unscale gradient clipping in fp32. Matrix multiplies go low precision: bf16, or e4m3 for the fp8 forward pass and e5m2 for the fp8 backward pass. fp8's range is small, so each cast needs a per-tensor scale: 448/amax for e4m3 and 57,344/amax for e5m2. The multiply still accumulates in fp32.",
+      "caption": "A mixed-precision step keeps master weights, optimizer state, gradient accumulation, the loss and its scale, softmax, layer norm, batch norm, reductions, and post-unscale gradient clipping in fp32. Matrix multiplies go low precision: bf16, or e4m3 for the fp8 forward pass and e5m2 for the fp8 backward pass. fp8's range is small, so each cast needs a per-tensor scale: 448/amax for e4m3 and 57,344/amax for e5m2. The multiply still accumulates in fp32.\n\n ",
       "alt": "Two aligned panels. The left, fp32 state and reductions, lists master weights, optimizer state, gradient accumulation, the loss and its scale, softmax, layer norm, batch norm, reductions, and gradient clipping after unscaling, all in fp32. The right, low-precision matmuls, lists the forward matrix multiply in e4m3 for fp8 or bf16, the backward matrix multiply in e5m2 for fp8 or bf16, the fp8 weight and activation casts, and the per-tensor scales 448/amax for e4m3 and 57,344/amax for e5m2. A note on the left gives the gap at 1.0 as 1.19 × 10^−7 in fp32 against 9.8 × 10^−4 in fp16 and 0.0078125 in bf16.",
       "anchor": "the-mixed-precision-policy-and-the-ordering-of-precision-loss",
       "kind": "panels",
@@ -83,8 +82,7 @@
               "softmax, layer norm, batch norm",
               "reductions",
               "gradient clipping after unscale"
-            ],
-            "note": "The update 1.0 + 1 × 10^−5 needs fp32: the gap at 1.0 is 1.19 × 10^−7 in fp32, 9.8 × 10^−4 in fp16, 0.0078125 in bf16."
+            ]
           },
           {
             "title": "low-precision matmuls",
@@ -94,8 +92,7 @@
               "fp8 weight and activation casts",
               "e4m3 scale: 448/amax",
               "e5m2 scale: 57,344/amax"
-            ],
-            "note": "Only the casts and the multiply inputs are low precision; the accumulation stays fp32."
+            ]
           }
         ],
         "parts": {

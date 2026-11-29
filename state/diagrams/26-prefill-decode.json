@@ -5,7 +5,7 @@
     {
       "id": "one-request-two-phases",
       "title": "One request, two phases that share a machine",
-      "caption": "Prefill is a matrix-matrix multiply over the 100,000-token prompt: every weight block is reused across all N rows, intensity is about N operations per byte, and the phase is compute-bound. Decode is a matrix-vector multiply per token: the weights are read in full for one row, intensity is one operation per byte, and the phase is bandwidth-bound. Nothing can be emitted until prefill finishes, which is why time to first token tracks the prefill term.",
+      "caption": "Prefill is a matrix-matrix multiply over the 100,000-token prompt: every weight block is reused across all N rows, intensity is about N operations per byte, and the phase is compute-bound. Decode is a matrix-vector multiply per token: the weights are read in full for one row, intensity is one operation per byte, and the phase is bandwidth-bound. Nothing can be emitted until prefill finishes, which is why time to first token tracks the prefill term.\n\nPrefill runs N rows through each weight block, so intensity is N operations per byte and the ALUs bind. Decode runs one row, so intensity is one operation per byte and the memory bus binds: a 70B model at four bits reads 35 GB per token, and at 3,350 GB/s the floor is 10.4 ms per token.",
       "alt": "Five lanes across five steps. The phase lane shows queueing, then prefill, then the first token, then decode, then done. The regime lane marks prefill compute-bound and decode bandwidth-bound. The tokens lane carries 100,000 prompt tokens, 100,000 processed, one emitted, then one per step. The KV lane writes the prompt's cache during prefill and reads and appends during decode. The rate lane marks prefill as ALU-limited and decode as memory-limited.",
       "anchor": "prefill-is-compute-bound",
       "kind": "timeline",
@@ -117,7 +117,6 @@
             ]
           }
         ],
-        "note": "Prefill runs N rows through each weight block, so intensity is N operations per byte and the ALUs bind. Decode runs one row, so intensity is one operation per byte and the memory bus binds: a 70B model at four bits reads 35 GB per token, and at 3,350 GB/s the floor is 10.4 ms per token.",
         "parts": {
           "steps": [
             "step-arrive",
@@ -250,7 +249,7 @@
     {
       "id": "prefill-versus-decode-regimes",
       "title": "Why the two phases scale in opposite directions",
-      "caption": "The same weight matrix meets a matrix in prefill and a vector in decode. In prefill the weight block is loaded once into shared memory and reused for every row of the N-row activation matrix, so intensity is about N operations per byte; with N at 100,000 the ALUs are the constraint. In decode each weight is read once per emitted token, so intensity is one operation per byte and the 3,350 GB/s memory bus is the constraint: 35 GB per token gives a 10.4 ms floor. Batching raises decode intensity to B operations per byte, which is why more streams raise aggregate throughput.",
+      "caption": "The same weight matrix meets a matrix in prefill and a vector in decode. In prefill the weight block is loaded once into shared memory and reused for every row of the N-row activation matrix, so intensity is about N operations per byte; with N at 100,000 the ALUs are the constraint. In decode each weight is read once per emitted token, so intensity is one operation per byte and the 3,350 GB/s memory bus is the constraint: 35 GB per token gives a 10.4 ms floor. Batching raises decode intensity to B operations per byte, which is why more streams raise aggregate throughput.\n\nThe ridge point is peak FLOP/s divided by achievable bandwidth. On an H100 that is 989 TFLOPS against 3,350 GB/s, or 295 FLOPs per byte, so the balance point sits near batch 300. Prefill is two orders of magnitude above it; decode at batch one is three hundred times below it.  ",
       "alt": "Two panels side by side. The prefill panel lists: X is N by d_model with N equal to 100,000; one weight block is reused across all N rows; intensity is about 100,000 operations per byte; the ALUs are the constraint. The decode panel lists: one row per stream per step; each weight is read once per emitted token; intensity is one operation per byte; 3,350 GB/s is the constraint; a 70B model at four bits gives a 10.4 ms floor per token.",
       "anchor": "the-ridge-point",
       "kind": "panels",
@@ -263,8 +262,7 @@
               "one weight block reused across all N rows",
               "intensity ≈ N ops/byte = 100,000",
               "the ALUs are the constraint"
-            ],
-            "note": "The 4d feedforward block is d_model × d_ff, but every weight element is read once and used N times, so the intensity argument holds whatever the matrix."
+            ]
           },
           {
             "title": "Decode: one row, bandwidth-bound",
@@ -274,11 +272,9 @@
               "intensity = 1 op/byte",
               "3,350 GB/s is the constraint",
               "35 GB per token → 10.4 ms"
-            ],
-            "note": "Batching raises intensity: four streams give 4 ops/byte, and aggregate decode rises toward the 4× ceiling, short of it because each stream adds its own cache read."
+            ]
           }
         ],
-        "note": "The ridge point is peak FLOP/s divided by achievable bandwidth. On an H100 that is 989 TFLOPS against 3,350 GB/s, or 295 FLOPs per byte, so the balance point sits near batch 300. Prefill is two orders of magnitude above it; decode at batch one is three hundred times below it.",
         "parts": {
           "panels": [
             "prefill-panel",

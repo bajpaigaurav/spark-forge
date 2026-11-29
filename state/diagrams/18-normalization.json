@@ -19,7 +19,7 @@
     {
       "id": "layernorm-rmsnorm",
       "title": "LayerNorm centers; RMSNorm only scales",
-      "caption": "LayerNorm subtracts the token's mean and divides by its standard deviation; RMSNorm divides by the root mean square and keeps the sign. On x = [2, 4, 6, 8], LayerNorm's output has mean 0 and standard deviation 1, while RMSNorm's output has mean 0.913 and is not centered.",
+      "caption": "LayerNorm subtracts the token's mean and divides by its standard deviation; RMSNorm divides by the root mean square and keeps the sign. On x = [2, 4, 6, 8], LayerNorm's output has mean 0 and standard deviation 1, while RMSNorm's output has mean 0.913 and is not centered.\n\n ",
       "alt": "Two aligned panels. LayerNorm: x = 2, 4, 6, 8; mean 5; centered -3, -1, 1, 3; variance 5 and standard deviation 2.236; output -1.342, -0.447, 0.447, 1.342 with mean 0 and standard deviation 1. RMSNorm: the same x; mean of squares 30; root mean square 5.477; output 0.365, 0.730, 1.095, 1.461 with mean 0.913, so it is not centered.",
       "anchor": "layernorm-rmsnorm-and-the-invariances-that-matter",
       "kind": "panels",
@@ -35,8 +35,7 @@
               "y = -1.342, -0.447, 0.447, 1.342",
               "mean 0, standard deviation 1",
               "γ = 1, β = 0"
-            ],
-            "note": "Invariant to adding a constant; scale-invariant up to ε."
+            ]
           },
           {
             "title": "RMSNorm",
@@ -48,8 +47,7 @@
               "mean 0.913, not centered",
               "γ = 1",
               "drops μ, β, one reduction"
-            ],
-            "note": "Invariant to scaling, not to shifting."
+            ]
           }
         ],
         "parts": {
@@ -183,7 +181,7 @@
     {
       "id": "pre-norm-identity-path",
       "title": "Pre-norm keeps the identity path outside the norm",
-      "caption": "In a pre-norm block the normalization sits inside each sublayer's input and the residual addition stays outside it, so the identity path above the stages is not multiplied by a normalization Jacobian. Post-norm moves the normalization after the addition, putting J_LN on that path; that is the path that needs warmup.",
+      "caption": "In a pre-norm block the normalization sits inside each sublayer's input and the residual addition stays outside it, so the identity path above the stages is not multiplied by a normalization Jacobian. Post-norm moves the normalization after the addition, putting J_LN on that path; that is the path that needs warmup.\n\nPre-norm: a = x + Attn(LN(x)); x' = a + MLP(LN(a)). The addition is outside the norm, so dy/dx = I + J_f(LN(x))·J_LN(x). Post-norm: y = LN(x + f(x)), so the identity path is multiplied by J_LN; Xiong et al. 2020 link that multiplication to the warmup requirement.",
       "alt": "A lane with six stages: LN(x), attention, add x, LN(a), MLP, add a. A line above the stages marks the residual stream; both additions write to it, and in pre-norm neither addition is followed by a normalization. Labels give d_model at each normalization, 4d_model² for attention, and 8d_model² for the MLP. The note gives the pre-norm Jacobian I + J_f(LN(x)) J_LN(x) and the post-norm form J_LN (I + J_f).",
       "anchor": "pre-norm-post-norm-and-the-jacobian-on-the-residual-path",
       "kind": "lane",
@@ -205,7 +203,6 @@
           "8d_model²",
           "residual"
         ],
-        "note": "Pre-norm: a = x + Attn(LN(x)); x' = a + MLP(LN(a)). The addition is outside the norm, so dy/dx = I + J_f(LN(x))·J_LN(x). Post-norm: y = LN(x + f(x)), so the identity path is multiplied by J_LN; Xiong et al. 2020 link that multiplication to the warmup requirement.",
         "parts": {
           "stages": [
             "norm1",

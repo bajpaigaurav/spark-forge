@@ -5,7 +5,7 @@
     {
       "id": "tensor-parallel-split",
       "title": "Two ranks, 17.5 GB each, 64 all-reduces per forward pass",
-      "caption": "Tensor parallelism splits every weight matrix rather than splitting the layer stack, so each rank holds 35 GB ÷ 2 = 17.5 GB and reads only its own half per decode step. Each transformer layer crosses the split twice, after the attention output projection and after the MLP down-projection, so 32 layers need 2 × 32 = 64 all-reduces per forward pass. The residual stream stays local to each rank; only the partial activation crosses the cable.",
+      "caption": "Tensor parallelism splits every weight matrix rather than splitting the layer stack, so each rank holds 35 GB ÷ 2 = 17.5 GB and reads only its own half per decode step. Each transformer layer crosses the split twice, after the attention output projection and after the MLP down-projection, so 32 layers need 2 × 32 = 64 all-reduces per forward pass. The residual stream stays local to each rank; only the partial activation crosses the cable.\n\nThe split is by matrix, not by layer, so each rank reads 17.5 GB per decode step rather than 35 GB. What the split buys is capacity; what it costs is 2 × 32 = 64 collectives per forward pass, each of which blocks both ranks until the partial sums land. At decode the batch is small and the payload is small, so the cost is latency. At prefill the payload grows with the prompt and the collective becomes a bandwidth problem of its own.",
       "alt": "A five-stage lane. Stage one is the 17.5 GB weight shard held by each rank. Stage two is a transformer block on one rank. Stage three is an all-reduce across the cable. Stage four is the next block. Stage five produces logits. A bypass lane labelled residual stream runs above every stage, showing that the residual connection never leaves the rank.",
       "anchor": "splitting-the-model-across-the-pair",
       "kind": "lane",
@@ -25,7 +25,6 @@
           "vocabulary row"
         ],
         "bypass": "residual stream, rank-local",
-        "note": "The split is by matrix, not by layer, so each rank reads 17.5 GB per decode step rather than 35 GB. What the split buys is capacity; what it costs is 2 × 32 = 64 collectives per forward pass, each of which blocks both ranks until the partial sums land. At decode the batch is small and the payload is small, so the cost is latency. At prefill the payload grows with the prompt and the collective becomes a bandwidth problem of its own.",
         "parts": {
           "stages": [
             "shard",
@@ -34,8 +33,7 @@
             "next",
             "logits"
           ],
-          "bypass": "residual",
-          "note": "note"
+          "bypass": "residual"
         }
       },
       "anim": {
@@ -85,8 +83,7 @@
               "block",
               "collective",
               "next",
-              "logits",
-              "note"
+              "logits"
             ]
           }
         ]
@@ -95,7 +92,7 @@
     {
       "id": "pair-roof-vs-single-card",
       "title": "The pair's aggregate roof is 31.2 tokens per second against 95.7 on one H100",
-      "caption": "Bandwidth sets the roof. One rank reads 17.5 GB per step at 273 GB/s, so its ceiling is 273 ÷ 17.5 = 15.6 tokens per second, and two ranks together give 2 × 15.6 = 31.2. A single H100 reads 35 GB at 3,350 GB/s for 3,350 ÷ 35 = 95.7 tokens per second, which is 95.7 ÷ 31.2 = 3.07 times the pair's aggregate. The pair's figure is an upper bound: it assumes the 64 collectives per forward pass are free.",
+      "caption": "Bandwidth sets the roof. One rank reads 17.5 GB per step at 273 GB/s, so its ceiling is 273 ÷ 17.5 = 15.6 tokens per second, and two ranks together give 2 × 15.6 = 31.2. A single H100 reads 35 GB at 3,350 GB/s for 3,350 ÷ 35 = 95.7 tokens per second, which is 95.7 ÷ 31.2 = 3.07 times the pair's aggregate. The pair's figure is an upper bound: it assumes the 64 collectives per forward pass are free.\n\nEvery bar is weights divided by bandwidth: 273 ÷ 17.5 = 15.6, 2 × 15.6 = 31.2, and 3,350 ÷ 35 = 95.7. None of the three is a measurement. The pair's bar ignores the collectives, the KV cache re-read per stream, and the fraction of peak bandwidth a real kernel reaches, so the achievable rate sits below 31.2.",
       "alt": "Three horizontal bars in tokens per second. One rank at 15.6. The pair's aggregate at 31.2, marked as the accent bar. One H100 at 95.7, roughly three times the pair.",
       "anchor": "what-the-pair-s-roof-looks-like",
       "kind": "bars",
@@ -119,14 +116,12 @@
           }
         ],
         "group": "batch-one decode roof, bytes over bandwidth",
-        "note": "Every bar is weights divided by bandwidth: 273 ÷ 17.5 = 15.6, 2 × 15.6 = 31.2, and 3,350 ÷ 35 = 95.7. None of the three is a measurement. The pair's bar ignores the collectives, the KV cache re-read per stream, and the fraction of peak bandwidth a real kernel reaches, so the achievable rate sits below 31.2.",
         "parts": {
           "bars": [
             "rank",
             "pair",
             "h100"
-          ],
-          "note": "note"
+          ]
         }
       },
       "anim": {
@@ -160,8 +155,7 @@
             "highlight": [
               "rank",
               "pair",
-              "h100",
-              "note"
+              "h100"
             ]
           }
         ]

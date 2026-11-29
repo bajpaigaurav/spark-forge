@@ -5,7 +5,7 @@
     {
       "id": "dot-product-error-cancellation",
       "title": "Aligned rounding errors add linearly; independent errors add in quadrature",
-      "caption": "With N = 4,096 terms, a half-step of 0.067, and an input RMS of 0.5, aligned errors would add to 4,096 × 0.0335 = 137.2. Independent errors add in quadrature: the worst case is √4,096 × 0.0335 = 2.14, and uniform rounding gives a per-term standard deviation of (step/√12) × x_rms ≈ 0.0192, so √4,096 × 0.0192 ≈ 1.23. The ratio between the linear and quadrature totals is 64, the square root of N.",
+      "caption": "With N = 4,096 terms, a half-step of 0.067, and an input RMS of 0.5, aligned errors would add to 4,096 × 0.0335 = 137.2. Independent errors add in quadrature: the worst case is √4,096 × 0.0335 = 2.14, and uniform rounding gives a per-term standard deviation of (step/√12) × x_rms ≈ 0.0192, so √4,096 × 0.0192 ≈ 1.23. The ratio between the linear and quadrature totals is 64, the square root of N.\n\nThe ratio is 64 = √4,096. Aligned errors share a sign; independent errors cancel in quadrature.",
       "alt": "Three horizontal bars. The aligned-error bar is 137.2 and fills the plot. The independent worst case is 2.14, and the uniform-rounding estimate is 1.23; both are short bars, roughly one sixty-fourth of the first. The caption gives the arithmetic: 4,096 × 0.0335, √4,096 × 0.0335, and √4,096 × 0.0192.",
       "anchor": "why-independent-rounding-errors-add-in-quadrature",
       "kind": "bars",
@@ -28,7 +28,6 @@
             "display": "1.23"
           }
         ],
-        "note": "The ratio is 64 = √4,096. Aligned errors share a sign; independent errors cancel in quadrature.",
         "parts": {
           "bars": [
             "aligned",
@@ -77,7 +76,7 @@
     {
       "id": "group-size-outlier",
       "title": "Group size and bit width set the rounding floor",
-      "caption": "A symmetric four-bit group with m = 4.0 has step 2·4/15 ≈ 0.533, so 0.1, 0.2, and 0.3 all round to 0.2667. Put 4.0 in its own group and the remaining weights get m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The floor is set by the bit width: at four bits the step is m/7 and the half-step ≈ 0.2σ; at three bits the step is m/3 and the half-step ≈ 0.43σ; at two bits the step is m and the half-step ≈ 1σ. Smaller groups isolate outliers, at the cost of more scale metadata.",
+      "caption": "A symmetric four-bit group with m = 4.0 has step 2·4/15 ≈ 0.533, so 0.1, 0.2, and 0.3 all round to 0.2667. Put 4.0 in its own group and the remaining weights get m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The floor is set by the bit width: at four bits the step is m/7 and the half-step ≈ 0.2σ; at three bits the step is m/3 and the half-step ≈ 0.43σ; at two bits the step is m and the half-step ≈ 1σ. Smaller groups isolate outliers, at the cost of more scale metadata.\n\n  ",
       "alt": "Three aligned panels. The first has one group containing 0.1, 0.2, 0.3, and 4.0, with m = 4.0 and step 0.533; the three small weights all round to 0.2667. The second puts 4.0 alone and gives the remaining group m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The third gives the step and half-step at four, three, and two bits: step m/7 with half-step ≈ 0.2σ, step m/3 with half-step ≈ 0.43σ, and step m with half-step ≈ 1σ, so four bits is close to the floor.",
       "anchor": "why-four-bits-is-near-the-floor-and-where-outliers-break-it",
       "kind": "panels",
@@ -90,8 +89,7 @@
               "m = 4.0",
               "step = 2·4/15 ≈ 0.533",
               "0.1, 0.2, 0.3 → 0.2667"
-            ],
-            "note": "The outlier sets the grid; the three ordinary weights collapse to one level."
+            ]
           },
           {
             "title": "outlier in its own group",
@@ -100,8 +98,7 @@
               "remaining m = 0.3",
               "step = 0.04",
               "0.1, 0.2, 0.3 → distinct levels"
-            ],
-            "note": "The other three weights keep a scale set by their own range."
+            ]
           },
           {
             "title": "bit width sets the floor",
@@ -110,8 +107,7 @@
               "3 bits: step m/3\nhalf-step ≈ 0.43σ",
               "2 bits: step m\nhalf-step ≈ 1σ",
               "at half-step ≈ σ, rounding is a different function"
-            ],
-            "note": "Four bits is an empirical default, not a theorem; quality depends on group size and model."
+            ]
           }
         ],
         "parts": {

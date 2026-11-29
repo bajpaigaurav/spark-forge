@@ -30,8 +30,7 @@
               "10 → (10 − 8)·s = 0.2667",
               "0.2 pays 0.2667 − 0.2 = 0.0667",
               "bound: half a step = 0.0667"
-            ],
-            "note": "The zero point keeps zero representable and spends levels where the values are. Only storage is four bits; the kernel subtracts z, multiplies by s, and converts to fp16 for the tensor-core multiply."
+            ]
           }
         ],
         "parts": {
@@ -132,7 +131,7 @@
     {
       "id": "group-layout-outlier",
       "title": "Groups run along the input dimension, so an outlier contaminates one group",
-      "caption": "W is d_out × d_in, stored row-major, so 128 consecutive input features in one row form a contiguous 64-byte read. Each cell here is one such group of 128 weights, and the ink is the group's largest absolute weight. A group carries 3 bytes of metadata against 64 bytes of payload: 4.7 percent overhead, or 4.19 bits per weight. The 4.0 outlier in group g3 of the first row sets that group's scale, so the other 127 entries round toward level 0. Isolating the outlier in its own group lets the remaining 127 resolve 0.1 to within 0.013.",
+      "caption": "W is d_out × d_in, stored row-major, so 128 consecutive input features in one row form a contiguous 64-byte read. Each cell here is one such group of 128 weights, and the ink is the group's largest absolute weight. A group carries 3 bytes of metadata against 64 bytes of payload: 4.7 percent overhead, or 4.19 bits per weight. The 4.0 outlier in group g3 of the first row sets that group's scale, so the other 127 entries round toward level 0. Isolating the outlier in its own group lets the remaining 127 resolve 0.1 to within 0.013.\n\nEach cell is a group of 128 consecutive input features in one row of W; the ink is the group's largest |w|. Groups run along d_in so a group is a contiguous 64-byte read. A group carries 3 bytes of metadata against 64 bytes of payload, 4.7 percent overhead. The 4.0 outlier in the first row's g3 sets that group's scale; the other 127 entries collapse toward level 0.",
       "alt": "A grid with four rows, one per output channel, and eight columns, one per group of 128 input features. Most cells hold 0.1 and draw a short bar; the cell in column g3 of the first row holds 4.0 and draws a full bar, marking the outlier group. The note explains that groups run along d_in because that is the contiguous 64-byte read, that 3 bytes of metadata cost 4.7 percent against 64 bytes of payload, and that the outlier sets the scale for its 127 neighbours.",
       "anchor": "why-groups-run-along-the-input-dimension",
       "kind": "matrix",
@@ -193,7 +192,6 @@
         "corner": "output channel",
         "row_head": "d_out rows",
         "col_head": "groups along d_in (128 weights each)",
-        "note": "Each cell is a group of 128 consecutive input features in one row of W; the ink is the group's largest |w|. Groups run along d_in so a group is a contiguous 64-byte read. A group carries 3 bytes of metadata against 64 bytes of payload, 4.7 percent overhead. The 4.0 outlier in the first row's g3 sets that group's scale; the other 127 entries collapse toward level 0.",
         "parts": {
           "cols": [
             "g0",
