@@ -148,7 +148,7 @@
     {
       "id": "hash-and-radix-lookup",
       "title": "Two lookup structures that bind a block to its exact prefix",
-      "caption": "A block is reusable only if every token before it matches. vLLM chains hashes, folding the previous block's hash into the next so the same tokens after a different prefix hash differently. SGLang walks a radix tree, splitting an edge where tokens diverge; both reuse whole blocks only.\n\n ",
+      "caption": "A block is reusable only if every token before it matches. vLLM chains hashes, folding the previous block's hash into the next so the same tokens after a different prefix hash differently. SGLang walks a radix tree, splitting an edge where tokens diverge; both reuse whole blocks only.",
       "alt": "Two aligned panels. The chained-hash panel defines h1 as the hash of S1's tokens plus the namespace and h2 as the hash of S2's tokens plus h1, and notes that identical tokens after a different prefix produce a different h2. The radix-tree panel shows a root, an edge for S1, a node, an edge for S2, and the rule that an edge splits where tokens diverge; only full blocks are reused and a partial tail is recomputed.",
       "anchor": "how-block-hashes-bind-a-block-to-its-prefix",
       "kind": "panels",

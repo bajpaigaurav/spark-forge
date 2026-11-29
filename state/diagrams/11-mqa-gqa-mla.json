@@ -179,7 +179,7 @@
     {
       "id": "mla-latent",
       "title": "MLA caches a latent, not per-head keys and values",
-      "caption": "MLA stores one 512-element latent plus a 64-element rotary key per token per layer: 576 elements, 1,152 bytes, 36 KiB across 32 layers. Each head reconstructs its own key and value from the latent with W_UK and W_UV, so nothing per-head is cached.\n\n ",
+      "caption": "MLA stores one 512-element latent plus a 64-element rotary key per token per layer: 576 elements, 1,152 bytes, 36 KiB across 32 layers. Each head reconstructs its own key and value from the latent with W_UK and W_UV, so nothing per-head is cached.",
       "alt": "Three aligned panels. Panel one lists what is cached per token per layer: a 512-element latent, a 64-element rotary key, and 576 elements equal to 1,152 bytes in FP16, or 36 KiB across 32 layers. Panel two lists what each head reconstructs: k equals W_UK times the latent with d_head 128, v equals W_UV times the latent with d_head 128, and 32 heads share one 576-element cache. Panel three gives the bill at 4,096 tokens: 36 KiB per token, 144 MiB total, against 2 GiB for MHA.",
       "anchor": "mla-compresses-keys-and-values-into-a-latent",
       "kind": "panels",

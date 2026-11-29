@@ -5,7 +5,7 @@
     {
       "id": "head-split-concat",
       "title": "One wide head versus eight narrow heads",
-      "caption": "Splitting d_model = 512 into eight heads of d_head = 64 gives each head its own softmax. The wide head must divide one unit of mass between the previous token and the antecedent, 0.497 and 0.458; the split heads each put 0.984 on their relation. The eight 64-vectors concatenate into a 512-vector and W_O maps it back to the residual stream. Parameters are unchanged: 8 × 512 × 64 = 512 × 512 = 262,144 per projection, 4 × 262,144 = 1,048,576 attention weights.\n\n ",
+      "caption": "Splitting d_model = 512 into eight heads of d_head = 64 gives each head its own softmax. The wide head must divide one unit of mass between the previous token and the antecedent, 0.497 and 0.458; the split heads each put 0.984 on their relation. The eight 64-vectors concatenate into a 512-vector and W_O maps it back to the residual stream. Parameters are unchanged: 8 × 512 × 64 = 512 × 512 = 262,144 per projection, 4 × 262,144 = 1,048,576 attention weights.",
       "alt": "Two aligned panels. The left panel, one head of width 512, lists Q, K and V as 512 by 512 matrices, one softmax over the sequence, two relations sharing the mass at 0.497 and 0.458, one 512-vector output, and a 512 by 512 W_O. The right panel, eight heads of width 64, lists Q_h, K_h and V_h as 512 by 64 matrices, eight independent softmaxes, head 1 putting 0.984 on the previous token, head 2 putting 0.984 on the antecedent, eight 64-vector outputs, and a 512-vector concatenation followed by W_O. The parameter note says 8 × 512 × 64 = 262,144 per projection either way.",
       "anchor": "splitting-attention-into-eight-heads",
       "kind": "panels",

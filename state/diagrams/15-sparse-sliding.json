@@ -305,7 +305,7 @@
     {
       "id": "pattern-comparison",
       "title": "Three patterns and what each costs",
-      "caption": "Full causal attention computes 8,589,869,056 pairs at n = 131,072. A sliding window of 4,096 computes 536,870,912 pairs, 16x fewer, and after 32 layers reaches 131,041 positions. Dilation 2 covers 8,191 positions with the same 4,096 scores per query; a hybrid of 16 full and 16 local layers costs 51.6 percent of an all-full stack.\n\n ",
+      "caption": "Full causal attention computes 8,589,869,056 pairs at n = 131,072. A sliding window of 4,096 computes 536,870,912 pairs, 16x fewer, and after 32 layers reaches 131,041 positions. Dilation 2 covers 8,191 positions with the same 4,096 scores per query; a hybrid of 16 full and 16 local layers costs 51.6 percent of an all-full stack.",
       "alt": "Three aligned panels. Full causal lists 8,589,869,056 pairs at n = 131,072, every query reading every earlier key, with cost growing as n squared. The sliding window with W = 4,096 lists 536,870,912 pairs, 16 times fewer, a receptive field of 131,041 after 32 layers, and a cache holding only the last W positions. Dilated and global lists dilation 2 covering 8,191 positions with 4,096 scores, global tokens attended by every token, and a 16-full-plus-16-local hybrid at 51.6 percent of full cost.",
       "anchor": "local-dilated-and-global-sparse-patterns",
       "kind": "panels",

@@ -123,7 +123,7 @@
     {
       "id": "pre-post-norm",
       "title": "Where the norm sits decides what the identity path carries",
-      "caption": "Post-norm puts LayerNorm after the addition, so the norm's Jacobian multiplies the identity term and rescaling sits directly in the gradient path. Pre-norm normalizes only the sublayer branch, leaving a bare identity term; that is why it trains without warmup, and why the stream's norm is never renormalized and grows with depth.\n\nSame five columns, same boxes. Each chain leaves exactly one column empty: that empty column is the whole argument.  ",
+      "caption": "Post-norm puts LayerNorm after the addition, so the norm's Jacobian multiplies the identity term and rescaling sits directly in the gradient path. Pre-norm normalizes only the sublayer branch, leaving a bare identity term; that is why it trains without warmup, and why the stream's norm is never renormalized and grows with depth.\n\nSame five columns, same boxes. Each chain leaves exactly one column empty: that empty column is the whole argument.",
       "alt": "Two chains on one five-column grid: x in, norm before F, sublayer F, add, norm after add. Post-norm fills F(x), x + F(x) and LayerNorm(x + F(x)), and leaves norm before F as a dashed empty box. Pre-norm fills LayerNorm(x), F(LayerNorm(x)) and x + F(LayerNorm(x)), and leaves norm after add empty. Each chain draws an accent skip arc from x straight to the add, labelled identity.",
       "anchor": "pre-norm-post-norm-and-stream-growth",
       "kind": "wiring",

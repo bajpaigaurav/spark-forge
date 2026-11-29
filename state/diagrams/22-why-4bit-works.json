@@ -76,7 +76,7 @@
     {
       "id": "group-size-outlier",
       "title": "Group size and bit width set the rounding floor",
-      "caption": "A symmetric four-bit group with m = 4.0 has step 2·4/15 ≈ 0.533, so 0.1, 0.2, and 0.3 all round to 0.2667. Put 4.0 in its own group and the remaining weights get m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The floor is set by the bit width: at four bits the step is m/7 and the half-step ≈ 0.2σ; at three bits the step is m/3 and the half-step ≈ 0.43σ; at two bits the step is m and the half-step ≈ 1σ. Smaller groups isolate outliers, at the cost of more scale metadata.\n\n  ",
+      "caption": "A symmetric four-bit group with m = 4.0 has step 2·4/15 ≈ 0.533, so 0.1, 0.2, and 0.3 all round to 0.2667. Put 4.0 in its own group and the remaining weights get m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The floor is set by the bit width: at four bits the step is m/7 and the half-step ≈ 0.2σ; at three bits the step is m/3 and the half-step ≈ 0.43σ; at two bits the step is m and the half-step ≈ 1σ. Smaller groups isolate outliers, at the cost of more scale metadata.",
       "alt": "Three aligned panels. The first has one group containing 0.1, 0.2, 0.3, and 4.0, with m = 4.0 and step 0.533; the three small weights all round to 0.2667. The second puts 4.0 alone and gives the remaining group m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The third gives the step and half-step at four, three, and two bits: step m/7 with half-step ≈ 0.2σ, step m/3 with half-step ≈ 0.43σ, and step m with half-step ≈ 1σ, so four bits is close to the floor.",
       "anchor": "why-four-bits-is-near-the-floor-and-where-outliers-break-it",
       "kind": "panels",

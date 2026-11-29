@@ -183,7 +183,7 @@
     {
       "id": "rope-vs-alibi",
       "title": "Two ways to put position into the score",
-      "caption": "RoPE rotates each query/key pair by an angle proportional to position, so the dot product depends only on the offset i − j; the absolute positions cancel. ALiBi adds no positional vector: it subtracts a per-head penalty m_h|i − j|, with eight slopes from 1/2 to 1/256. RoPE's base 10000 is the extension knob; NTK-aware scaling raises it to 20,220 for d = 128 and s = 2, and YaRN multiplies the logits by 0.967 at s = 2 and 0.910 at s = 8.\n\n ",
+      "caption": "RoPE rotates each query/key pair by an angle proportional to position, so the dot product depends only on the offset i − j; the absolute positions cancel. ALiBi adds no positional vector: it subtracts a per-head penalty m_h|i − j|, with eight slopes from 1/2 to 1/256. RoPE's base 10000 is the extension knob; NTK-aware scaling raises it to 20,220 for d = 128 and s = 2, and YaRN multiplies the logits by 0.967 at s = 2 and 0.910 at s = 8.",
       "alt": "Two aligned panels. Left, RoPE: theta_m = 10000 to the minus 2m over d; q at i becomes cos i theta, sin i theta; k at j becomes cos j theta, sin j theta; their dot product is cos of (i minus j) theta; absolute positions cancel; the cached k is already rotated. Right, ALiBi: m_h = 2 to the minus 8h over n; eight heads have slopes 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128 and 1/256; the penalty is m_h times |i minus j|; m = 1/2 gives 50 at 100 tokens, m = 1/256 gives 0.39; there is no positional vector and no base knob.",
       "anchor": "rotary-position-embedding-and-the-scaling-knob",
       "kind": "panels",

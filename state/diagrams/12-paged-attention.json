@@ -5,7 +5,7 @@
     {
       "id": "reservation-versus-paging",
       "title": "Contiguous reservation wastes the tail; paged blocks waste only the last block",
-      "caption": "Orca-style contiguous allocation holds the worst-case share for a sequence's whole life, so a 100-token reply reserves 65,536 positions and leaves 65,436 idle. PagedAttention allocates 16-position blocks on demand: the same request takes seven blocks, 112 positions, with 12 positions of tail waste.\n\n ",
+      "caption": "Orca-style contiguous allocation holds the worst-case share for a sequence's whole life, so a 100-token reply reserves 65,536 positions and leaves 65,436 idle. PagedAttention allocates 16-position blocks on demand: the same request takes seven blocks, 112 positions, with 12 positions of tail waste.",
       "alt": "Two aligned panels. The contiguous panel reserves 65,536 positions per stream from admission, so a 100-token reply leaves 65,436 positions idle for its whole life; the note records that only 20 to 40 percent of reserved KV memory held token state in the vLLM measurements. The paged panel allocates 16-position physical blocks: 100 tokens need seven blocks, 112 positions, and only the last block's 12 positions are wasted.",
       "anchor": "the-worst-case-reservation-and-its-arithmetic",
       "kind": "panels",
