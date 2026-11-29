@@ -246,8 +246,7 @@
               "text": "c_i = copy of x_{i−1}",
               "accent": true
             }
-          ],
-          "note": "A previous-token head: it attends from i to i−1 and writes a copy of x_{i−1} into position i's residual."
+          ]
         },
         {
           "label": "layer 2",
@@ -271,8 +270,7 @@
               "text": "lands on j: value x_j",
               "accent": true
             }
-          ],
-          "note": "An induction head: W_Q c_i is a 64-vector produced by the 64×64 matrix W_Q W_O^{h1}. The key shift by one turns a match into a next-token prediction."
+          ]
         }
       ],
       "parts": {
