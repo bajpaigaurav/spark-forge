@@ -1,6 +1,6 @@
 ## Chapter 31: Two small machines, by arithmetic
 
-This chapter is a case study, not a benchmark. Two GB10 boxes sit on a desk with a cable between them, and nothing below was measured on that pair. Every number comes from a published specification or from arithmetic printed in the sentence that uses it. The question is how far the previous thirty chapters carry you before you plug anything in.
+Two GB10 boxes sit on a desk with a cable between them, and nothing below was measured on that pair. Every number comes from a published specification or from arithmetic printed in the sentence that uses it. The point is how far the previous thirty chapters carry you before you plug anything in.
 
 ### Why a pair of small machines is interesting
 
@@ -8,15 +8,15 @@ NVIDIA's DGX Spark hardware guide describes one memory system for the GB10: LPDD
 
 That single number decides what the pair is good for. An H100 moves 3,350 GB/s, so one H100 sustains 3,350 ÷ 273 = 12.3 times the bandwidth of one GB10. A decode step is a bandwidth problem, so for single-stream work that ratio is close to the whole story. The pair's advantage is 256 GB of pool and a second memory bus at a price and power draw a single H100 does not reach.
 
-Capacity is generous and bandwidth is the constraint. Keeping those two facts apart is most of what follows.
+Capacity is generous and bandwidth is the constraint.
 
 ### The weight budget on one box
 
-Start with what has to fit. A 70B model at four bits is 35 GB of weights. One box holds that inside its 128 GB pool with room left for cache and activations. The same model at FP16 is 140 GB, which does not fit in one box, so a single box cannot serve it at full precision no matter how the kernel is written.
+A 70B model at four bits is 35 GB of weights. One box holds that inside its 128 GB pool with room left for cache and activations. The same model at FP16 is 140 GB, which does not fit in one box, so a single box cannot serve it at full precision no matter how the kernel is written.
 
 Two boxes change the arithmetic twice. The pool doubles to 256 GB, so 140 GB fits. The model then has to be split, and the split is what costs you: every layer boundary that crosses the cable becomes a collective. Capacity is solved by adding a box, and the bill for adding it arrives in the next section.
 
-The 4-bit case is the one worth carrying forward, because it is the configuration the rest of the book has been computing with. At 35 GB the weights fit on one box, so the pair is needed for context rather than for parameters.
+The 4-bit case is the configuration the rest of the book has been computing with. At 35 GB the weights fit on one box, so the pair is needed for context rather than for parameters.
 
 ### Splitting the model across the pair
 
@@ -30,13 +30,11 @@ This is the structural difference between one box and two. On one box the decode
 
 The roofline for one rank follows from the two numbers already printed. One rank reads 17.5 GB per step and can read it at 273 GB/s, so its ceiling is 273 ÷ 17.5 = 15.6 tokens per second. Two ranks each produce tokens, so the aggregate ceiling is 2 × 15.6 = 31.2 tokens per second, provided the collectives are free. They are not free, so 31.2 is an upper bound the pair cannot reach.
 
-Set the single card beside it. An H100 reads the whole 35 GB at 3,350 GB/s, so its batch-one ceiling is 3,350 ÷ 35 = 95.7 tokens per second. The ratio is 95.7 ÷ 31.2 = 3.07. One H100 is about three times the aggregate ceiling of the pair at batch one, and that comparison is generous to the pair because it ignores the collectives, which push the real figure lower.
+An H100 reads the whole 35 GB at 3,350 GB/s, so its batch-one ceiling is 3,350 ÷ 35 = 95.7 tokens per second. The ratio is 95.7 ÷ 31.2 = 3.07. One H100 is about three times the aggregate ceiling of the pair at batch one, and that comparison is generous to the pair because it ignores the collectives, which push the real figure lower.
 
 The ratio does not make the pair useless. At batch one the pair is a bandwidth-limited box with a cable attached; at larger batches the shared weight read is amortised across rows and the picture changes. What the ratio does say is that the pair is not a substitute for a single fast card on latency-sensitive single-stream work.
 
 ### Where the arithmetic stops being enough
-
-Three things the arithmetic leaves out, and each matters more than the last digit of 31.2.
 
 The collectives come first. Every all-reduce has a fixed latency plus a transfer term, and 64 of them per forward pass serialise with the matmuls unless the implementation overlaps them with the next layer's compute. A pair on a fast link hides most of that. A pair on a slower link does not, and the published bandwidth says nothing about which link you have.
 
@@ -46,8 +44,8 @@ The third is the fraction of the roof a real kernel reaches. A published bandwid
 
 ### What this setup can and cannot answer
 
-This chapter gives the shape of the answer. A 70B model at four bits fits on one box with room to spare. The pair doubles the pool and halves the per-rank weight read. The per-rank roof is 15.6 tokens per second and the aggregate roof is 31.2. A single H100's roof is 95.7, about three times higher. Every one of those figures follows from 273 GB/s, 35 GB and arithmetic printed beside it.
+A 70B model at four bits fits on one box with room to spare. The pair doubles the pool and halves the per-rank weight read. The per-rank roof is 15.6 tokens per second and the aggregate roof is 31.2. A single H100's roof is 95.7, about three times higher. Every one of those figures follows from 273 GB/s, 35 GB and arithmetic printed beside it.
 
 It cannot tell you what the pair will actually do. One configuration, one model size, one precision, and a roofline that is an upper bound rather than a result. The link between the boxes is unspecified. The achieved kernel bandwidth is unspecified. The context length is unspecified. Any of those can move the real number by a factor of two, and none can be filled in from a specification sheet.
 
-What it can do is make a prediction checkable. Run the pair and see something far below 31.2 tokens per second at batch one, and the gap is collectives, kernel efficiency or cache traffic, in that order of likelihood. See something far above it, and one of the inputs is wrong, because a bandwidth roof is a roof. That is the use of a derived case study: it tells you which direction to be surprised in.
+What it can do is make a prediction checkable. Run the pair and see something far below 31.2 tokens per second at batch one, and the gap is collectives, kernel efficiency or cache traffic, in that order of likelihood. See something far above it, and one of the inputs is wrong, because a bandwidth roof is a roof.
