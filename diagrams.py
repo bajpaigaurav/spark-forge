@@ -347,9 +347,18 @@ def render_memory(spec):
                     c.add(c.text(mid, bar_y + bar_h / 2 + size * 0.3, s["label"],
                                  size * 0.84, weight="600", part=span_part))
                 elif s.get("label_anchor") == "start":
-                    c.add(c.text(x1 + 2, bar_y + bar_h + size + 4, s["label"],
-                                 size * 0.84, anchor="start", fill=ACCENT, weight="600",
-                                 part=span_part))
+                    # A start-anchored label sits under the span's left edge, but the
+                    # last span's left edge is near the right border: flip it to the
+                    # span's right edge instead of letting it run past the canvas.
+                    label_size = size * 0.84
+                    if x1 + 2 + text_width(s["label"], label_size) > bar_x + bar_w:
+                        c.add(c.text(x2, bar_y + bar_h + size + 4, s["label"],
+                                     label_size, anchor="end", fill=ACCENT, weight="600",
+                                     part=span_part))
+                    else:
+                        c.add(c.text(x1 + 2, bar_y + bar_h + size + 4, s["label"],
+                                     label_size, anchor="start", fill=ACCENT, weight="600",
+                                     part=span_part))
                 else:
                     c.add(c.text(mid, bar_y + bar_h + size + 4, s["label"], size * 0.84,
                                  fill=ACCENT, weight="600", part=span_part))
@@ -717,6 +726,59 @@ def render_lane(spec):
 
 
 # ---------------------------------------------------------------------------
+# bookmap -- the whole book as one spine: eight stages, two rows
+# ---------------------------------------------------------------------------
+
+def render_bookmap(spec):
+    stages = spec.get("stages") or []
+    if not stages:
+        return None
+    parts = spec.get("parts") or {}
+
+    def build(w, size):
+        c = Canvas(w, 0, spec.get("title", "Figure"),
+                   spec.get("why") or spec.get("caption") or spec.get("title", ""))
+        pad = 16
+        per_row = 4
+        gap = 34
+        bw = (w - 2 * pad - (per_row - 1) * gap) / per_row
+        note_size = round(size * 0.82, 1)
+        lh_t = round(size * 1.2)
+        lh_n = round(note_size * 1.2)
+        titles = [wrap_px(s["title"], size, bw - 16) for s in stages]
+        notes = [wrap_px(s.get("note", ""), note_size, bw - 16) for s in stages]
+        # each box stacks its title lines then its note lines; the tallest box sets
+        # the row height so every box in the grid is the same size
+        bh = max(14 + len(t) * lh_t + 6 + len(n) * lh_n + 14
+                 for t, n in zip(titles, notes))
+        rows = -(-len(stages) // per_row)
+        y = 20
+        for i, stage in enumerate(stages):
+            r, k = divmod(i, per_row)
+            x = pad + k * (bw + gap)
+            yy = y + r * (bh + 34)
+            part = _part_at(parts, "nodes", i)
+            title_top = yy + 14
+            note_top = title_top + len(titles[i]) * lh_t + 6
+            marks = c.rect(x, yy, bw, bh, fill="none", stroke=INK, sw=1.2)
+            marks += c.block(x + bw / 2, title_top + size * 0.72, titles[i], size,
+                             weight="600")
+            marks += c.block(x + bw / 2, note_top + note_size * 0.72, notes[i],
+                             note_size, fill=MUTED)
+            c.add(_grp(part, marks))
+            if k < per_row - 1 and i + 1 < len(stages):
+                c.add(arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2))
+            elif i + 1 < len(stages):
+                c.add(c.path(f"M{x + bw / 2},{yy + bh} L{x + bw / 2},{yy + bh + 17} "
+                             f"L{pad + bw / 2},{yy + bh + 17} L{pad + bw / 2},{yy + bh + 34}",
+                             stroke=MUTED, sw=1.2, arrow=True))
+        c.h = y + (rows - 1) * (bh + 34) + bh + 12
+        return c
+
+    return _fit(spec, 900, build).render()
+
+
+# ---------------------------------------------------------------------------
 # flow -- the old fallback, kept for chapters a box sequence genuinely suits
 # ---------------------------------------------------------------------------
 
@@ -747,7 +809,7 @@ def render_flow(spec):
             c.add(c.block_centered(x + bw / 2, yy + bh / 2, lines, size,
                                    part=node_part))
             if k < per_row - 1 and i + 1 < len(nodes):
-                arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2)
+                c.add(arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2))
             elif i + 1 < len(nodes):
                 c.add(c.path(f"M{x + bw / 2},{yy + bh} L{x + bw / 2},{yy + bh + 17} "
                              f"L{pad + bw / 2},{yy + bh + 17} L{pad + bw / 2},{yy + bh + 34}",
@@ -1099,13 +1161,21 @@ def render_bus(spec):
         maxn = max(len(r.get("boxes") or []) for r in rows)
         bw = (cw - (maxn - 1) * gap) / maxn
 
+        def label_lines(row):
+            lines = wrap_px(row.get("label", ""), small, label_w - 8)
+            writes = row.get("writes")
+            if writes:
+                lines += wrap_px(writes, small, label_w - 8)
+            return lines
+
         def box_height(row):
             tallest = 0
             for b in row.get("boxes") or []:
                 lines = wrap_px(b.get("name", ""), small, bw - 14)
                 sub = wrap_px(b.get("sub", ""), tiny, bw - 14) if b.get("sub") else []
                 tallest = max(tallest, len(lines) + len(sub))
-            return 14 + tallest * lh
+            # A wrapped row label may need more height than its boxes do.
+            return max(14 + tallest * lh, 12 + len(label_lines(row)) * lh)
 
         heights = [box_height(r) for r in rows]
         enc_h = heights[0]
@@ -1146,10 +1216,8 @@ def render_bus(spec):
             bh = heights[ri]
             row_part = _part_at(parts, "rows", ri)
             boxes = row.get("boxes") or []
-            rlines = wrap_px(row.get("label", ""), small, label_w - 8)
-            extra = row.get("writes")
-            block = list(rlines) + ([extra] if extra else [])
-            c.add(c.block_centered(pad + (label_w - 12) / 2, by + bh / 2, block,
+            c.add(c.block_centered(pad + (label_w - 12) / 2, by + bh / 2,
+                                   label_lines(row),
                                    small, fill=INK, weight="600", lh=lh,
                                    part=row_part))
             row_w = len(boxes) * bw + (len(boxes) - 1) * gap

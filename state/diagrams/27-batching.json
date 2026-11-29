@@ -190,8 +190,8 @@
                 "kind": "new"
               },
               {
-                "label": "decode",
-                "kind": "new"
+                "label": "done",
+                "kind": "solid"
               }
             ]
           }
