@@ -4,55 +4,108 @@
   "figures": [
     {
       "id": "affine-quantization-map",
-      "title": "Affine quantization: encode 0.05 and 0.2, decode them back",
+      "title": "Affine quantization: encode to a code, decode back, read the error",
       "caption": "Affine quantization maps a group interval onto 16 unsigned codes with a scale s and a zero point z. For the group [−1, 1], s = 2/15 and z = 8: 0.05 encodes to code 8 and decodes to 0; 0.2 encodes to code 10 and decodes to 0.2667, an error of 0.0667. Every weight in the group pays at most half a step, and the bound is set by the group, not by the loudest number in the matrix.",
-      "alt": "Two aligned panels. The encode panel gives the group range −1 to 1, scale s = 2/15, zero point 8, and the two encodings: 0.05 to code 8 and 0.2 to code 10. The decode panel reverses the map: code 8 to 0 and code 10 to 0.2667, so the 0.2 weight pays 0.0667, exactly the half-step bound. A note explains that the zero point lets the interval sit off zero and that only storage is four bits.",
+      "alt": "Three chains over four columns: the weight, the code, the decoded weight, and the error. The first row is the map itself: the group [−1, 1] gives s = 2/15 and z = 8, the code is clamped to 0 through 15, decoding is (q − z)·s, and the bound is half a step, 0.0667. The weight 0.05 encodes to 8 and decodes to 0, an error of 0.05. The weight 0.2 encodes to 10, decodes to 0.2667, and pays 0.0667, exactly the half-step bound.",
       "anchor": "how-a-linear-layer-is-laid-out-and-quantized",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "w",
+          "q = round(w/s) + z",
+          "ŵ = (q − z)·s",
+          "error"
+        ],
+        "chains": [
           {
-            "title": "Encode: w → q",
-            "items": [
-              "group range: [−1, 1]",
-              "scale s = 2/15",
-              "zero point z = 8",
-              "q = clamp(round(w/s) + z, 0, 15)",
-              "0.05 → round(0.375) + 8 = 8",
-              "0.2 → round(1.5) + 8 = 10"
+            "label": "the map",
+            "cells": [
+              {
+                "col": 0,
+                "text": "group [−1, 1]"
+              },
+              {
+                "col": 1,
+                "text": "s = 2/15, z = 8"
+              },
+              {
+                "col": 2,
+                "text": "16 levels, 0..15"
+              },
+              {
+                "col": 3,
+                "text": "half-step 0.0667"
+              }
             ]
           },
           {
-            "title": "Decode: q → ŵ",
-            "items": [
-              "ŵ = (q − z)·s",
-              "8 → (8 − 8)·s = 0",
-              "10 → (10 − 8)·s = 0.2667",
-              "0.2 pays 0.2667 − 0.2 = 0.0667",
-              "bound: half a step = 0.0667"
+            "label": "w = 0.05",
+            "cells": [
+              {
+                "col": 0,
+                "text": "0.05"
+              },
+              {
+                "col": 1,
+                "text": "round(0.375)+8 → 8"
+              },
+              {
+                "col": 2,
+                "text": "(8 − 8)·s = 0"
+              },
+              {
+                "col": 3,
+                "text": "0.05"
+              }
+            ]
+          },
+          {
+            "label": "w = 0.2",
+            "cells": [
+              {
+                "col": 0,
+                "text": "0.2"
+              },
+              {
+                "col": 1,
+                "text": "round(1.5)+8 → 10"
+              },
+              {
+                "col": 2,
+                "text": "(10 − 8)·s = 0.2667"
+              },
+              {
+                "col": 3,
+                "text": "0.0667",
+                "accent": true
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
-            "encode",
-            "decode"
+          "chains": [
+            "map",
+            "w005",
+            "w02"
           ],
-          "items": [
+          "cells": [
             [
-              "enc-range",
-              "enc-scale",
-              "enc-zero",
-              "enc-map",
-              "enc-005",
-              "enc-02"
+              "map-range",
+              "map-clamp",
+              "map-levels",
+              "map-bound"
             ],
             [
-              "dec-map",
-              "dec-8",
-              "dec-10",
-              "dec-error",
-              "dec-bound"
+              "w005-in",
+              "w005-code",
+              "w005-out",
+              "w005-err"
+            ],
+            [
+              "w02-in",
+              "w02-code",
+              "w02-out",
+              "w02-err"
             ]
           ]
         }
@@ -63,66 +116,52 @@
         "intro": "Press Play or Next to encode two weights into four bits and decode them back.",
         "steps": [
           {
-            "label": "Fix the group interval at [-1, 1]. Four unsigned bits give sixteen levels, 0 through 15, and two numbers define the map: s = (max - min)/15 and z = round(-min/s).",
+            "label": "Fix the group interval at [−1, 1]. Four unsigned bits give sixteen levels, 0 through 15, and two numbers define the map: s = (max − min)/15 and z = round(−min/s).",
             "highlight": [
-              "encode",
-              "enc-range"
+              "map",
+              "map-range"
             ]
           },
           {
             "label": "That interval gives s = 2/15 ≈ 0.1333 and z = 8, so encoding is q = clamp(round(w/s) + z, 0, 15).",
             "highlight": [
-              "encode",
-              "enc-range",
-              "enc-scale",
-              "enc-zero",
-              "enc-map"
+              "map",
+              "map-range",
+              "map-clamp"
             ]
           },
           {
-            "label": "Encode: 0.05 becomes round(0.375) + 8 = 8, and 0.2 becomes round(1.5) + 8 = 10.",
+            "label": "Encode 0.05: round(0.375) + 8 = 8.",
             "highlight": [
-              "encode",
-              "enc-range",
-              "enc-scale",
-              "enc-zero",
-              "enc-map",
-              "enc-005",
-              "enc-02"
+              "w005",
+              "w005-in",
+              "w005-code"
             ]
           },
           {
-            "label": "Decode with ŵ = (q - z)·s: code 8 gives (8 - 8)·s = 0 and code 10 gives (10 - 8)·s = 0.2667.",
+            "label": "Decode it: (8 − 8)·s = 0, so the 0.05 weight pays 0.05.",
             "highlight": [
-              "encode",
-              "enc-range",
-              "enc-scale",
-              "enc-zero",
-              "enc-map",
-              "enc-005",
-              "enc-02",
-              "decode",
-              "dec-map",
-              "dec-8",
-              "dec-10"
+              "w005",
+              "w005-out",
+              "w005-err"
             ]
           },
           {
-            "label": "The 0.2 weight pays 0.2667 - 0.2 = 0.0667, which is exactly half a step: every weight in the group pays at most that, and the bound is set locally rather than by the loudest number in the matrix.",
+            "label": "Encode 0.2: round(1.5) + 8 = 10, and decode (10 − 8)·s = 0.2667.",
             "highlight": [
-              "encode",
-              "enc-range",
-              "enc-scale",
-              "enc-zero",
-              "enc-map",
-              "enc-005",
-              "enc-02",
-              "decode",
-              "dec-map",
-              "dec-8",
-              "dec-10",
-              "dec-error",
-              "dec-bound"
+              "w02",
+              "w02-in",
+              "w02-code",
+              "w02-out"
+            ]
+          },
+          {
+            "label": "The 0.2 weight pays 0.2667 − 0.2 = 0.0667, which is exactly half a step: every weight in the group pays at most that, and the bound is set locally rather than by the loudest number in the matrix.",
+            "highlight": [
+              "map",
+              "map-bound",
+              "w02",
+              "w02-err"
             ]
           }
         ]
