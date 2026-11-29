@@ -182,123 +182,135 @@
     },
     {
       "id": "rope-vs-alibi",
-      "title": "Two ways to put position into the score",
+      "title": "RoPE rotates q and k so the score depends on i − j; ALiBi only adds a bias",
       "caption": "RoPE rotates each query/key pair by an angle proportional to position, so the dot product depends only on the offset i − j; the absolute positions cancel. ALiBi adds no positional vector: it subtracts a per-head penalty m_h|i − j|, with eight slopes from 1/2 to 1/256. RoPE's base 10000 is the extension knob; NTK-aware scaling raises it to 20,220 for d = 128 and s = 2, and YaRN multiplies the logits by 0.967 at s = 2 and 0.910 at s = 8.",
-      "alt": "Two aligned panels. Left, RoPE: theta_m = 10000 to the minus 2m over d; q at i becomes cos i theta, sin i theta; k at j becomes cos j theta, sin j theta; their dot product is cos of (i minus j) theta; absolute positions cancel; the cached k is already rotated. Right, ALiBi: m_h = 2 to the minus 8h over n; eight heads have slopes 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128 and 1/256; the penalty is m_h times |i minus j|; m = 1/2 gives 50 at 100 tokens, m = 1/256 gives 0.39; there is no positional vector and no base knob.",
+      "alt": "Two chains over four columns: what happens at the position, what is added, the score at positions i and j, and how the scheme extends. RoPE rotates q at i by iθ and k at j by jθ, so their dot product is cos((i − j)θ); raising the base from 10,000 to 20,220 stretches positions by 2x. ALiBi adds no vector to q or k, uses per-head slopes m_h = 2^(−8h/n), subtracts m_h|i − j| from the logit, and has no knob to turn: with 8 heads the slopes run 1/2 down to 1/256, a distance of 50 tokens costs 25 at m = 1/2 and 0.39 at m = 1/256.",
       "anchor": "rotary-position-embedding-and-the-scaling-knob",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "at i",
+          "at j",
+          "score",
+          "extension"
+        ],
+        "chains": [
           {
-            "title": "RoPE: rotate q and k by position",
-            "items": [
-              "θ_m = 10000^(−2m/d)",
-              "q at i → (cos iθ, sin iθ)",
-              "k at j → (cos jθ, sin jθ)",
-              "q · k = cos((i − j)θ)",
-              "absolute positions cancel",
-              "cached k is already rotated"
+            "label": "RoPE",
+            "cells": [
+              {
+                "col": 0,
+                "text": "rotate q at i by iθ"
+              },
+              {
+                "col": 1,
+                "text": "rotate k at j by jθ"
+              },
+              {
+                "col": 2,
+                "text": "cos((i − j)θ)",
+                "accent": true
+              },
+              {
+                "col": 3,
+                "text": "base 10000 → 20,220"
+              }
             ]
           },
           {
-            "title": "ALiBi: subtract m_h |i − j|",
-            "items": [
-              "m_h = 2^(−8h/n)",
-              "8 heads: 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128, 1/256",
-              "penalty = m_h × |i − j|",
-              "m = 1/2: 50 at 100 tokens",
-              "m = 1/256: 0.39 at 100 tokens",
-              "no positional vector, no base knob"
+            "label": "ALiBi",
+            "cells": [
+              {
+                "col": 0,
+                "text": "no vector"
+              },
+              {
+                "col": 1,
+                "text": "m_h = 2^(−8h/n)"
+              },
+              {
+                "col": 2,
+                "text": "logit − m_h|i − j|",
+                "accent": true
+              },
+              {
+                "col": 3,
+                "text": "no knob"
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
-            "rope-panel",
-            "alibi-panel"
+          "chains": [
+            "rope",
+            "alibi"
           ],
-          "items": [
+          "cells": [
             [
-              "rope-freq",
               "rope-q",
               "rope-k",
-              "rope-dot",
-              "rope-cancel",
-              "rope-cache"
+              "rope-score",
+              "rope-ext"
             ],
             [
-              "alibi-slope",
-              "alibi-slopes",
-              "alibi-penalty",
-              "alibi-fast",
-              "alibi-slow",
-              "alibi-novector"
+              "alibi-q",
+              "alibi-k",
+              "alibi-score",
+              "alibi-ext"
             ]
           ]
         }
       },
       "anim": {
         "mode": "step",
-        "interval": 1500,
-        "intro": "Press Play or Next to rotate the query and key, then compare the ALiBi penalty.",
+        "interval": 1600,
+        "intro": "Press Play or Next to compare a rotation with an additive bias.",
         "steps": [
           {
-            "label": "Each pair m rotates at θ_m = 10000^(−2m/d).",
+            "label": "RoPE acts on the vectors: q at position i is rotated by iθ, k at position j by jθ.",
             "highlight": [
-              "rope-panel",
-              "rope-freq"
-            ]
-          },
-          {
-            "label": "Rotate q at position i: (1, 0) becomes (cos iθ, sin iθ); rotate k at j the same way.",
-            "highlight": [
-              "rope-panel",
-              "rope-freq",
+              "rope",
               "rope-q",
               "rope-k"
             ]
           },
           {
-            "label": "The pair dot is cos((i − j)θ): the absolute positions cancel.",
+            "label": "The rotation makes their dot product cos((i − j)θ), so the score depends on the offset and not on either absolute position.",
             "highlight": [
-              "rope-panel",
-              "rope-freq",
-              "rope-q",
-              "rope-k",
-              "rope-dot",
-              "rope-cancel"
+              "rope",
+              "rope-score"
             ]
           },
           {
-            "label": "The cached k is already rotated, and base 10000 is the knob: NTK-aware scaling gives 20,220 at d = 128 and s = 2; YaRN scales logits by 0.967 at s = 2 and 0.910 at s = 8.",
+            "label": "To reach further, raise the base from 10,000 to 20,220: that stretches positions by 2x without retraining.",
             "highlight": [
-              "rope-panel",
-              "rope-freq",
-              "rope-q",
-              "rope-k",
-              "rope-dot",
-              "rope-cancel",
-              "rope-cache"
+              "rope",
+              "rope-ext"
             ]
           },
           {
-            "label": "ALiBi adds no positional vector: per-head slope m_h = 2^(−8h/n), eight heads from 1/2 down to 1/256.",
+            "label": "ALiBi touches no vector. Each head gets a fixed slope m_h = 2^(−8h/n): with 8 heads they run 1/2 down to 1/256.",
             "highlight": [
-              "alibi-panel",
-              "alibi-slope",
-              "alibi-slopes"
+              "alibi",
+              "alibi-q",
+              "alibi-k"
             ]
           },
           {
-            "label": "Subtract m_h|i − j|: 50 at 100 tokens for m = 1/2, 0.39 for m = 1/256. No knob, and far scores fall linearly with no periodic ambiguity.",
+            "label": "The score is the plain dot product minus m_h|i − j|. At 50 tokens apart that is 25 at m = 1/2 and 0.39 at m = 1/256.",
             "highlight": [
-              "alibi-panel",
-              "alibi-slope",
-              "alibi-slopes",
-              "alibi-penalty",
-              "alibi-fast",
-              "alibi-slow",
-              "alibi-novector"
+              "alibi",
+              "alibi-score"
+            ]
+          },
+          {
+            "label": "There is no base to tune and nothing to retrain, but the bias is a fixed prior: RoPE changes the vectors, ALiBi only shifts the logits.",
+            "highlight": [
+              "rope",
+              "alibi",
+              "rope-score",
+              "alibi-score",
+              "alibi-ext"
             ]
           }
         ]
