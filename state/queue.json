@@ -24,7 +24,8 @@
       "cover": "BPE as byte-pair compression (Gage 1994) and its 2016 revival for NMT (Sennrich). Byte-level BPE and why GPT-2 chose 50257. SentencePiece and the whitespace problem. The merge algorithm itself, step by step. Vocabulary size as a trade: sequence length against embedding table and softmax cost. Llama 3 at 128256. Tokenization as the cause of arithmetic failure, the 'glitch token' phenomenon, and fertility across languages.",
       "status": "published",
       "runs": 1,
-      "prereqs": []
+      "prereqs": [],
+      "tldr": "A tokenizer turns text into integer ids by repeatedly merging the most frequent byte pair, so the model never sees characters, only the pieces those merges produced."
     },
     {
       "id": "02-embeddings",
@@ -37,7 +38,8 @@
       "runs": 3,
       "prereqs": [
         "01-tokens"
-      ]
+      ],
+      "tldr": "The embedding table is a lookup from id to vector, and training arranges those vectors so that directions carry meaning; the table's shape follows from vocabulary size and width."
     },
     {
       "id": "03-residual-stream",
@@ -50,7 +52,8 @@
       "runs": 1,
       "prereqs": [
         "02-embeddings"
-      ]
+      ],
+      "tldr": "Every sublayer reads the same shared vector and adds its output back into it, so the model is one lane with many writers rather than a stack of separate boxes."
     },
     {
       "id": "04-before-attention",
@@ -63,7 +66,8 @@
       "runs": 1,
       "prereqs": [
         "03-residual-stream"
-      ]
+      ],
+      "tldr": "An RNN squeezes the whole prefix into one fixed vector before it produces the next step, and attention exists because that bottleneck loses the beginning of a long sentence."
     },
     {
       "id": "05-scaled-dot-product",
@@ -76,7 +80,8 @@
       "runs": 1,
       "prereqs": [
         "04-before-attention"
-      ]
+      ],
+      "tldr": "Attention scores every query against every key with a dot product, divides by the square root of the head width to keep the softmax out of saturation, and reads a weighted sum of the values."
     },
     {
       "id": "06-multi-head",
@@ -89,7 +94,8 @@
       "runs": 2,
       "prereqs": [
         "05-scaled-dot-product"
-      ]
+      ],
+      "tldr": "One attention head expresses one relation at a time; splitting the width into several heads gives the layer several subspaces, and concatenating their outputs restores the original width."
     },
     {
       "id": "07-softmax",
@@ -102,7 +108,8 @@
       "runs": 1,
       "prereqs": [
         "05-scaled-dot-product"
-      ]
+      ],
+      "tldr": "Softmax exponentiates the scores and divides by their sum, so attention weights are shares that add to one, and a wide score spread drives the function into saturation where gradients vanish."
     },
     {
       "id": "08-positions",
@@ -115,7 +122,8 @@
       "runs": 1,
       "prereqs": [
         "05-scaled-dot-product"
-      ]
+      ],
+      "tldr": "Self-attention cannot tell where a token sits, so position is added or rotated into the queries and keys; each generation of the trick trades exactness for length generalization differently."
     },
     {
       "id": "09-quadratic-wall",
@@ -129,7 +137,8 @@
       "prereqs": [
         "07-softmax",
         "08-positions"
-      ]
+      ],
+      "tldr": "Attention compares every token with every other, so its cost grows with the square of the sequence length, and that single fact drives paging, sparsity, and flash attention."
     },
     {
       "id": "10-kv-cache",
@@ -142,7 +151,8 @@
       "runs": 2,
       "prereqs": [
         "09-quadratic-wall"
-      ]
+      ],
+      "tldr": "Decoding one token at a time reuses the keys and values already computed, so the model stores them; that cache, not the weights, is what makes long context expensive."
     },
     {
       "id": "11-mqa-gqa-mla",
@@ -155,7 +165,8 @@
       "runs": 3,
       "prereqs": [
         "10-kv-cache"
-      ]
+      ],
+      "tldr": "Sharing keys and values across heads cuts the cache, and each generation shares more: one KV head for all query heads, then one per group, then a compressed latent each head expands."
     },
     {
       "id": "12-paged-attention",
@@ -168,7 +179,8 @@
       "runs": 3,
       "prereqs": [
         "10-kv-cache"
-      ]
+      ],
+      "tldr": "The KV cache was allocated in contiguous blocks sized for the worst case, so PagedAttention splits it into fixed pages mapped by a table, the way an operating system handles memory."
     },
     {
       "id": "13-prefix-caching",
@@ -181,7 +193,8 @@
       "runs": 2,
       "prereqs": [
         "12-paged-attention"
-      ]
+      ],
+      "tldr": "Two requests with the same prefix produce identical keys and values, so a cache keyed by content hash lets the second request skip the prefill entirely."
     },
     {
       "id": "14-flash-attention",
@@ -195,7 +208,8 @@
       "prereqs": [
         "07-softmax",
         "09-quadratic-wall"
-      ]
+      ],
+      "tldr": "Attention never needs the whole score matrix in memory; tiling the computation so each block is finished in fast memory removes the write-and-read that dominated the cost."
     },
     {
       "id": "15-sparse-sliding",
@@ -208,7 +222,8 @@
       "runs": 3,
       "prereqs": [
         "09-quadratic-wall"
-      ]
+      ],
+      "tldr": "A sliding window mask cuts attention to a fixed neighbourhood, turning the quadratic cost linear, at the price of reach that hybrid patterns buy back with a few global tokens."
     },
     {
       "id": "16-ffn",
@@ -222,7 +237,8 @@
       "prereqs": [
         "03-residual-stream",
         "05-scaled-dot-product"
-      ]
+      ],
+      "tldr": "The feed-forward network expands the residual stream to four times its width, applies a nonlinearity, and projects back, and that pair of matrices holds roughly two thirds of the parameters."
     },
     {
       "id": "17-activations",
@@ -235,7 +251,8 @@
       "runs": 1,
       "prereqs": [
         "16-ffn"
-      ]
+      ],
+      "tldr": "ReLU zeroes the negative half, GELU smooths that cutoff, and gating multiplies two projections so the network can modulate its own activations."
     },
     {
       "id": "18-normalization",
@@ -248,7 +265,8 @@
       "runs": 1,
       "prereqs": [
         "03-residual-stream"
-      ]
+      ],
+      "tldr": "LayerNorm centres and scales each token's vector; RMSNorm drops the centring and keeps the scale, which is cheaper and works because the mean carries little."
     },
     {
       "id": "19-moe",
@@ -262,7 +280,8 @@
       "prereqs": [
         "16-ffn",
         "17-activations"
-      ]
+      ],
+      "tldr": "A router sends each token to a few experts out of many, so the parameter count grows while the arithmetic per token stays fixed."
     },
     {
       "id": "20-precision",
@@ -275,7 +294,8 @@
       "runs": 1,
       "prereqs": [
         "16-ffn"
-      ]
+      ],
+      "tldr": "Lower precision spends mantissa bits on throughput, but the exponent must keep its range; fp8 needs a scale per tensor and a higher-precision copy of the master weights."
     },
     {
       "id": "21-quantization",
@@ -288,7 +308,8 @@
       "runs": 3,
       "prereqs": [
         "20-precision"
-      ]
+      ],
+      "tldr": "Quantization maps weights onto a small integer grid with a scale and zero point, and it fails where a few values are far larger than the rest, so groups get their own scale."
     },
     {
       "id": "22-why-4bit-works",
@@ -301,7 +322,8 @@
       "runs": 3,
       "prereqs": [
         "21-quantization"
-      ]
+      ],
+      "tldr": "A layer's output barely moves when its weights are perturbed, so four bits survive for weights; activations carry outliers that no group scale fixes cheaply."
     },
     {
       "id": "23-logits",
@@ -314,7 +336,8 @@
       "runs": 3,
       "prereqs": [
         "02-embeddings"
-      ]
+      ],
+      "tldr": "The final projection scores every vocabulary entry, producing a vector as long as the vocabulary that every sampling rule then operates on."
     },
     {
       "id": "24-sampling",
@@ -327,7 +350,8 @@
       "runs": 1,
       "prereqs": [
         "23-logits"
-      ]
+      ],
+      "tldr": "Temperature rescales the logits, top-k keeps the k best, and top-p keeps the smallest set whose mass passes p; each cuts the distribution in a different place."
     },
     {
       "id": "25-speculative",
@@ -341,7 +365,8 @@
       "prereqs": [
         "24-sampling",
         "26-prefill-decode"
-      ]
+      ],
+      "tldr": "A small draft model proposes several tokens, the large model verifies them in one pass, and the accepted prefix is nearly free because verification costs about one step."
     },
     {
       "id": "26-prefill-decode",
@@ -354,7 +379,8 @@
       "runs": 3,
       "prereqs": [
         "10-kv-cache"
-      ]
+      ],
+      "tldr": "Prefill is one big matrix multiply bound by compute; decode is one token at a time bound by memory bandwidth, so the two regimes need different batching."
     },
     {
       "id": "27-batching",
@@ -368,7 +394,8 @@
       "prereqs": [
         "26-prefill-decode",
         "12-paged-attention"
-      ]
+      ],
+      "tldr": "Static batching waits for the slowest request in the batch; continuous batching admits and retires requests every step so the hardware stays full."
     },
     {
       "id": "28-parallelism",
@@ -381,7 +408,8 @@
       "runs": 1,
       "prereqs": [
         "10-kv-cache"
-      ]
+      ],
+      "tldr": "Tensor parallelism splits each layer's weights across devices and needs an all-reduce per layer; pipeline parallelism splits layers into stages and needs enough microbatches to fill the bubble."
     },
     {
       "id": "29-roofline",
@@ -395,7 +423,8 @@
       "prereqs": [
         "10-kv-cache",
         "21-quantization"
-      ]
+      ],
+      "tldr": "Arithmetic intensity decides whether a kernel is compute-bound or bandwidth-bound, and a model's tokens per second follows from its size and the memory bandwidth."
     },
     {
       "id": "30-measurement",
@@ -408,7 +437,8 @@
       "runs": 1,
       "prereqs": [
         "29-roofline"
-      ]
+      ],
+      "tldr": "A throughput number means nothing without its cache state, concurrency, and whether it is wall clock or counter-derived, because the same card yields different honest numbers."
     },
     {
       "id": "31-local-numbers",
@@ -422,7 +452,8 @@
       "prereqs": [
         "29-roofline",
         "30-measurement"
-      ]
+      ],
+      "tldr": "With parameter count, precision, bandwidth, and FLOPs known, the arithmetic predicts what two small machines can serve before anything runs on them."
     }
   ],
   "polish_cursor": 0

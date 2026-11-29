@@ -5,7 +5,7 @@
     {
       "id": "dot-product-error-cancellation",
       "title": "Aligned rounding errors add linearly; independent errors add in quadrature",
-      "caption": "With N = 4,096 terms, a half-step of 0.067, and an input RMS of 0.5, aligned errors would add to 4,096 × 0.0335 = 137.2. Independent errors add in quadrature: the worst case is √4,096 × 0.0335 = 2.14, and uniform rounding gives a per-term standard deviation of (step/√12) × x_rms ≈ 0.0192, so √4,096 × 0.0192 ≈ 1.23. The ratio between the linear and quadrature totals is 64, the square root of N.",
+      "caption": "With N = 4,096 terms, a half-step of 0.067, and an input RMS of 0.5, aligned errors would add to 4,096 × 0.0335 = 137.2. Independent errors add in quadrature: the worst case is √4,096 × 0.0335 = 2.14, and uniform rounding gives a per-term standard deviation of (step/√12) × x_rms ≈ 0.0192, so √4,096 × 0.0192 ≈ 1.23. The ratio between the linear and quadrature totals is 64, the square root of N.\n\nThe ratio is 64 = √4,096. Aligned errors share a sign; independent errors cancel in quadrature.",
       "alt": "Three horizontal bars. The aligned-error bar is 137.2 and fills the plot. The independent worst case is 2.14, and the uniform-rounding estimate is 1.23; both are short bars, roughly one sixty-fourth of the first. The caption gives the arithmetic: 4,096 × 0.0335, √4,096 × 0.0335, and √4,096 × 0.0192.",
       "anchor": "why-independent-rounding-errors-add-in-quadrature",
       "kind": "bars",
@@ -28,7 +28,6 @@
             "display": "1.23"
           }
         ],
-        "note": "The ratio is 64 = √4,096. Aligned errors share a sign; independent errors cancel in quadrature.",
         "parts": {
           "bars": [
             "aligned",
@@ -76,164 +75,109 @@
     },
     {
       "id": "group-size-outlier",
-      "title": "Group size and bit width set the rounding floor",
+      "title": "One scale flattens three weights onto one level; splitting the outlier separates them",
       "caption": "A symmetric four-bit group with m = 4.0 has step 2·4/15 ≈ 0.533, so 0.1, 0.2, and 0.3 all round to 0.2667. Put 4.0 in its own group and the remaining weights get m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The floor is set by the bit width: at four bits the step is m/7 and the half-step ≈ 0.2σ; at three bits the step is m/3 and the half-step ≈ 0.43σ; at two bits the step is m and the half-step ≈ 1σ. Smaller groups isolate outliers, at the cost of more scale metadata.",
-      "alt": "Three aligned panels. The first has one group containing 0.1, 0.2, 0.3, and 4.0, with m = 4.0 and step 0.533; the three small weights all round to 0.2667. The second puts 4.0 alone and gives the remaining group m = 0.3 and step 0.04, so 0.1, 0.2, and 0.3 land on distinct levels. The third gives the step and half-step at four, three, and two bits: step m/7 with half-step ≈ 0.2σ, step m/3 with half-step ≈ 0.43σ, and step m with half-step ≈ 1σ, so four bits is close to the floor.",
+      "alt": "Two groups of three bars in weight units. In the first group one scale covers the outlier: m = 4.0, step 2·4/15 ≈ 0.533, and 0.1, 0.2, and 0.3 all round to 0.2667, so the three bars are identical. In the second group the outlier has its own scale, the remaining m is 0.3, the step is 0.04, and 0.1, 0.2, 0.3 land on distinct levels.",
       "anchor": "why-four-bits-is-near-the-floor-and-where-outliers-break-it",
-      "kind": "panels",
+      "kind": "bars",
       "data": {
-        "panels": [
+        "groups": [
           {
-            "title": "one scale for the group",
-            "items": [
-              "weights: 0.1, 0.2, 0.3, 4.0",
-              "m = 4.0",
-              "step = 2·4/15 ≈ 0.533",
-              "0.1, 0.2, 0.3 → 0.2667"
-            ],
-            "note": "The outlier sets the grid; the three ordinary weights collapse to one level."
+            "label": "one scale for the group: m = 4.0, step ≈ 0.533",
+            "bars": [
+              {
+                "label": "0.1",
+                "value": 0.2667,
+                "display": "rounds to 0.2667"
+              },
+              {
+                "label": "0.2",
+                "value": 0.2667,
+                "display": "rounds to 0.2667"
+              },
+              {
+                "label": "0.3",
+                "value": 0.2667,
+                "display": "rounds to 0.2667"
+              }
+            ]
           },
           {
-            "title": "outlier in its own group",
-            "items": [
-              "4.0 alone",
-              "remaining m = 0.3",
-              "step = 0.04",
-              "0.1, 0.2, 0.3 → distinct levels"
-            ],
-            "note": "The other three weights keep a scale set by their own range."
-          },
-          {
-            "title": "bit width sets the floor",
-            "items": [
-              "4 bits: step m/7\nhalf-step ≈ 0.2σ",
-              "3 bits: step m/3\nhalf-step ≈ 0.43σ",
-              "2 bits: step m\nhalf-step ≈ 1σ",
-              "at half-step ≈ σ, rounding is a different function"
-            ],
-            "note": "Four bits is an empirical default, not a theorem; quality depends on group size and model."
+            "label": "outlier in its own group: m = 0.3, step 0.04",
+            "bars": [
+              {
+                "label": "0.1",
+                "value": 0.1,
+                "display": "kept at 0.1",
+                "accent": true
+              },
+              {
+                "label": "0.2",
+                "value": 0.2,
+                "display": "kept at 0.2",
+                "accent": true
+              },
+              {
+                "label": "0.3",
+                "value": 0.3,
+                "display": "kept at 0.3",
+                "accent": true
+              }
+            ]
           }
         ],
         "parts": {
-          "panels": [
+          "groups": [
             "one-scale",
-            "split",
-            "floor"
+            "split"
           ],
-          "items": [
-            [
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse"
-            ],
-            [
-              "s-alone",
-              "s-max",
-              "s-step",
-              "s-levels"
-            ],
-            [
-              "f-4bit",
-              "f-3bit",
-              "f-2bit",
-              "f-limit"
-            ]
+          "bars": [
+            "g-01",
+            "g-02",
+            "g-03",
+            "s-01",
+            "s-02",
+            "s-03"
           ]
         }
       },
       "anim": {
         "mode": "step",
         "interval": 1600,
-        "intro": "Press Play or Next to watch an outlier set a group's grid, then to read the bit-width floor.",
+        "intro": "Press Play or Next to watch an outlier set a group's grid, then to watch a split recover the levels.",
         "steps": [
           {
             "label": "A group holds 0.1, 0.2, 0.3 and 4.0. The outlier sets m = 4.0, so the step is 2 x 4/15 ≈ 0.533 and the grid is built for a value no ordinary weight reaches.",
             "highlight": [
-              "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step"
+              "one-scale"
             ]
           },
           {
-            "label": "Every ordinary weight rounds to the same level: 0.1, 0.2 and 0.3 all land on 0.2667. The group keeps four bits of storage and almost none of resolution.",
+            "label": "Every ordinary weight rounds to the same level: 0.1, 0.2 and 0.3 all land on 0.2667, three bars of identical length. The group keeps four bits of storage and almost none of resolution.",
             "highlight": [
               "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse"
+              "g-01",
+              "g-02",
+              "g-03"
             ]
           },
           {
-            "label": "Split the outlier into its own group and the remaining three get m = 0.3, a step of 0.04, and distinct levels. Separate scales per block confine the damage to the block that holds the outlier.",
+            "label": "Split the outlier into its own group and the remaining three get m = 0.3 and a step of 0.04.",
             "highlight": [
               "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse",
+              "g-01",
+              "g-02",
+              "g-03",
+              "split"
+            ]
+          },
+          {
+            "label": "Now 0.1, 0.2 and 0.3 land on distinct levels, so separate scales per block confine the damage to the block that holds the outlier.",
+            "highlight": [
               "split",
-              "s-alone",
-              "s-max",
-              "s-step",
-              "s-levels"
-            ]
-          },
-          {
-            "label": "Bit width sets the floor. At four bits the step is m/7, so with the largest weight near 3σ the half-step is about 0.2σ.",
-            "highlight": [
-              "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse",
-              "split",
-              "s-alone",
-              "s-max",
-              "s-step",
-              "s-levels",
-              "floor",
-              "f-4bit"
-            ]
-          },
-          {
-            "label": "At three bits the step is m/3 and the half-step is about 0.43σ.",
-            "highlight": [
-              "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse",
-              "split",
-              "s-alone",
-              "s-max",
-              "s-step",
-              "s-levels",
-              "floor",
-              "f-4bit",
-              "f-3bit"
-            ]
-          },
-          {
-            "label": "At two bits the step is m and the half-step is about 1σ. Once the half-step reaches σ, rounding stops being a perturbation and becomes a different function, which is why four is an empirical default rather than a theorem.",
-            "highlight": [
-              "one-scale",
-              "g-weights",
-              "g-max",
-              "g-step",
-              "g-collapse",
-              "split",
-              "s-alone",
-              "s-max",
-              "s-step",
-              "s-levels",
-              "floor",
-              "f-4bit",
-              "f-3bit",
-              "f-2bit",
-              "f-limit"
+              "s-01",
+              "s-02",
+              "s-03"
             ]
           }
         ]

@@ -11,7 +11,6 @@
       "kind": "bits",
       "data": {
         "label": "fp32",
-        "caption": "fp16: 1 + 5 + 10; bf16: 1 + 8 + 7; e4m3: 1 + 4 + 3; e5m2: 1 + 5 + 2.",
         "fields": [
           {
             "name": "sign",
@@ -66,61 +65,39 @@
     },
     {
       "id": "mixed-precision-policy",
-      "title": "Mixed precision: fp32 state and reductions, low-precision matmuls",
+      "title": "One mixed-precision step: fp32 state, low-precision matmuls",
       "caption": "A mixed-precision step keeps master weights, optimizer state, gradient accumulation, the loss and its scale, softmax, layer norm, batch norm, reductions, and post-unscale gradient clipping in fp32. Matrix multiplies go low precision: bf16, or e4m3 for the fp8 forward pass and e5m2 for the fp8 backward pass. fp8's range is small, so each cast needs a per-tensor scale: 448/amax for e4m3 and 57,344/amax for e5m2. The multiply still accumulates in fp32.",
-      "alt": "Two aligned panels. The left, fp32 state and reductions, lists master weights, optimizer state, gradient accumulation, the loss and its scale, softmax, layer norm, batch norm, reductions, and gradient clipping after unscaling, all in fp32. The right, low-precision matmuls, lists the forward matrix multiply in e4m3 for fp8 or bf16, the backward matrix multiply in e5m2 for fp8 or bf16, the fp8 weight and activation casts, and the per-tensor scales 448/amax for e4m3 and 57,344/amax for e5m2. A note on the left gives the gap at 1.0 as 1.19 × 10^−7 in fp32 against 9.8 × 10^−4 in fp16 and 0.0078125 in bf16.",
+      "alt": "One lane of six stages with an fp32 bypass running above it. Master weights are fp32; the forward cast scales by 448/amax into e4m3; the matmul accumulates in fp32; the backward cast scales by 57,344/amax into e5m2; gradients are unscaled and clipped in fp32; the update lands on the fp32 master copy. Above the lane, in fp32: optimizer state, the loss and its scale, softmax and norms, and reductions. The gap at 1.0 is 1.19e−7 in fp32 against 9.8e−4 in fp16 and 0.0078125 in bf16, so the update needs the master copy.",
       "anchor": "the-mixed-precision-policy-and-the-ordering-of-precision-loss",
-      "kind": "panels",
+      "kind": "lane",
       "data": {
-        "panels": [
-          {
-            "title": "fp32: state and reductions",
-            "items": [
-              "master weights",
-              "optimizer state",
-              "gradient accumulation",
-              "loss and loss scale",
-              "softmax, layer norm, batch norm",
-              "reductions",
-              "gradient clipping after unscale"
-            ],
-            "note": "The update 1.0 + 1 × 10^−5 needs fp32: the gap at 1.0 is 1.19 × 10^−7 in fp32, 9.8 × 10^−4 in fp16, 0.0078125 in bf16."
-          },
-          {
-            "title": "low-precision matmuls",
-            "items": [
-              "forward matmul: e4m3 (fp8) or bf16",
-              "backward matmul: e5m2 (fp8) or bf16",
-              "fp8 weight and activation casts",
-              "e4m3 scale: 448/amax",
-              "e5m2 scale: 57,344/amax"
-            ],
-            "note": "Only the casts and the multiply inputs are low precision; the accumulation stays fp32."
-          }
+        "stages": [
+          "master weights",
+          "cast e4m3",
+          "matmul, fp32 acc",
+          "cast e5m2",
+          "unscale + clip",
+          "fp32 update"
         ],
+        "sizes": [
+          "fp32",
+          "448/amax",
+          "fp32",
+          "57,344/amax",
+          "fp32",
+          "fp32"
+        ],
+        "bypass": "fp32 above the lane: optimizer state, loss and scale, softmax and norms, reductions",
         "parts": {
-          "panels": [
-            "fp32-master",
-            "low-precision"
+          "stages": [
+            "master",
+            "fwd-cast",
+            "matmul",
+            "bwd-cast",
+            "unscale",
+            "update"
           ],
-          "items": [
-            [
-              "fp32-weights",
-              "fp32-optimizer",
-              "fp32-grad-acc",
-              "fp32-loss",
-              "fp32-norms",
-              "fp32-reductions",
-              "fp32-clip"
-            ],
-            [
-              "fwd-cast",
-              "bwd-cast",
-              "fp8-casts",
-              "e4m3-scale",
-              "e5m2-scale"
-            ]
-          ]
+          "bypass": "bypass"
         }
       },
       "anim": {
@@ -131,69 +108,47 @@
           {
             "label": "The fp32 master copy holds the weights and optimizer state. The update 1.0 + 1 x 10^-5 needs it: the gap at 1.0 is 1.19 x 10^-7 in fp32, but 9.8 x 10^-4 in fp16 and 0.0078125 in bf16, so in either narrow format the weight would round back to 1.0 and freeze.",
             "highlight": [
-              "fp32-master",
-              "fp32-weights",
-              "fp32-optimizer"
+              "master",
+              "bypass"
             ]
           },
           {
             "label": "Cast weights and activations to e4m3 for the forward matmul, or stay in bf16. The e4m3 scale is 448/amax, so a tensor whose largest absolute value is 12.0 is multiplied by 448/12.0 = 37.333 before the cast.",
             "highlight": [
-              "fp32-master",
-              "fp32-weights",
-              "fp32-optimizer",
-              "low-precision",
+              "master",
+              "fwd-cast"
+            ]
+          },
+          {
+            "label": "The matmul accumulates in fp32. An e4m3 significand is four bits, so the product of two needs up to eight and is exact; only the inputs are narrow.",
+            "highlight": [
               "fwd-cast",
-              "e4m3-scale"
+              "matmul",
+              "bypass"
             ]
           },
           {
             "label": "Cast gradients to e5m2 for the backward matmul, or stay in bf16. The e5m2 scale is 57,344/amax: a gradient tensor peaking at 0.5 is multiplied by 57,344/0.5 = 114,688 and divided back after the matmul.",
             "highlight": [
-              "fp32-master",
-              "fp32-weights",
-              "fp32-optimizer",
-              "low-precision",
-              "fwd-cast",
-              "e4m3-scale",
-              "bwd-cast",
-              "e5m2-scale"
+              "matmul",
+              "bwd-cast"
             ]
           },
           {
-            "label": "Only the casts and the multiply inputs are low precision: the accumulation stays in fp32, along with softmax, layer norm, batch norm, the loss, and reductions. An e4m3 significand is four bits, so the product of two needs up to eight and is exact.",
+            "label": "Unscale the gradients and clip after unscaling, because clipping a scaled gradient changes the threshold. Softmax, layer norm, the loss, and reductions never leave fp32.",
             "highlight": [
-              "fp32-master",
-              "fp32-weights",
-              "fp32-optimizer",
-              "fp32-loss",
-              "fp32-norms",
-              "fp32-reductions",
-              "low-precision",
-              "fwd-cast",
-              "e4m3-scale",
               "bwd-cast",
-              "e5m2-scale",
-              "fp8-casts"
+              "unscale",
+              "bypass"
             ]
           },
           {
-            "label": "Unscale the gradients, clip after unscaling because clipping a scaled gradient changes the threshold, and apply the fp32 update to the master copy.",
+            "label": "Apply the update to the fp32 master copy, then cast again next step: 12.0 becomes 37.333 in e4m3 and 0.5 becomes 114,688 in e5m2, and the state never sees either.",
             "highlight": [
-              "fp32-master",
-              "fp32-weights",
-              "fp32-optimizer",
-              "fp32-loss",
-              "fp32-norms",
-              "fp32-reductions",
-              "fp32-grad-acc",
-              "fp32-clip",
-              "low-precision",
-              "fwd-cast",
-              "e4m3-scale",
-              "bwd-cast",
-              "e5m2-scale",
-              "fp8-casts"
+              "unscale",
+              "update",
+              "master",
+              "bypass"
             ]
           }
         ]

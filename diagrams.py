@@ -19,7 +19,6 @@ fields. The vocabulary is below; a spec names one in `kind`.
     bits       one bar split into fields, with a scale under it
     bars       aligned horizontal bars with their numbers
     logaxes    a log-log plot with a roof, a diagonal limit, or labelled points
-    panels     two aligned panels of the same structure, before and after
     lane       a block diagram with a bypass lane that runs past every stage
     flow       a left-to-right sequence of stages, wrapping into rows
     grid       an n-by-n grid with an axis (the causal score matrix)
@@ -110,7 +109,6 @@ def render_tokens(spec):
     weights = spec.get("weights") or []          # [[j, w], ...] or {j: w}
     focus = spec.get("focus")                    # index of the query token
     sublabels = spec.get("sublabels") or []
-    note = spec.get("note")
 
     def build(w, size):
         c = Canvas(w, 0, spec.get("title", "Figure"),
@@ -122,11 +120,6 @@ def render_tokens(spec):
         x0 = (w - row_w) / 2
         y = 26
         h = 44
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 14, note, size * 0.86, w - 2 * pad))
-            note_h = nl * size * 1.2 + 8
         # the cells
         for i, t in enumerate(tokens):
             x = x0 + i * (cell + gap)
@@ -178,7 +171,6 @@ def render_matrix(spec):
     row_head = spec.get("row_head")
     highlight_row = spec.get("highlight_row")
     highlight_col = spec.get("highlight_col")
-    note = spec.get("note")
     corner = spec.get("corner")
     scale = spec.get("scale") or 1.0       # 0..1, how much of the cell is inked
     parts = spec.get("parts") or {}
@@ -194,13 +186,7 @@ def render_matrix(spec):
         cell = min(72, max(34, (w - 2 * pad - left_margin) / max(1, ncol)))
         hcell = max(30, min(cell, 52))
         grid_x = pad + left_margin
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 24, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 16
-        grid_y = 44 + note_h
+        grid_y = 44
         for r in range(nrow):
             for k in range(ncol):
                 val = rows[r][k] if k < len(rows[r]) else ""
@@ -243,7 +229,10 @@ def render_matrix(spec):
                          str(r), size * 0.82, anchor="end", fill=MUTED,
                          part=_part_at(parts, "rows", r)))
         if col_head:
-            c.add(c.text(grid_x + ncol * cell / 2, grid_y - 8 - size * 1.5, col_head,
+            # Two lines above the grid put the baseline at grid_y - 8 - 1.5 * size,
+            # which is 9 at a 900-wide canvas: the ascenders get cut by the viewBox.
+            head_y = max(size * 0.95, grid_y - 8 - size * 1.5)
+            c.add(c.text(grid_x + ncol * cell / 2, head_y, col_head,
                          size * 0.82, fill=MUTED, part=parts.get("headers")))
         if row_head:
             c.add(c.text(grid_x - 8 - size * 1.6, grid_y + nrow * hcell / 2, row_head,
@@ -267,7 +256,6 @@ def render_timeline(spec):
     if not steps:
         return None
     lanes = spec.get("lanes") or []        # [{name, cells:[step index or None]}]
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -278,13 +266,7 @@ def render_timeline(spec):
         plot_x = pad + label_w
         plot_w = w - plot_x - pad
         cw = plot_w / max(1, len(steps))
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 24, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 16
-        top = 40 + note_h
+        top = 40
         rh = max(38, min(58, 340 / max(1, len(lanes))))
         # step labels along the top
         for i, s in enumerate(steps):
@@ -338,7 +320,6 @@ def render_memory(spec):
     spans = spec.get("spans") or []        # [{from, to, label, kind}]
     table = spec.get("table") or {}        # {title, rows: [[logical, physical, ref]]}
     axis = spec.get("axis")                # [{at, label}]
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -347,13 +328,7 @@ def render_memory(spec):
         pad = 16
         bar_x = pad
         bar_w = w - 2 * pad
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 24, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 16
-        bar_y = 40 + note_h
+        bar_y = 40
         bar_h = 46
         # the pool
         c.add(c.rect(bar_x, bar_y, bar_w, bar_h, fill="none", stroke=INK, sw=1.4))
@@ -375,9 +350,18 @@ def render_memory(spec):
                     c.add(c.text(mid, bar_y + bar_h / 2 + size * 0.3, s["label"],
                                  size * 0.84, weight="600", part=span_part))
                 elif s.get("label_anchor") == "start":
-                    c.add(c.text(x1 + 2, bar_y + bar_h + size + 4, s["label"],
-                                 size * 0.84, anchor="start", fill=ACCENT, weight="600",
-                                 part=span_part))
+                    # A start-anchored label sits under the span's left edge, but the
+                    # last span's left edge is near the right border: flip it to the
+                    # span's right edge instead of letting it run past the canvas.
+                    label_size = size * 0.84
+                    if x1 + 2 + text_width(s["label"], label_size) > bar_x + bar_w:
+                        c.add(c.text(x2, bar_y + bar_h + size + 4, s["label"],
+                                     label_size, anchor="end", fill=ACCENT, weight="600",
+                                     part=span_part))
+                    else:
+                        c.add(c.text(x1 + 2, bar_y + bar_h + size + 4, s["label"],
+                                     label_size, anchor="start", fill=ACCENT, weight="600",
+                                     part=span_part))
                 else:
                     c.add(c.text(mid, bar_y + bar_h + size + 4, s["label"], size * 0.84,
                                  fill=ACCENT, weight="600", part=span_part))
@@ -393,6 +377,36 @@ def render_memory(spec):
             c.add(c.text(x, bottom + size + 2, str(t["label"]), size * 0.8, anchor=anchor,
                          fill=MUTED))
         c.h = bottom + size * 2 + 10
+
+        # optional second bar: a demand measured against a capacity, drawn to the same
+        # scale as the pool so an overshoot is a length, not a sentence
+        demand = spec.get("demand")
+        if demand:
+            dpart = parts.get("demand")
+            used = float(demand.get("used") or 0)
+            cap = float(demand.get("capacity") or total)
+            dy = c.h + size * 1.2
+            dh = bar_h * 0.62
+            cap_x = bar_x + bar_w * min(cap, total) / total
+            used_x = bar_x + bar_w * min(used, total) / total
+            # the part that fits under the capacity
+            c.add(c.rect(bar_x, dy, max(1, min(used_x, cap_x) - bar_x), dh,
+                         fill=WASH_2, stroke=ACCENT, sw=1.1, part=dpart))
+            # the part that does not: dashed, with a hatched overhang marker
+            if used_x > cap_x:
+                c.add(c.rect(cap_x, dy, used_x - cap_x, dh, fill=WASH, stroke=ACCENT,
+                             sw=1.1, dash="4 3", part=dpart))
+            # the capacity line, taller than the bar so it reads as a wall
+            c.add(c.line(cap_x, dy - 6, cap_x, dy + dh + 6, stroke=INK, sw=1.6,
+                         part=dpart))
+            if demand.get("capacity_label"):
+                c.add(c.text(cap_x + 4, dy - 8, demand["capacity_label"], size * 0.8,
+                             anchor="start", fill=INK, weight="600", part=dpart))
+            if demand.get("label"):
+                c.add(c.text(bar_x, dy + dh + size + 4, demand["label"],
+                             size * 0.84, anchor="start", fill=ACCENT, weight="600",
+                             part=dpart))
+            c.h = dy + dh + size * 2 + 8
 
         # the block table, if there is one: logical entries pointing into the pool
         if table.get("rows"):
@@ -421,11 +435,10 @@ def render_memory(spec):
 # ---------------------------------------------------------------------------
 
 def render_bits(spec):
-    fields = spec.get("fields") or []      # [{name, bits, note}]
+    fields = spec.get("fields") or []      # [{name, bits, accent}]
     if not fields:
         return None
     label = spec.get("label")
-    caption = spec.get("caption")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -464,15 +477,12 @@ def render_bits(spec):
                              weight="600", rotate=-90, part=field_part))
             else:
                 lines = wrap_px(f["name"], size * 0.84, field_w - 6)
-                c.add(c.block_centered(mid, y + h / 2 - (size * 0.5 if f.get("note") else 0),
-                                       lines, size * 0.84, weight="600", part=field_part))
-            if f.get("note"):
-                c.add(c.text(mid, y + h / 2 + size * 0.9, f["note"], size * 0.78,
-                             fill=MUTED, part=field_part))
+                c.add(c.block_centered(mid, y + h / 2, lines, size * 0.84,
+                                       weight="600", part=field_part))
             c.add(c.text(mid, y + h + size + 2, str(n), size * 0.8, fill=ACCENT,
                          weight="600", part=field_part))
             acc += n
-        c.h = y + h + size * 2.2
+        c.h = y + h + size * 3.2
         # a scale of bit indices under the bar
         c.add(c.line(bar_x, c.h - size * 0.8, bar_x + bar_w, c.h - size * 0.8,
                      stroke=RULE, sw=1))
@@ -480,13 +490,7 @@ def render_bits(spec):
                      fill=MUTED))
         c.add(c.text(bar_x + bar_w, c.h + 2, "least significant", size * 0.76,
                      anchor="end", fill=MUTED))
-        if caption:
-            c.h += size * 1.4
-            nl = c.note_lines(caption, size * 0.82, w - 2 * pad)
-            c.add(c.note(pad, c.h, caption, size * 0.82, w - 2 * pad,
-                         part=parts.get("caption")))
-            c.h += nl * size * 1.2
-        c.h = max(c.h + size * 1.2, 150)
+        c.h = c.h + size * 1.2
         return c
 
     return _fit(spec, 760, build).render()
@@ -509,7 +513,6 @@ def render_bars(spec):
         bars = [b for g in groups for b in g.get("bars") or []]
     if not bars:
         return None
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -519,13 +522,7 @@ def render_bars(spec):
         label_w = 172
         plot_x = pad + label_w
         plot_w = w - plot_x - pad - 190
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 14, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + (12 if groups else 10)
-        top = 26 + note_h
+        top = 26
         vmax = max(float(b["value"]) for b in bars) or 1
         rh = 26
         y = top
@@ -596,21 +593,14 @@ def render_logaxes(spec):
         return None
     x_label = spec.get("x_label", "")
     y_label = spec.get("y_label", "")
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
         c = Canvas(w, 0, spec.get("title", "Figure"),
                    spec.get("why") or spec.get("caption") or spec.get("title", ""))
         pad = 16
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 14, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 12
         x0 = pad + 76
-        y0 = 26 + note_h + size * 2.2
+        y0 = 26 + size * 2.2
         x1 = w - pad - 12
         # plot area height: fixed proportion, so every log figure is the same shape
         plot_h = 230
@@ -682,58 +672,6 @@ def render_logaxes(spec):
 
 
 # ---------------------------------------------------------------------------
-# panels -- two aligned panels of the same structure
-# ---------------------------------------------------------------------------
-
-def render_panels(spec):
-    panels = spec.get("panels") or []
-    if not panels:
-        return None
-    parts = spec.get("parts") or {}
-
-    def build(w, size):
-        c = Canvas(w, 0, spec.get("title", "Figure"),
-                   spec.get("why") or spec.get("caption") or spec.get("title", ""))
-        pad = 16
-        gap = 28
-        pw = (w - 2 * pad - gap * (len(panels) - 1)) / len(panels)
-        top = 26
-        tallest = 0
-        item_parts = parts.get("items") or []
-        for i, p in enumerate(panels):
-            px = pad + i * (pw + gap)
-            panel_part = _part_at(parts, "panels", i)
-            c.add(c.text(px, top, p.get("title", ""), size * 0.9, anchor="start",
-                         fill=ACCENT, weight="600", part=panel_part))
-            y = top + size * 1.4
-            c.add(c.line(px, y, px + pw, y, stroke=INK, sw=1, part=panel_part))
-            y += 10
-            for j, item in enumerate(p.get("items") or []):
-                item_part = None
-                if i < len(item_parts) and j < len(item_parts[i]):
-                    item_part = item_parts[i][j]
-                if not item_part:
-                    item_part = panel_part
-                lines = wrap_px(item, size * 0.86, pw - 12)
-                hh = max(26, len(lines) * size * 1.2 + 10)
-                c.add(c.rect(px, y, pw, hh, fill="none", stroke=RULE, sw=1,
-                             part=item_part))
-                c.add(c.block_centered(px + pw / 2, y + hh / 2, lines, size * 0.86,
-                                       part=item_part))
-                y += hh + 8
-            if p.get("note"):
-                nl = c.note_lines(p["note"], size * 0.82, pw)
-                c.add(c.note(px, y + size, p["note"], size * 0.82, pw,
-                             part=panel_part))
-                y += nl * size * 1.2 + size * 0.5
-            tallest = max(tallest, y)
-        c.h = max(tallest + 22, 210)
-        return c
-
-    return _fit(spec, 900, build).render()
-
-
-# ---------------------------------------------------------------------------
 # lane -- a block diagram with a bypass lane that runs past every stage
 # ---------------------------------------------------------------------------
 
@@ -742,7 +680,6 @@ def render_lane(spec):
     if not stages:
         return None
     bypass = spec.get("bypass")           # label of the identity lane
-    note = spec.get("note")
     sizes = spec.get("sizes") or []       # structural shape labels under each stage
     parts = spec.get("parts") or {}
 
@@ -750,13 +687,7 @@ def render_lane(spec):
         c = Canvas(w, 0, spec.get("title", "Figure"),
                    spec.get("why") or spec.get("caption") or spec.get("title", ""))
         pad = 16
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 24, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 16
-        top = 40 + note_h
+        top = 40
         gap = 26
         bw = (w - 2 * pad - (len(stages) - 1) * gap) / len(stages)
         bh = 54
@@ -783,13 +714,68 @@ def render_lane(spec):
                                        sl, size * 0.8, fill=MUTED, part=stage_part))
             if i < len(stages) - 1:
                 arrow_between(c, x + bw, stage_y + bh / 2, x + bw + gap, stage_y + bh / 2)
-        c.h = max(stage_y + bh + size * 3.4, 200)
+        # size labels sit centred at stage_y + bh + size * 0.8 + 8; a two-line
+        # label reaches size * 0.8 below that. Anything past it is a blank band.
+        c.h = stage_y + bh + size * 2.4 + 8
         if bypass:
             # the bypass rejoins after the last stage: a short down stub that
             # stops above the size labels rather than running into them
             c.add(c.path(f"M{w - pad},{top + 14} L{w - pad},{stage_y - 6}",
                          stroke=ACCENT, sw=1.6, arrow=True, accent=True,
                          part=bypass_part))
+        return c
+
+    return _fit(spec, 900, build).render()
+
+
+# ---------------------------------------------------------------------------
+# bookmap -- the whole book as one spine: eight stages, two rows
+# ---------------------------------------------------------------------------
+
+def render_bookmap(spec):
+    stages = spec.get("stages") or []
+    if not stages:
+        return None
+    parts = spec.get("parts") or {}
+
+    def build(w, size):
+        c = Canvas(w, 0, spec.get("title", "Figure"),
+                   spec.get("why") or spec.get("caption") or spec.get("title", ""))
+        pad = 16
+        per_row = 4
+        gap = 34
+        bw = (w - 2 * pad - (per_row - 1) * gap) / per_row
+        note_size = round(size * 0.82, 1)
+        lh_t = round(size * 1.2)
+        lh_n = round(note_size * 1.2)
+        titles = [wrap_px(s["title"], size, bw - 16) for s in stages]
+        notes = [wrap_px(s.get("note", ""), note_size, bw - 16) for s in stages]
+        # each box stacks its title lines then its note lines; the tallest box sets
+        # the row height so every box in the grid is the same size
+        bh = max(14 + len(t) * lh_t + 6 + len(n) * lh_n + 14
+                 for t, n in zip(titles, notes))
+        rows = -(-len(stages) // per_row)
+        y = 20
+        for i, stage in enumerate(stages):
+            r, k = divmod(i, per_row)
+            x = pad + k * (bw + gap)
+            yy = y + r * (bh + 34)
+            part = _part_at(parts, "nodes", i)
+            title_top = yy + 14
+            note_top = title_top + len(titles[i]) * lh_t + 6
+            marks = c.rect(x, yy, bw, bh, fill="none", stroke=INK, sw=1.2)
+            marks += c.block(x + bw / 2, title_top + size * 0.72, titles[i], size,
+                             weight="600")
+            marks += c.block(x + bw / 2, note_top + note_size * 0.72, notes[i],
+                             note_size, fill=MUTED)
+            c.add(_grp(part, marks))
+            if k < per_row - 1 and i + 1 < len(stages):
+                c.add(arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2))
+            elif i + 1 < len(stages):
+                c.add(c.path(f"M{x + bw / 2},{yy + bh} L{x + bw / 2},{yy + bh + 17} "
+                             f"L{pad + bw / 2},{yy + bh + 17} L{pad + bw / 2},{yy + bh + 34}",
+                             stroke=MUTED, sw=1.2, arrow=True))
+        c.h = y + (rows - 1) * (bh + 34) + bh + 12
         return c
 
     return _fit(spec, 900, build).render()
@@ -826,7 +812,7 @@ def render_flow(spec):
             c.add(c.block_centered(x + bw / 2, yy + bh / 2, lines, size,
                                    part=node_part))
             if k < per_row - 1 and i + 1 < len(nodes):
-                arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2)
+                c.add(arrow_between(c, x + bw, yy + bh / 2, x + bw + gap, yy + bh / 2))
             elif i + 1 < len(nodes):
                 c.add(c.path(f"M{x + bw / 2},{yy + bh} L{x + bw / 2},{yy + bh + 17} "
                              f"L{pad + bw / 2},{yy + bh + 17} L{pad + bw / 2},{yy + bh + 34}",
@@ -843,7 +829,6 @@ def render_flow(spec):
 
 def render_grid(spec):
     n = int(spec.get("n") or 7)
-    note = spec.get("note")
     highlight_row = spec.get("highlight_row")
     parts = spec.get("parts") or {}
 
@@ -854,13 +839,7 @@ def render_grid(spec):
         gutter = 54
         cell = min(46, max(24, (w - 2 * pad - gutter) / n))
         grid_x = pad + gutter
-        note_h = 0
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, 14, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            note_h = nl * size * 1.2 + 10
-        top = 26 + note_h
+        top = 26
         for r in range(n):
             for k in range(n):
                 causal = k <= r
@@ -925,15 +904,7 @@ def render_vocab_stack(spec):
                      part=total_part))
         c.add(c.text(bx + 10, y + total_h / 2, f"{total:,} total", size,
                      anchor="start", fill=INK, weight="600", part=total_part))
-        arith = " + ".join(f"{count:,}" for _, count in rows) + f" = {total:,}"
-        arith_y = y + total_h + 24
-        c.add(c.note(pad, arith_y, arith, size * 0.9, w - 2 * pad,
-                     part=parts.get("arith")))
-        note = ("Rows are schematic: 256 and 1 would be invisible beside 50,000. "
-                "Counts are exact.")
-        note_y = arith_y + size * 1.5
-        c.add(c.note(pad, note_y, note, size * 0.82, w - 2 * pad))
-        c.h = note_y + c.note_lines(note, size * 0.82, w - 2 * pad) * size * 1.2 + 14
+        c.h = y + total_h + 20
         return c
 
     return _fit(spec, 760, build).render()
@@ -962,7 +933,6 @@ def render_merge_forest(spec):
     nodes = data.get("nodes") or []
     if not nodes:
         return None
-    note = data.get("note") or ""
 
     by_id = {n["id"]: n for n in nodes}
     leaves = [n for n in nodes if not n.get("from")]
@@ -1056,16 +1026,7 @@ def render_merge_forest(spec):
         c.w = max(w, right + pad)
 
         bottom = max(ys.values()) + r_leaf + size * 1.25
-        note_y = bottom + size * 1.7
-        if note:
-            note_size = size * 0.82
-            lines = wrap_px(note, note_size, c.w - 2 * pad)
-            lh = round(note_size * 1.5)
-            c.add(c.block(pad, note_y, lines, note_size, anchor="start",
-                          fill=MUTED, lh=lh))
-            c.h = note_y + (len(lines) - 1) * lh + note_size * 1.6 + 12
-        else:
-            c.h = note_y + 14
+        c.h = bottom + 14
         return c
 
     return _fit(spec, 480, build, min_w=400).render()
@@ -1087,7 +1048,6 @@ def render_vectors(spec):
     if len(plots) < 2:
         return None
     mean = spec.get("mean") or None
-    note = spec.get("note") or ""
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -1162,11 +1122,6 @@ def render_vectors(spec):
             cy = oy + label_size * 1.7
             c.add(c.block(x0 + pw / 2, cy, lines, small, fill=MUTED, lh=lh))
             bottom = cy + (len(lines) - 1) * lh + small * 1.5
-            if pi == len(plots) - 1 and note:
-                wrapped = wrap_px(note, small, pw - 10)
-                ny = bottom + small * 1.2
-                c.add(c.block(x0 + pw / 2, ny, wrapped, small, fill=MUTED, lh=lh))
-                bottom = ny + (len(wrapped) - 1) * lh + small * 1.5
             bottoms.append(bottom)
         c.h = max(bottoms) + 12
         return c
@@ -1187,7 +1142,6 @@ def render_bus(spec):
     rows = spec.get("rows") or []
     if not rows:
         return None
-    note = spec.get("note")
     lane_text = spec.get("lane") or ""
     parts = spec.get("parts") or {}
 
@@ -1204,17 +1158,18 @@ def render_bus(spec):
         tlh = round(tiny * 1.2)
 
         y = 24
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, y, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            y += nl * size * 1.2 + 24
-
         gap = 22
         arrow_gap = 28
         band_h = max(24.0, tiny * 1.9)
         maxn = max(len(r.get("boxes") or []) for r in rows)
         bw = (cw - (maxn - 1) * gap) / maxn
+
+        def label_lines(row):
+            lines = wrap_px(row.get("label", ""), small, label_w - 8)
+            writes = row.get("writes")
+            if writes:
+                lines += wrap_px(writes, small, label_w - 8)
+            return lines
 
         def box_height(row):
             tallest = 0
@@ -1222,7 +1177,8 @@ def render_bus(spec):
                 lines = wrap_px(b.get("name", ""), small, bw - 14)
                 sub = wrap_px(b.get("sub", ""), tiny, bw - 14) if b.get("sub") else []
                 tallest = max(tallest, len(lines) + len(sub))
-            return 14 + tallest * lh
+            # A wrapped row label may need more height than its boxes do.
+            return max(14 + tallest * lh, 12 + len(label_lines(row)) * lh)
 
         heights = [box_height(r) for r in rows]
         enc_h = heights[0]
@@ -1263,10 +1219,8 @@ def render_bus(spec):
             bh = heights[ri]
             row_part = _part_at(parts, "rows", ri)
             boxes = row.get("boxes") or []
-            rlines = wrap_px(row.get("label", ""), small, label_w - 8)
-            extra = row.get("writes")
-            block = list(rlines) + ([extra] if extra else [])
-            c.add(c.block_centered(pad + (label_w - 12) / 2, by + bh / 2, block,
+            c.add(c.block_centered(pad + (label_w - 12) / 2, by + bh / 2,
+                                   label_lines(row),
                                    small, fill=INK, weight="600", lh=lh,
                                    part=row_part))
             row_w = len(boxes) * bw + (len(boxes) - 1) * gap
@@ -1314,7 +1268,6 @@ def render_wiring(spec):
     columns = spec.get("columns") or []
     if not chains or not columns:
         return None
-    note = spec.get("note")
     parts = spec.get("parts") or {}
     cell_parts = parts.get("cells") or []
 
@@ -1345,12 +1298,6 @@ def render_wiring(spec):
         box_h = 12 + tallest * lh
 
         y = 24
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, y, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            y += nl * size * 1.2 + 22
-
         head_y = y
         for ci, col in enumerate(columns):
             cx = x0 + ci * cw + cw / 2
@@ -1399,10 +1346,6 @@ def render_wiring(spec):
                     c.add(c.text((ax + bx2) / 2, sy - 5, skip["label"], tiny,
                                  fill=ACCENT, part=chain_part))
             y = top + box_h + tlh * 1.4
-            if ch.get("note"):
-                nl = c.note_lines(ch["note"], tiny, w - 2 * pad)
-                c.add(c.note(pad, y, ch["note"], tiny, w - 2 * pad, part=chain_part))
-                y += nl * tlh + 6
             y += 16
         c.h = y + 4
         return c
@@ -1421,7 +1364,6 @@ def render_slab(spec):
     panels = spec.get("panels") or []
     if not panels:
         return None
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -1436,12 +1378,6 @@ def render_slab(spec):
         tlh = round(tiny * 1.22)
 
         y = 24
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, y, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            y += nl * size * 1.2 + 24
-
         head = y
         for pi, p in enumerate(panels):
             c.add(c.text(pad + pi * (pw + gap), head, p.get("title", ""), size * 0.9,
@@ -1509,13 +1445,10 @@ def render_slab(spec):
                 c.add(c.text(fx, top - (sheets - 1) * step - 10, p["ylab"], tiny,
                              anchor="start", fill=MUTED, part=panel_part))
             y2 = ly + tlh * 1.4
-            for key in ("cost", "note"):
-                if p.get(key):
-                    nl = c.note_lines(p[key], small if key == "cost" else tiny,
-                                      pw - 12)
-                    c.add(c.note(x0, y2, p[key], small if key == "cost" else tiny,
-                                 pw - 12, part=panel_part))
-                    y2 += nl * (lh if key == "cost" else tlh) + 6
+            if p.get("cost"):
+                nl = c.note_lines(p["cost"], small, pw - 12)
+                c.add(c.note(x0, y2, p["cost"], small, pw - 12, part=panel_part))
+                y2 += nl * lh + 6
             bottoms.append(y2)
         c.h = max(bottoms) + 6
         return c
@@ -1536,7 +1469,6 @@ def render_keep(spec):
     rows = spec.get("rows") or []
     if not rows:
         return None
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -1553,12 +1485,6 @@ def render_keep(spec):
         rh = 30
 
         y = 24
-        if note:
-            nl = c.note_lines(note, size * 0.86, w - 2 * pad)
-            c.add(c.note(pad, y, note, size * 0.86, w - 2 * pad,
-                         part=parts.get("note")))
-            y += nl * size * 1.2 + 24
-
         scale = max(float(r.get("total") or 1) for r in rows)
         for ri, r in enumerate(rows):
             rp = _part_at(parts, "rows", ri)
@@ -1618,7 +1544,6 @@ def render_mixture(spec):
     if not segments:
         return None
     result = spec.get("result") or {}
-    note = spec.get("note")
     parts = spec.get("parts") or {}
 
     def build(w, size):
@@ -1695,13 +1620,7 @@ def render_mixture(spec):
             c.add(c.block(col_x, ty + len(rows) * lh + small * 0.9, cap, small,
                           anchor="start", fill=MUTED))
 
-        note_y = oy + 40
-        if note:
-            nl = c.note_lines(note, small, w - 2 * pad)
-            c.add(c.note(pad, note_y, note, small, w - 2 * pad))
-            c.h = note_y + (nl - 1) * round(small * 1.2) + small * 1.6 + 12
-        else:
-            c.h = note_y + 14
+        c.h = oy + 54
         return c
 
     return _fit(spec, 900, build).render()
@@ -1715,8 +1634,8 @@ RENDER = {
     "bits": render_bits,
     "bars": render_bars,
     "logaxes": render_logaxes,
-    "panels": render_panels,
     "lane": render_lane,
+    "bookmap": render_bookmap,
     "flow": render_flow,
     "grid": render_grid,
     "vocab_stack": render_vocab_stack,
@@ -1776,6 +1695,37 @@ def build(cid):
     return [p]
 
 
+def write_bookmap():
+    """Render the front-page book map. It belongs to no chapter, so its spec lives
+    here rather than in state/diagrams/."""
+    spec = {
+        "kind": "bookmap",
+        "title": "What the book builds, in order",
+        "why": ("Eight stages, one left-to-right spine. Each box is what the chapters "
+                "around it establish, and the arrow at the row break carries the "
+                "reader into the second half."),
+        "stages": [
+            {"title": "tokens", "note": "text becomes integers a model can index"},
+            {"title": "vector", "note": "each token is a direction, not a word"},
+            {"title": "attention", "note": "every token weighs every earlier token"},
+            {"title": "KV cache", "note": "keep keys and values; skip the recompute"},
+            {"title": "transformer block", "note": "FFN, norms, residual, then repeat"},
+            {"title": "precision", "note": "fewer bits per weight, measured cost"},
+            {"title": "sampling", "note": "logits become one token at a time"},
+            {"title": "serving", "note": "many requests share one pair of machines"},
+        ],
+        "parts": {"nodes": ["tokens", "vector", "attention", "kv-cache",
+                            "block", "precision", "sampling", "serving"]},
+    }
+    os.makedirs(OUT, exist_ok=True)
+    svg = _render_spec(spec)
+    if not svg:
+        return None
+    p = os.path.join(OUT, "book-map.svg")
+    open(p, "w", encoding="utf-8").write(svg)
+    return p
+
+
 def main():
     ids = sys.argv[1:] or review.published_ids()
     n = 0
@@ -1791,6 +1741,10 @@ def main():
                 print(f"{cid}: {os.path.basename(p)} {os.path.getsize(p)} bytes")
         else:
             print(f"{cid}: no figure")
+    p = write_bookmap()
+    if p:
+        n += 1
+        print(f"book-map: {os.path.basename(p)} {os.path.getsize(p)} bytes")
     print(f"{n} figures written to {OUT}")
     return 0
 

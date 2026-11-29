@@ -4,57 +4,81 @@
   "figures": [
     {
       "id": "head-split-concat",
-      "title": "One wide head versus eight narrow heads",
+      "title": "Eight heads split the projection into 64-wide pieces and concat back to 512",
       "caption": "Splitting d_model = 512 into eight heads of d_head = 64 gives each head its own softmax. The wide head must divide one unit of mass between the previous token and the antecedent, 0.497 and 0.458; the split heads each put 0.984 on their relation. The eight 64-vectors concatenate into a 512-vector and W_O maps it back to the residual stream. Parameters are unchanged: 8 × 512 × 64 = 512 × 512 = 262,144 per projection, 4 × 262,144 = 1,048,576 attention weights.",
-      "alt": "Two aligned panels. The left panel, one head of width 512, lists Q, K and V as 512 by 512 matrices, one softmax over the sequence, two relations sharing the mass at 0.497 and 0.458, one 512-vector output, and a 512 by 512 W_O. The right panel, eight heads of width 64, lists Q_h, K_h and V_h as 512 by 64 matrices, eight independent softmaxes, head 1 putting 0.984 on the previous token, head 2 putting 0.984 on the antecedent, eight 64-vector outputs, and a 512-vector concatenation followed by W_O. The parameter note says 8 × 512 × 64 = 262,144 per projection either way.",
+      "alt": "Two chains over four columns: the projections, the softmax, the head output, and the output projection. One 512-wide head projects Q, K and V at 512 x 512 each, runs one softmax whose two weights are 0.497 and 0.458, and returns a 512-vector through W_O at 512 x 512. Eight heads of width 64 project at 512 x 64 each, run eight softmaxes of 0.984 each, concatenate eight 64-vectors into 512, and share the same 512 x 512 W_O. The head count changes what each softmax sees, not the total projection arithmetic: 262,144 multiplies per projection either way, 1,048,576 for Q, K and V.",
       "anchor": "splitting-attention-into-eight-heads",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "project",
+          "softmax",
+          "out",
+          "W_O"
+        ],
+        "chains": [
           {
-            "title": "One head, width 512",
-            "items": [
-              "Q, K, V: 512 × 512 each",
-              "one softmax over the sequence",
-              "two relations split the mass: 0.497 + 0.458",
-              "output: one 512-vector",
-              "W_O: 512 × 512"
-            ],
-            "note": "Parameters: 512 × 512 = 262,144 per projection."
+            "label": "one head, width 512",
+            "cells": [
+              {
+                "col": 0,
+                "text": "512 × 512 each"
+              },
+              {
+                "col": 1,
+                "text": "one softmax: 0.497, 0.458"
+              },
+              {
+                "col": 2,
+                "text": "512-vector"
+              },
+              {
+                "col": 3,
+                "text": "512 × 512"
+              }
+            ]
           },
           {
-            "title": "Eight heads, width 64",
-            "items": [
-              "Q_h, K_h, V_h: 512 × 64 each",
-              "eight softmaxes, one per head",
-              "head 1: 0.984 on the previous token",
-              "head 2: 0.984 on the antecedent",
-              "o^h: 64-vector each",
-              "concat: 512-vector, then W_O"
-            ],
-            "note": "Parameters: 8 × 512 × 64 = 262,144 per projection; 4 × 262,144 = 1,048,576 attention weights either way."
+            "label": "eight heads, width 64",
+            "cells": [
+              {
+                "col": 0,
+                "text": "512 × 64 each"
+              },
+              {
+                "col": 1,
+                "text": "eight softmaxes: 0.984 each",
+                "accent": true
+              },
+              {
+                "col": 2,
+                "text": "eight 64-vectors → 512",
+                "accent": true
+              },
+              {
+                "col": 3,
+                "text": "512 × 512"
+              }
+            ]
           }
         ],
         "parts": {
-          "panels": [
-            "one-head",
-            "eight-heads"
+          "chains": [
+            "one",
+            "eight"
           ],
-          "items": [
+          "cells": [
             [
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
+              "one-proj",
+              "one-soft",
+              "one-out",
               "one-wo"
             ],
             [
-              "eight-qkv",
-              "eight-softmax",
-              "head-prev",
-              "head-ant",
+              "eight-proj",
+              "eight-soft",
               "eight-out",
-              "eight-concat"
+              "eight-wo"
             ]
           ]
         }
@@ -62,91 +86,51 @@
       "anim": {
         "mode": "step",
         "interval": 1600,
-        "intro": "Press Play or Next to split the layer into heads and put it back together.",
+        "intro": "Press Play or Next to split one wide head into eight narrow ones.",
         "steps": [
           {
-            "label": "Start with one 512-wide head: Q, K, V are 512 × 512, one softmax over the sequence.",
+            "label": "One head of width 512 projects Q, K and V with three 512 x 512 matrices.",
             "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output"
+              "one",
+              "one-proj"
             ]
           },
           {
-            "label": "Split d_model = 512 into eight heads of d_head = 64: Q_h, K_h, V_h are 512 × 64 each.",
+            "label": "Its single softmax spreads over everything it can see; in this row two weights are 0.497 and 0.458.",
             "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
-              "eight-heads",
-              "eight-qkv"
+              "one",
+              "one-soft"
             ]
           },
           {
-            "label": "Each head runs its own softmax, so each head gets its own unit of mass.",
+            "label": "The head returns one 512-vector, and W_O mixes it at 512 x 512.",
             "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
-              "eight-heads",
-              "eight-qkv",
-              "eight-softmax"
-            ]
-          },
-          {
-            "label": "Head 1 puts 0.984 on the previous token; head 2 puts 0.984 on the antecedent. The wide head had to split 0.497 and 0.458.",
-            "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
-              "eight-heads",
-              "eight-qkv",
-              "eight-softmax",
-              "head-prev",
-              "head-ant"
-            ]
-          },
-          {
-            "label": "Concatenate the eight 64-vectors into a 512-vector.",
-            "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
-              "eight-heads",
-              "eight-qkv",
-              "eight-softmax",
-              "head-prev",
-              "head-ant",
-              "eight-out",
-              "eight-concat"
-            ]
-          },
-          {
-            "label": "W_O is 512 × 512 either way: 8 × 512 × 64 = 512 × 512 = 262,144 per projection.",
-            "highlight": [
-              "one-head",
-              "one-qkv",
-              "one-softmax",
-              "one-shared-mass",
-              "one-output",
-              "eight-heads",
-              "eight-qkv",
-              "eight-softmax",
-              "head-prev",
-              "head-ant",
-              "eight-out",
-              "eight-concat",
+              "one",
+              "one-out",
               "one-wo"
+            ]
+          },
+          {
+            "label": "Eight heads of width 64 project with 512 x 64 matrices each: the same 262,144 multiplies per projection, split eight ways.",
+            "highlight": [
+              "eight",
+              "eight-proj"
+            ]
+          },
+          {
+            "label": "Each head runs its own softmax on its own 64-wide slice, so each is sharper: 0.984 for the top weight in every head.",
+            "highlight": [
+              "eight",
+              "eight-soft"
+            ]
+          },
+          {
+            "label": "Eight 64-vectors concatenate into 512 and share one W_O, so the head count changes what each softmax sees, not the total arithmetic.",
+            "highlight": [
+              "one",
+              "eight",
+              "eight-out",
+              "eight-wo"
             ]
           }
         ]
@@ -155,7 +139,7 @@
     {
       "id": "head-pruning",
       "title": "What survives head pruning",
-      "caption": "The sparse model kept 14 of 48 encoder self-attention heads, 31 of 48 decoder self-attention heads, and 30 of 48 decoder-encoder heads. The last bar is the 48-head budget, not a pruned model. Most encoder layers tolerated losing a large share of heads with a small BLEU change; the decoder was less prunable.",
+      "caption": "The sparse model kept 14 of 48 encoder self-attention heads, 31 of 48 decoder self-attention heads, and 30 of 48 decoder-encoder heads. The last bar is the 48-head budget, not a pruned model. Most encoder layers tolerated losing a large share of heads with a small BLEU change; the decoder was less prunable.\n\nVoita et al. 2019 kept these heads in their sparse model after L0 head gating. The last bar is the budget, not a pruned model.",
       "alt": "Four horizontal bars. Encoder self-attention: 14 of 48. Decoder self-attention: 31 of 48. Decoder-encoder attention: 30 of 48. A reference bar shows the 48-head budget.",
       "anchor": "what-heads-learn-and-which-ones-matter",
       "kind": "bars",
@@ -183,7 +167,6 @@
             "display": "48"
           }
         ],
-        "note": "Voita et al. 2019 kept these heads in their sparse model after L0 head gating. The last bar is the budget, not a pruned model.",
         "parts": {
           "bars": [
             "bar-encoder",
@@ -263,8 +246,7 @@
               "text": "c_i = copy of x_{i−1}",
               "accent": true
             }
-          ],
-          "note": "A previous-token head: it attends from i to i−1 and writes a copy of x_{i−1} into position i's residual."
+          ]
         },
         {
           "label": "layer 2",
@@ -288,8 +270,7 @@
               "text": "lands on j: value x_j",
               "accent": true
             }
-          ],
-          "note": "An induction head: W_Q c_i is a 64-vector produced by the 64×64 matrix W_Q W_O^{h1}. The key shift by one turns a match into a next-token prediction."
+          ]
         }
       ],
       "parts": {

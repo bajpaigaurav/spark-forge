@@ -614,6 +614,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
+.chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
+.chapter-head .tldr-label { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-accent); margin-right: var(--space-xs); }
 .chapter-head .meta-line { display: block; font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.7; color: var(--color-muted); margin: var(--space-lg) 0 0; padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); max-width: none; }
 .chapter-head .prereq, .chapter-head .terms { font-family: var(--font-display); font-size: var(--text-xs); color: var(--color-muted); margin: 0; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
@@ -1717,6 +1719,21 @@ def build():
 
     paths = load_paths()
 
+    # The front-page map: one figure that shows the whole book's spine before the
+    # contents list. It belongs to no chapter, so diagrams.py renders it from an
+    # inline spec rather than from state/diagrams/.
+    bookmap_html = ""
+    bookmap_svg = os.path.join(SITE, "figures", "book-map.svg")
+    if os.path.exists(bookmap_svg):
+        svg = open(bookmap_svg, encoding="utf-8").read()
+        bookmap_html = f'''
+<figure class="chapter-figure" data-fig-id="book-map">
+<div class="fig-scroll fig-wide" tabindex="0" role="group" aria-label="What the book builds, in order">
+{svg}
+</div>
+<figcaption><strong>What the book builds, in order</strong> Eight stages, one left-to-right spine. Each box is what the chapters around it establish, and the arrow at the row break carries the reader into the second half.</figcaption>
+</figure>'''
+
     # The cover: one screen that answers what this is and where to start.
     # The contents index follows immediately, so nothing is hidden behind a
     # preface. The old site put the TOC below 330 words of prose.
@@ -1744,6 +1761,8 @@ def build():
     <div><dt>Straight through</dt><dd>{human_time(total_words // WPM)}</dd></div>
   </dl>
 </section>
+
+{bookmap_html}
 
 {toc_html}
 
@@ -1883,6 +1902,7 @@ time. The prose is the model's. The shape of the thing is not.</p>
   <span class="num">Chapter {c["number"]:02d} &middot; {esc(c.get("part",""))}</span>
   <h1>{esc(c["title"])}</h1>
   <p class="thesis">{esc(c["thesis"])}</p>
+  <p class="tldr"><span class="tldr-label">TLDR</span>{esc(c.get("tldr",""))}</p>
   <p class="meta-line">{prereq_plain(c)}{term_plain(c["id"], glossary)}</p>
 </header>
 

@@ -5,7 +5,7 @@
     {
       "id": "prefix-reuse-refcount",
       "title": "Shared prefix blocks are reused and kept alive by refcount",
-      "caption": "A's prefill builds the system-prompt blocks S1 and S2 with refcount 1. B's lookup matches both, raises them to 2, and prefills only its own suffix. When A finishes, S1 and S2 drop to 1 and U_A becomes evictable; only when B finishes do the shared blocks reach 0. Block-level refcounts keep the prefix alive across the gap between the two requests.",
+      "caption": "A's prefill builds the system-prompt blocks S1 and S2 with refcount 1. B's lookup matches both, raises them to 2, and prefills only its own suffix. When A finishes, S1 and S2 drop to 1 and U_A becomes evictable; only when B finishes do the shared blocks reach 0. Block-level refcounts keep the prefix alive across the gap between the two requests.\n\nA request-level LRU would evict S1 and S2 when A finishes and destroy the prefix B is still using; block-level LRU with refcounts keeps them until both requests are done.",
       "alt": "A four-column timeline: A arrives, B arrives, A finishes, B finishes. The shared-prefix lane is built at A's arrival, reused at B's arrival, held when A finishes, and empty when B finishes. The suffix lane builds U_A, builds U_B, frees U_A, and frees U_B. The refcount lane reads 1, 2, 1, 0 for the shared blocks.",
       "anchor": "when-a-shared-prefix-is-actually-reusable",
       "kind": "timeline",
@@ -78,7 +78,6 @@
             ]
           }
         ],
-        "note": "A request-level LRU would evict S1 and S2 when A finishes and destroy the prefix B is still using; block-level LRU with refcounts keeps them until both requests are done.",
         "parts": {
           "steps": [
             "col-a",
@@ -148,102 +147,149 @@
     },
     {
       "id": "hash-and-radix-lookup",
-      "title": "Two lookup structures that bind a block to its exact prefix",
+      "title": "A block hash chains the prefix; the same tokens under another prefix miss",
       "caption": "A block is reusable only if every token before it matches. vLLM chains hashes, folding the previous block's hash into the next so the same tokens after a different prefix hash differently. SGLang walks a radix tree, splitting an edge where tokens diverge; both reuse whole blocks only.",
-      "alt": "Two aligned panels. The chained-hash panel defines h1 as the hash of S1's tokens plus the namespace and h2 as the hash of S2's tokens plus h1, and notes that identical tokens after a different prefix produce a different h2. The radix-tree panel shows a root, an edge for S1, a node, an edge for S2, and the rule that an edge splits where tokens diverge; only full blocks are reused and a partial tail is recomputed.",
+      "alt": "Two chains over three columns: the block's tokens, its hash, and whether it is reused. The first chain walks a radix tree: S1 hashes with the namespace only and is cached, then S2 hashes with S1's hash as parent and is cached. The second chain sends the same S2 tokens under a different namespace, so H(S2 | namespace') differs from h2 and the block misses and is recomputed. Hashes cover full blocks of 16 tokens; the partial tail block is always recomputed.",
       "anchor": "how-block-hashes-bind-a-block-to-its-prefix",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "block",
+          "hash",
+          "reused?"
+        ],
+        "chains": [
           {
-            "title": "Chained block hash",
-            "items": [
-              "h1 = H(S1 tokens | namespace)",
-              "h2 = H(S2 tokens | h1)",
-              "same tokens after a different prefix hash differently"
-            ],
-            "note": "Namespace: weights, tokenizer, adapter, dtype, block size, and starting position. Two requests share a block only if the whole chain matches."
+            "label": "S1 then S2",
+            "cells": [
+              {
+                "col": 0,
+                "text": "S1, block 1"
+              },
+              {
+                "col": 1,
+                "text": "h1 = H(S1 | namespace)"
+              },
+              {
+                "col": 2,
+                "text": "cached",
+                "accent": true
+              }
+            ]
           },
           {
-            "title": "Radix-tree walk",
-            "items": [
-              "root to edge S1 to node to edge S2",
-              "split the edge where tokens diverge",
-              "reuse full blocks only; a partial tail is recomputed"
-            ],
-            "note": "Divergence inside a block recomputes the whole block, so block size trades lookup metadata against recomputation; 16 is the common default."
+            "label": "S2 after S1",
+            "cells": [
+              {
+                "col": 0,
+                "text": "S2, block 2"
+              },
+              {
+                "col": 1,
+                "text": "h2 = H(S2 | h1)"
+              },
+              {
+                "col": 2,
+                "text": "cached",
+                "accent": true
+              }
+            ]
+          },
+          {
+            "label": "S2, other prefix",
+            "cells": [
+              {
+                "col": 0,
+                "text": "S2, block 1"
+              },
+              {
+                "col": 1,
+                "text": "H(S2 | namespace') ≠ h2"
+              },
+              {
+                "col": 2,
+                "text": "miss: recompute",
+                "ghost": true
+              }
+            ]
           }
         ],
         "parts": {
-          "panels": [
-            "hash",
-            "radix"
+          "chains": [
+            "c1",
+            "c2",
+            "c3"
           ],
-          "items": [
+          "cells": [
             [
-              "h1",
-              "h2",
-              "diverge"
+              "s1-block",
+              "s1-hash",
+              "s1-hit"
             ],
             [
-              "walk",
-              "split",
-              "full-blocks"
+              "s2-block",
+              "s2-hash",
+              "s2-hit"
+            ],
+            [
+              "alt-block",
+              "alt-hash",
+              "alt-miss"
             ]
           ]
         }
       },
       "anim": {
         "mode": "step",
-        "interval": 1500,
-        "intro": "Press Play or Next to see how a chained hash and a radix walk both bind a block to its prefix.",
+        "interval": 1600,
+        "intro": "Press Play or Next to walk a radix tree block by block, then change the prefix.",
         "steps": [
           {
-            "label": "Hash block one together with the namespace fields, giving h1 = H(S1 tokens | namespace).",
+            "label": "The tree starts at a root with no tokens. A block is only hashed once it is full, sixteen tokens by default.",
             "highlight": [
-              "hash",
-              "h1"
+              "c1",
+              "s1-block"
             ]
           },
           {
-            "label": "Hash block two together with h1: h2 = H(S2 tokens | h1). The previous-block hash is what binds the block to its prefix.",
+            "label": "S1's first block hashes with the namespace as parent: h1 = H(S1 | namespace). The root now has one child.",
             "highlight": [
-              "hash",
-              "h1",
-              "h2"
+              "c1",
+              "s1-hash"
             ]
           },
           {
-            "label": "So the same tokens after a different prefix hash differently and are not reused: block size 2, [A1,A2][B1,B2] against [C1,C2][B1,B2] shares B1,B2 but not the hash.",
+            "label": "A second request sends the same S1. Its hash matches, so the block is cached and the walk continues from h1.",
             "highlight": [
-              "hash",
-              "h1",
-              "h2",
-              "diverge"
+              "c1",
+              "s1-hit",
+              "c2",
+              "s2-block"
             ]
           },
           {
-            "label": "The radix tree instead walks from the root along child edges, reusing the KV blocks on the matched path.",
+            "label": "S2 continues the same prefix: h2 = H(S2 | h1) chains the block to everything before it, so S2 is cached too.",
             "highlight": [
-              "radix",
-              "walk"
+              "c2",
+              "s2-hash",
+              "s2-hit"
             ]
           },
           {
-            "label": "Where the tokens diverge it splits the edge at the divergence point: the matched prefix becomes a node and the unmatched suffix a new edge.",
+            "label": "The same S2 tokens under a different namespace hash to something else: H(S2 | namespace') is not h2, so the tree has no edge there.",
             "highlight": [
-              "radix",
-              "walk",
-              "split"
+              "c3",
+              "alt-block",
+              "alt-hash"
             ]
           },
           {
-            "label": "KV blocks are atomic, so a divergence inside a block recomputes the whole block; only full blocks are ever reused, and 16 tokens is the common default.",
+            "label": "The block misses and is recomputed. Prefix caching is exact-prefix reuse: same tokens, same ancestors, or no hit. The partial tail block is never shared.",
             "highlight": [
-              "radix",
-              "walk",
-              "split",
-              "full-blocks"
+              "c1",
+              "c2",
+              "c3",
+              "alt-miss"
             ]
           }
         ]
@@ -252,7 +298,7 @@
     {
       "id": "hit-rate-metrics",
       "title": "Token-level hit rate is the one that tracks prefill work",
-      "caption": "In the worked example 90 of 110 prompt tokens are cached, a token-level rate of 81.8 percent, while only 1 of 2 requests hits, 50 percent. A request with one cached token counts as a request-level hit but saves almost no compute, which is why the token-level rate is the one that tracks prefill work.",
+      "caption": "In the worked example 90 of 110 prompt tokens are cached, a token-level rate of 81.8 percent, while only 1 of 2 requests hits, 50 percent. A request with one cached token counts as a request-level hit but saves almost no compute, which is why the token-level rate is the one that tracks prefill work.\n\nThe counters are per prompt token: increment the query counter for every token considered for matching and the hit counter for every reused KV block. Request-level counts a request as a hit even when one token matched.",
       "alt": "Two horizontal bars. The token-level hit rate is 81.8 percent, 90 of 110 tokens. The request-level hit rate is 50 percent, 1 of 2 requests.",
       "anchor": "measuring-token-level-hit-rate-and-uncached-prefill-throughput",
       "kind": "bars",
@@ -270,7 +316,6 @@
             "display": "50%, 1 of 2"
           }
         ],
-        "note": "The counters are per prompt token: increment the query counter for every token considered for matching and the hit counter for every reused KV block. Request-level counts a request as a hit even when one token matched.",
         "parts": {
           "bars": [
             "b-token",

@@ -5,7 +5,7 @@
     {
       "id": "request-lifecycle-instruments",
       "title": "One request seen by three instruments",
-      "caption": "The client wall clock starts before the request reaches the engine and ends after detokenization, so it includes tokenization, admission, queueing, prefill, decode and client overhead. The engine's counters split the same request into 8 s of prefill and 2 s of decode, and time to first token is 8.2 s, a fifth of a second above prefill. The counters sum to ten seconds while the wall clock says eleven, and the missing second is where queueing, tokenization, detokenization and client overhead live.",
+      "caption": "The client wall clock starts before the request reaches the engine and ends after detokenization, so it includes tokenization, admission, queueing, prefill, decode and client overhead. The engine's counters split the same request into 8 s of prefill and 2 s of decode, and time to first token is 8.2 s, a fifth of a second above prefill. The counters sum to ten seconds while the wall clock says eleven, and the missing second is where queueing, tokenization, detokenization and client overhead live.\n\n8 + 2 + 0.2 s is ten seconds; the wall clock says eleven. The 0.2 s is the sum of queueing, cache lookup and the first decode step, which the counters do not break down further. The remaining second is tokenization, admission, detokenization and the client's own overhead, which no counter separates. The illustration is schematic: the counters report means over a window, not one trace.",
       "alt": "Five lanes across six steps: arrival, queue, prefill, first token, decode and last token. The wall clock lane runs from zero to eleven seconds. The counters lane carries prefill at 8 seconds, time to first token at 8.2 seconds and decode at 2 seconds. The logs lane marks the request start, first token and request end. The tokens lane carries the prompt tokens, one emitted token, then the generated tokens. The gap lane marks 0.2 seconds at the first-token step.",
       "anchor": "three-instruments-three-different-answers",
       "kind": "timeline",
@@ -111,7 +111,6 @@
             ]
           }
         ],
-        "note": "8 + 2 + 0.2 s is ten seconds; the wall clock says eleven. The 0.2 s is the sum of queueing, cache lookup and the first decode step, which the counters do not break down further. The remaining second is tokenization, admission, detokenization and the client's own overhead, which no counter separates. The illustration is schematic: the counters report means over a window, not one trace.",
         "parts": {
           "steps": [
             "step-arrive",
@@ -301,7 +300,7 @@
     {
       "id": "same-unit-different-quantity",
       "title": "Three tokens-per-second numbers that are not the same quantity",
-      "caption": "All three bars carry the unit tokens/s and none of them measures the same thing. Counter-derived decode divides generated tokens by decode seconds and approaches the batch-one ceiling, 3,350 ÷ 35 = 95.7 for a 70B model at four bits on a 3,350 GB/s card. End-to-end throughput divides every token in the request, prompt included, by the total request seconds, so it averages prefill in and reports less: two thirds of the ceiling is 2/3 × 95.7 = 63.8. Aggregate throughput at concurrency four reads the weights once for four rows, so it is 4 × 3,350 ÷ 35 = 383, and each stream still sees a quarter of it. Quoting one without saying which is the error.",
+      "caption": "All three bars carry the unit tokens/s and none of them measures the same thing. Counter-derived decode divides generated tokens by decode seconds and approaches the batch-one ceiling, 3,350 ÷ 35 = 95.7 for a 70B model at four bits on a 3,350 GB/s card. End-to-end throughput divides every token in the request, prompt included, by the total request seconds, so it averages prefill in and reports less: two thirds of the ceiling is 2/3 × 95.7 = 63.8. Aggregate throughput at concurrency four reads the weights once for four rows, so it is 4 × 3,350 ÷ 35 = 383, and each stream still sees a quarter of it. Quoting one without saying which is the error.\n\nThe same run reports three rates because the denominator changes. Decode-only counts generated tokens over decode seconds; end-to-end counts every token over wall clock; aggregate counts the sum of streams over the same wall clock. The third bar is the short-context case, where the cache term is small. Add the cache and it shrinks: at a 100,000-token context one stream holds 100,000 × 327,680 = 32,768,000,000 bytes, four streams hold 131.07 GB, and 4 × 3,350 ÷ (35 + 131.07) = 80.7, below the batch-one ceiling.",
       "alt": "Three bars in tokens per second. Counter-derived decode at batch one is 95.7, the memory-bound ceiling for a 70B model at four bits on a 3,350 GB/s card. End-to-end throughput is 63.8, two thirds of the ceiling, because prompt tokens and queueing are inside its denominator. Aggregate throughput at concurrency four is 383, four times the ceiling, and each stream receives a quarter of that.",
       "anchor": "units-averages-and-what-the-mean-hides",
       "kind": "bars",
@@ -325,14 +324,12 @@
           }
         ],
         "group": "one card, three denominators",
-        "note": "The same run reports three rates because the denominator changes. Decode-only counts generated tokens over decode seconds; end-to-end counts every token over wall clock; aggregate counts the sum of streams over the same wall clock. The third bar is the short-context case, where the cache term is small. Add the cache and it shrinks: at a 100,000-token context one stream holds 100,000 × 327,680 = 32,768,000,000 bytes, four streams hold 131.07 GB, and 4 × 3,350 ÷ (35 + 131.07) = 80.7, below the batch-one ceiling.",
         "parts": {
           "bars": [
             "b-decode",
             "b-e2e",
             "b-agg"
-          ],
-          "note": "note"
+          ]
         }
       },
       "anim": {
@@ -366,8 +363,7 @@
             "highlight": [
               "b-decode",
               "b-e2e",
-              "b-agg",
-              "note"
+              "b-agg"
             ]
           }
         ]

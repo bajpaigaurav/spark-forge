@@ -5,7 +5,7 @@
     {
       "id": "static-versus-continuous-batch",
       "title": "Static rows hold dead weight; continuous rows refill",
-      "caption": "Static batching runs until the slowest sequence finishes. A request that stops after 200 tokens leaves its neighbours' finished rows in the batch, still read on every step, emitting nothing, so the batch runs at the speed of its slowest member. Continuous batching rebuilds the batch at every decode step: finished sequences retire, their slots refill, and the batch dimension changes. The figure uses six decode steps, one long request and two short neighbours; the step count is illustrative.",
+      "caption": "Static batching runs until the slowest sequence finishes. A request that stops after 200 tokens leaves its neighbours' finished rows in the batch, still read on every step, emitting nothing, so the batch runs at the speed of its slowest member. Continuous batching rebuilds the batch at every decode step: finished sequences retire, their slots refill, and the batch dimension changes. The figure uses six decode steps, one long request and two short neighbours; the step count is illustrative.\n\nPadding wastes prefill too: a batch whose longest prompt is 100,000 tokens forces every shorter prompt out to that length, and the layers chew through the padding as text. Continuous batching keeps the linear projections batched but segments attention per sequence with a block-diagonal mask, so finished sequences cost nothing. A decode step at batch one reads one cache; at batch four it reads four caches plus the same weight read.",
       "alt": "Seven lanes across six decode steps. Static R1 decodes through step five and finishes at step six. Static R2 and R3 finish at step one, but their rows stay as dashed idle cells for the remaining steps. Continuous R1 decodes through step five and finishes at step six. Continuous R2 and R3 finish at step one and their slots are freed, shown as empty cells. Continuous R4 is admitted at step two and decodes to the end. Continuous lanes never show idle rows.",
       "anchor": "iteration-level-scheduling-and-selective-batching",
       "kind": "timeline",
@@ -190,13 +190,12 @@
                 "kind": "new"
               },
               {
-                "label": "decode",
-                "kind": "new"
+                "label": "done",
+                "kind": "solid"
               }
             ]
           }
         ],
-        "note": "Padding wastes prefill too: a batch whose longest prompt is 100,000 tokens forces every shorter prompt out to that length, and the layers chew through the padding as text. Continuous batching keeps the linear projections batched but segments attention per sequence with a block-diagonal mask, so finished sequences cost nothing. A decode step at batch one reads one cache; at batch four it reads four caches plus the same weight read.",
         "parts": {
           "steps": [
             "step-1",
@@ -389,7 +388,7 @@
     {
       "id": "pool-admission-split",
       "title": "Each stream's share: 32,768 + 16 + 2 reserved, 32,750 usable",
-      "caption": "The 262,144-position KV pool split across four streams gives each 65,536 positions. Admission reserves the 32,768-token reply budget, rounds the batch width up to the 16-row kernel granularity and adds 2 slack positions: 32,768 + 16 + 2. That leaves 65,536 − (32,768 + 16 + 2) = 32,750 positions as the prompt ceiling a request sees. The reservation is a worst-case rule, and a typical request generates 200 tokens against a 32,768-token reservation.",
+      "caption": "The 262,144-position KV pool split across four streams gives each 65,536 positions. Admission reserves the 32,768-token reply budget, rounds the batch width up to the 16-row kernel granularity and adds 2 slack positions: 32,768 + 16 + 2. That leaves 65,536 − (32,768 + 16 + 2) = 32,750 positions as the prompt ceiling a request sees. The reservation is a worst-case rule, and a typical request generates 200 tokens against a 32,768-token reservation.\n\n262,144 ÷ 4 = 65,536; 65,536 − 32,768 − 16 − 2 = 32,750. A stream that owns the whole pool gets 1,048,576 ÷ 4 = 262,144, minus 32,768, minus 16, minus 2 = 229,358 positions.",
       "alt": "A horizontal bar of 262,144 positions divided into four equal shares of 65,536. Each share is split into a reserved span of 32,768 reply-budget positions, 16 round rows and 2 slack positions, and an open span of 32,750 positions for the prompt ceiling. The two spans alternate across the bar, so the reserved and usable halves of each stream are visible side by side.",
       "anchor": "the-scheduler-s-phases-and-admission-arithmetic",
       "kind": "memory",
@@ -455,7 +454,6 @@
             "label": "262,144"
           }
         ],
-        "note": "262,144 ÷ 4 = 65,536; 65,536 − 32,768 − 16 − 2 = 32,750. A stream that owns the whole pool gets 1,048,576 ÷ 4 = 262,144, minus 32,768, minus 16, minus 2 = 229,358 positions.",
         "parts": {
           "spans": [
             "span-0",
@@ -466,8 +464,7 @@
             "span-5",
             "span-6",
             "span-7"
-          ],
-          "note": "note"
+          ]
         }
       },
       "anim": {
@@ -514,8 +511,7 @@
               "span-4",
               "span-5",
               "span-6",
-              "span-7",
-              "note"
+              "span-7"
             ]
           }
         ]
