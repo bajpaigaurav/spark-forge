@@ -19,7 +19,6 @@ fields. The vocabulary is below; a spec names one in `kind`.
     bits       one bar split into fields, with a scale under it
     bars       aligned horizontal bars with their numbers
     logaxes    a log-log plot with a roof, a diagonal limit, or labelled points
-    panels     two aligned panels of the same structure, before and after
     lane       a block diagram with a bypass lane that runs past every stage
     flow       a left-to-right sequence of stages, wrapping into rows
     grid       an n-by-n grid with an axis (the causal score matrix)
@@ -471,7 +470,7 @@ def render_bits(spec):
             c.add(c.text(mid, y + h + size + 2, str(n), size * 0.8, fill=ACCENT,
                          weight="600", part=field_part))
             acc += n
-        c.h = y + h + size * 2.2
+        c.h = y + h + size * 3.2
         # a scale of bit indices under the bar
         c.add(c.line(bar_x, c.h - size * 0.8, bar_x + bar_w, c.h - size * 0.8,
                      stroke=RULE, sw=1))
@@ -479,7 +478,7 @@ def render_bits(spec):
                      fill=MUTED))
         c.add(c.text(bar_x + bar_w, c.h + 2, "least significant", size * 0.76,
                      anchor="end", fill=MUTED))
-        c.h = max(c.h + size * 1.2, 150)
+        c.h = c.h + size * 1.2
         return c
 
     return _fit(spec, 760, build).render()
@@ -661,53 +660,6 @@ def render_logaxes(spec):
 
 
 # ---------------------------------------------------------------------------
-# panels -- two aligned panels of the same structure
-# ---------------------------------------------------------------------------
-
-def render_panels(spec):
-    panels = spec.get("panels") or []
-    if not panels:
-        return None
-    parts = spec.get("parts") or {}
-
-    def build(w, size):
-        c = Canvas(w, 0, spec.get("title", "Figure"),
-                   spec.get("why") or spec.get("caption") or spec.get("title", ""))
-        pad = 16
-        gap = 28
-        pw = (w - 2 * pad - gap * (len(panels) - 1)) / len(panels)
-        top = 26
-        tallest = 0
-        item_parts = parts.get("items") or []
-        for i, p in enumerate(panels):
-            px = pad + i * (pw + gap)
-            panel_part = _part_at(parts, "panels", i)
-            c.add(c.text(px, top, p.get("title", ""), size * 0.9, anchor="start",
-                         fill=ACCENT, weight="600", part=panel_part))
-            y = top + size * 1.4
-            c.add(c.line(px, y, px + pw, y, stroke=INK, sw=1, part=panel_part))
-            y += 10
-            for j, item in enumerate(p.get("items") or []):
-                item_part = None
-                if i < len(item_parts) and j < len(item_parts[i]):
-                    item_part = item_parts[i][j]
-                if not item_part:
-                    item_part = panel_part
-                lines = wrap_px(item, size * 0.86, pw - 12)
-                hh = max(26, len(lines) * size * 1.2 + 10)
-                c.add(c.rect(px, y, pw, hh, fill="none", stroke=RULE, sw=1,
-                             part=item_part))
-                c.add(c.block_centered(px + pw / 2, y + hh / 2, lines, size * 0.86,
-                                       part=item_part))
-                y += hh + 8
-            tallest = max(tallest, y)
-        c.h = max(tallest + 22, 210)
-        return c
-
-    return _fit(spec, 900, build).render()
-
-
-# ---------------------------------------------------------------------------
 # lane -- a block diagram with a bypass lane that runs past every stage
 # ---------------------------------------------------------------------------
 
@@ -750,7 +702,9 @@ def render_lane(spec):
                                        sl, size * 0.8, fill=MUTED, part=stage_part))
             if i < len(stages) - 1:
                 arrow_between(c, x + bw, stage_y + bh / 2, x + bw + gap, stage_y + bh / 2)
-        c.h = max(stage_y + bh + size * 3.4, 200)
+        # size labels sit centred at stage_y + bh + size * 0.8 + 8; a two-line
+        # label reaches size * 0.8 below that. Anything past it is a blank band.
+        c.h = stage_y + bh + size * 2.4 + 8
         if bypass:
             # the bypass rejoins after the last stage: a short down stub that
             # stops above the size labels rather than running into them
@@ -1609,7 +1563,6 @@ RENDER = {
     "bits": render_bits,
     "bars": render_bars,
     "logaxes": render_logaxes,
-    "panels": render_panels,
     "lane": render_lane,
     "flow": render_flow,
     "grid": render_grid,

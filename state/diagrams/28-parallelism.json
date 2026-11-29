@@ -214,57 +214,259 @@
     },
     {
       "id": "tensor-versus-pipeline-budget",
-      "title": "Tensor parallelism pays per collective; pipeline pays per bubble",
+      "title": "Four pipeline stages, eight micro-batches: three slots idle",
       "caption": "Tensor parallelism splits each layer's matrices and needs an all-reduce after every g: two collectives per block, 64 per forward for 32 blocks, which leaves 162.5 µs of the 10.4 ms step per collective. Pipeline parallelism splits layers across ranks and needs a point-to-point send per micro-batch boundary; with P stages and M micro-batches the idle fraction is (P−1)/(M+P−1), 3 of 11 slots at P = 4, M = 8 and 3 of 19 at M = 16.\n\nThe per-collective budget moves with the model, the batch and the collective size; it is not a general link threshold. A split that halves compute time but doubles stall time pays only while stall is below half the compute time it removes.",
-      "alt": "Two panels. The tensor-parallel panel lists: f computes y-i equals x W-i with W-i of shape H by K over N; g computes partial sums; an all-reduce follows each g; two collectives per block and 64 per 32-block forward; the per-collective budget is 162.5 microseconds; the ring moves 2 times N minus 1 over N times B by H. The pipeline panel lists: each rank holds whole layers; one send per micro-batch boundary; M times P minus 1 sends per direction; the bubble is P minus 1 over M plus P minus 1; 3 of 11 slots idle at four stages and eight micro-batches, 3 of 19 at sixteen.",
+      "alt": "Four rank lanes over eleven slots. Rank 1 runs micro-batches m1 through m8 in slots 1 through 8. Rank 2 starts one slot later and runs m1 through m8 in slots 2 through 9. Rank 3 runs slots 3 through 10 and rank 4 runs slots 4 through 11. The first three slots leave the later ranks empty and the last three leave the earlier ranks empty: three of eleven slots idle, 27.3 percent. Sixteen micro-batches would give three of nineteen, 15.8 percent.",
       "anchor": "pipeline-stages-and-the-micro-batch-bubble",
-      "kind": "panels",
+      "kind": "timeline",
       "data": {
-        "panels": [
+        "steps": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11"
+        ],
+        "lanes": [
           {
-            "title": "Tensor parallel: per-collective latency",
-            "items": [
-              "f: y_i = xW_i, W_i is H×(K/N)",
-              "g: z_i = y_iV_i, partial sums of shape B×M",
-              "one all-reduce after each g",
-              "2 collectives per block; 64 per 32-block forward",
-              "10.4 ms ÷ 64 = 162.5 µs per collective",
-              "ring volume 2(N−1)/N × B×H"
+            "name": "rank 1",
+            "cells": [
+              {
+                "kind": "solid",
+                "label": "m1"
+              },
+              {
+                "kind": "solid",
+                "label": "m2"
+              },
+              {
+                "kind": "solid",
+                "label": "m3"
+              },
+              {
+                "kind": "solid",
+                "label": "m4"
+              },
+              {
+                "kind": "solid",
+                "label": "m5"
+              },
+              {
+                "kind": "solid",
+                "label": "m6"
+              },
+              {
+                "kind": "solid",
+                "label": "m7"
+              },
+              {
+                "kind": "solid",
+                "label": "m8"
+              },
+              null,
+              null,
+              null
             ]
           },
           {
-            "title": "Pipeline parallel: per-bubble idle",
-            "items": [
-              "each rank holds whole layers",
-              "one send per micro-batch boundary",
-              "2M(P−1) sends per step",
-              "bubble (P−1)/(M+P−1)",
-              "P = 4, M = 8: 3/11 = 27.3% idle",
-              "M = 16: 3/19 = 15.8% idle"
+            "name": "rank 2",
+            "cells": [
+              null,
+              {
+                "kind": "solid",
+                "label": "m1"
+              },
+              {
+                "kind": "solid",
+                "label": "m2"
+              },
+              {
+                "kind": "solid",
+                "label": "m3"
+              },
+              {
+                "kind": "solid",
+                "label": "m4"
+              },
+              {
+                "kind": "solid",
+                "label": "m5"
+              },
+              {
+                "kind": "solid",
+                "label": "m6"
+              },
+              {
+                "kind": "solid",
+                "label": "m7"
+              },
+              {
+                "kind": "solid",
+                "label": "m8"
+              },
+              null,
+              null
+            ]
+          },
+          {
+            "name": "rank 3",
+            "cells": [
+              null,
+              null,
+              {
+                "kind": "solid",
+                "label": "m1"
+              },
+              {
+                "kind": "solid",
+                "label": "m2"
+              },
+              {
+                "kind": "solid",
+                "label": "m3"
+              },
+              {
+                "kind": "solid",
+                "label": "m4"
+              },
+              {
+                "kind": "solid",
+                "label": "m5"
+              },
+              {
+                "kind": "solid",
+                "label": "m6"
+              },
+              {
+                "kind": "solid",
+                "label": "m7"
+              },
+              {
+                "kind": "solid",
+                "label": "m8"
+              },
+              null
+            ]
+          },
+          {
+            "name": "rank 4",
+            "cells": [
+              null,
+              null,
+              null,
+              {
+                "kind": "new",
+                "label": "m1"
+              },
+              {
+                "kind": "solid",
+                "label": "m2"
+              },
+              {
+                "kind": "solid",
+                "label": "m3"
+              },
+              {
+                "kind": "solid",
+                "label": "m4"
+              },
+              {
+                "kind": "solid",
+                "label": "m5"
+              },
+              {
+                "kind": "solid",
+                "label": "m6"
+              },
+              {
+                "kind": "solid",
+                "label": "m7"
+              },
+              {
+                "kind": "solid",
+                "label": "m8"
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
-            "tp-panel",
-            "pp-panel"
+          "steps": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6",
+            "t7",
+            "t8",
+            "t9",
+            "t10",
+            "t11"
           ],
-          "items": [
+          "lanes": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ],
+          "cells": [
             [
-              "tp-f",
-              "tp-g",
-              "tp-reduce",
-              "tp-count",
-              "tp-budget",
-              "tp-ring"
+              "r1s1",
+              "r1s2",
+              "r1s3",
+              "r1s4",
+              "r1s5",
+              "r1s6",
+              "r1s7",
+              "r1s8",
+              "r1s9",
+              "r1s10",
+              "r1s11"
             ],
             [
-              "pp-layers",
-              "pp-send",
-              "pp-msgs",
-              "pp-bubble",
-              "pp-p8",
-              "pp-p16"
+              "r2s1",
+              "r2s2",
+              "r2s3",
+              "r2s4",
+              "r2s5",
+              "r2s6",
+              "r2s7",
+              "r2s8",
+              "r2s9",
+              "r2s10",
+              "r2s11"
+            ],
+            [
+              "r3s1",
+              "r3s2",
+              "r3s3",
+              "r3s4",
+              "r3s5",
+              "r3s6",
+              "r3s7",
+              "r3s8",
+              "r3s9",
+              "r3s10",
+              "r3s11"
+            ],
+            [
+              "r4s1",
+              "r4s2",
+              "r4s3",
+              "r4s4",
+              "r4s5",
+              "r4s6",
+              "r4s7",
+              "r4s8",
+              "r4s9",
+              "r4s10",
+              "r4s11"
             ]
           ]
         }
@@ -272,62 +474,56 @@
       "anim": {
         "mode": "step",
         "interval": 1600,
-        "intro": "Press Play or Next to price tensor parallelism against pipeline parallelism.",
+        "intro": "Press Play or Next to fill a four-stage pipeline with eight micro-batches.",
         "steps": [
           {
-            "label": "Tensor parallel: f is y_i = xW_i with W_i of shape H×(K/N) and no collective; g is z_i = y_iV_i, partial sums of shape B×M, followed by one all-reduce. That is 2 collectives per block.",
+            "label": "Each rank holds whole layers, so a micro-batch has to finish its rank before the next one starts. With P = 4 stages and M = 8 micro-batches the step takes M + P - 1 = 11 slots.",
             "highlight": [
-              "tp-panel",
-              "tp-f",
-              "tp-g",
-              "tp-reduce",
-              "tp-count"
+              "r1",
+              "r2",
+              "r3",
+              "r4"
             ]
           },
           {
-            "label": "Over 32 blocks that is 64 collectives. The 70B model at four bits reads 35 GB per token, which at 3,350 GB/s floors the step at 10.4 ms, so each collective has 10.4/64 = 0.1625 ms = 162.5 µs. Above that round trip the schedule cannot reach the floor.",
+            "label": "Rank 1 takes m1 through m8 back to back, eight slots of work.",
             "highlight": [
-              "tp-panel",
-              "tp-f",
-              "tp-g",
-              "tp-reduce",
-              "tp-count",
-              "tp-budget"
+              "r1",
+              "r1s1",
+              "r1s8"
             ]
           },
           {
-            "label": "Ring volume grows with N: 2(N−1)/N × B×H is B×H at N = 2 and 1.75 B×H at N = 8. Pipeline parallel instead puts whole layers on each rank and sends once per micro-batch boundary, M(P−1) sends per direction per step.",
+            "label": "Rank 2 can only start once rank 1 hands over m1, so it runs one slot later; rank 3 and rank 4 follow.",
             "highlight": [
-              "tp-panel",
-              "tp-f",
-              "tp-g",
-              "tp-reduce",
-              "tp-count",
-              "tp-budget",
-              "tp-ring",
-              "pp-panel",
-              "pp-layers",
-              "pp-send",
-              "pp-msgs"
+              "r2",
+              "r3",
+              "r4",
+              "r2s2",
+              "r3s3",
+              "r4s4"
             ]
           },
           {
-            "label": "The pipeline's cost is the bubble. With P stages and M micro-batches the step takes M + P − 1 slots and P − 1 are idle, so idle fraction is (P−1)/(M+P−1): P = 4, M = 8 gives 3/11 = 27.3%, and M = 16 gives 3/19 = 15.8%. Doubling M cuts idle time by well under half.",
+            "label": "The ramp leaves ranks 2, 3 and 4 waiting at the start, and the drain leaves ranks 1, 2 and 3 waiting at the end: three of eleven slots idle.",
             "highlight": [
-              "tp-panel",
-              "tp-f",
-              "tp-g",
-              "tp-reduce",
-              "tp-count",
-              "tp-budget",
-              "tp-ring",
-              "pp-panel",
-              "pp-layers",
-              "pp-send",
-              "pp-msgs",
-              "pp-bubble",
-              "pp-p8",
-              "pp-p16"
+              "t1",
+              "t2",
+              "t3",
+              "t9",
+              "t10",
+              "t11"
+            ]
+          },
+          {
+            "label": "The idle fraction is (P - 1)/(M + P - 1) = 3/11 = 27.3%. Sixteen micro-batches give 3/19 = 15.8%, and M(P - 1) sends per direction per step pay for the overlap.",
+            "highlight": [
+              "r1",
+              "r2",
+              "r3",
+              "r4",
+              "t1",
+              "t11"
             ]
           }
         ]

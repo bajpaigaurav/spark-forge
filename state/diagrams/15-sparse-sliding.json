@@ -304,46 +304,40 @@
     },
     {
       "id": "pattern-comparison",
-      "title": "Three patterns and what each costs",
+      "title": "A 4,096-token window buys 16x fewer pair evaluations",
       "caption": "Full causal attention computes 8,589,869,056 pairs at n = 131,072. A sliding window of 4,096 computes 536,870,912 pairs, 16x fewer, and after 32 layers reaches 131,041 positions. Dilation 2 covers 8,191 positions with the same 4,096 scores per query; a hybrid of 16 full and 16 local layers costs 51.6 percent of an all-full stack.",
-      "alt": "Three aligned panels. Full causal lists 8,589,869,056 pairs at n = 131,072, every query reading every earlier key, with cost growing as n squared. The sliding window with W = 4,096 lists 536,870,912 pairs, 16 times fewer, a receptive field of 131,041 after 32 layers, and a cache holding only the last W positions. Dilated and global lists dilation 2 covering 8,191 positions with 4,096 scores, global tokens attended by every token, and a 16-full-plus-16-local hybrid at 51.6 percent of full cost.",
+      "alt": "Three bars on one scale in billions of pairs. Full causal attention at n = 131,072 evaluates 8,589,869,056 pairs. A sliding window of W = 4,096 evaluates 536,870,912, 16 times fewer, and after 32 layers the receptive field still spans 131,041 positions. A hybrid of 16 full and 16 local layers costs 51.6 percent of an all-full stack.",
       "anchor": "local-dilated-and-global-sparse-patterns",
-      "kind": "panels",
+      "kind": "bars",
       "data": {
-        "panels": [
+        "groups": [
           {
-            "title": "Full causal vs sliding window",
-            "items": [
-              "full: 8,589,869,056 pairs at n = 131,072",
-              "window W = 4,096: 536,870,912 pairs, 16x fewer",
-              "receptive field L(W-1)+1 = 131,041 after 32 layers"
-            ]
-          },
-          {
-            "title": "Dilated, global, hybrid",
-            "items": [
-              "dilation 2: 4,096 scores cover 8,191 positions",
-              "global tokens attend to and are attended by every token",
-              "16 full + 16 local layers = 51.6% of full cost"
+            "label": "pair evaluations per layer at n = 131,072",
+            "bars": [
+              {
+                "label": "full causal",
+                "value": 8.589869056,
+                "display": "8,589,869,056 pairs"
+              },
+              {
+                "label": "window W = 4,096",
+                "value": 0.536870912,
+                "display": "536,870,912 pairs, 16x fewer",
+                "accent": true
+              },
+              {
+                "label": "16 full + 16 local",
+                "value": 4.43,
+                "display": "51.6% of full cost"
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
-            "full-window",
-            "sparse"
-          ],
-          "items": [
-            [
-              "full-cost",
-              "window-cost",
-              "field"
-            ],
-            [
-              "dilated",
-              "global",
-              "hybrid"
-            ]
+          "bars": [
+            "full-cost",
+            "window-cost",
+            "hybrid"
           ]
         }
       },
@@ -355,25 +349,27 @@
           {
             "label": "Full causal attention at n = 131,072 costs 131,072 x 131,073 / 2 = 8,589,869,056 pairs.",
             "highlight": [
-              "full-window",
               "full-cost"
             ]
           },
           {
             "label": "A window of W = 4,096 costs at most 131,072 x 4,096 = 536,870,912 pairs, 16x fewer, and after L = 32 layers the receptive field is L(W - 1) + 1 = 32 x 4,095 + 1 = 131,041 positions.",
             "highlight": [
-              "full-window",
               "full-cost",
-              "window-cost",
-              "field"
+              "window-cost"
             ]
           },
           {
-            "label": "Dilation 2 lets 4,096 scores cover 8,191 positions, global tokens attend to and are attended by every token, and 16 full plus 16 local layers cost 51.6% of 32 full layers.",
+            "label": "Dilation 2 lets 4,096 scores cover 8,191 positions, and global tokens attend to and are attended by every token.",
             "highlight": [
-              "sparse",
-              "dilated",
-              "global",
+              "window-cost"
+            ]
+          },
+          {
+            "label": "A hybrid of 16 full plus 16 local layers costs 51.6% of 32 full layers: half the stack pays full price, the other half pays the window.",
+            "highlight": [
+              "full-cost",
+              "window-cost",
               "hybrid"
             ]
           }

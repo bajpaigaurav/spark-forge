@@ -248,52 +248,51 @@
     },
     {
       "id": "prefill-versus-decode-regimes",
-      "title": "Why the two phases scale in opposite directions",
+      "title": "Prefill sits above the ridge; decode sits a factor of 295 below it",
       "caption": "The same weight matrix meets a matrix in prefill and a vector in decode. In prefill the weight block is loaded once into shared memory and reused for every row of the N-row activation matrix, so intensity is about N operations per byte; with N at 100,000 the ALUs are the constraint. In decode each weight is read once per emitted token, so intensity is one operation per byte and the 3,350 GB/s memory bus is the constraint: 35 GB per token gives a 10.4 ms floor. Batching raises decode intensity to B operations per byte, which is why more streams raise aggregate throughput.\n\nThe ridge point is peak FLOP/s divided by achievable bandwidth. On an H100 that is 989 TFLOPS against 3,350 GB/s, or 295 FLOPs per byte, so the balance point sits near batch 300. Prefill is two orders of magnitude above it; decode at batch one is three hundred times below it.",
-      "alt": "Two panels side by side. The prefill panel lists: X is N by d_model with N equal to 100,000; one weight block is reused across all N rows; intensity is about 100,000 operations per byte; the ALUs are the constraint. The decode panel lists: one row per stream per step; each weight is read once per emitted token; intensity is one operation per byte; 3,350 GB/s is the constraint; a 70B model at four bits gives a 10.4 ms floor per token.",
+      "alt": "A log-log roofline: FLOPs per byte across the bottom from 1 to 100,000, achieved TFLOP/s up the side from 1 to 1,000. The roof rises from 3.35 TFLOP/s at intensity 1 and flattens at 989 TFLOP/s from the knee at 295 FLOPs per byte. Decode at batch 1 sits at intensity 1, 10.4 ms per token. Prefill at N = 100,000 sits far right of the knee, on the flat compute roof.",
       "anchor": "the-ridge-point",
-      "kind": "panels",
+      "kind": "logaxes",
       "data": {
-        "panels": [
+        "series": [
           {
-            "title": "Prefill: N rows, compute-bound",
-            "items": [
-              "X is N × d_model; N = 100,000",
-              "one weight block reused across all N rows",
-              "intensity ≈ N ops/byte = 100,000",
-              "the ALUs are the constraint"
-            ]
+            "kind": "line",
+            "points": [
+              [
+                1,
+                3.35
+              ],
+              [
+                295,
+                989
+              ],
+              [
+                100000,
+                989
+              ]
+            ],
+            "label": "roof: 989 TFLOPS, knee at 295 FLOPs/byte"
           },
           {
-            "title": "Decode: one row, bandwidth-bound",
-            "items": [
-              "one row per stream per decode step",
-              "each weight read once per emitted token",
-              "intensity = 1 op/byte",
-              "3,350 GB/s is the constraint",
-              "35 GB per token → 10.4 ms"
-            ]
+            "kind": "point",
+            "x": 1,
+            "y": 3.35,
+            "label": "decode, batch 1: 10.4 ms"
+          },
+          {
+            "kind": "point",
+            "x": 100000,
+            "y": 989,
+            "label": "prefill, N = 100,000"
           }
         ],
+        "x_label": "FLOPs per byte (log)",
+        "y_label": "TFLOP/s (log)",
         "parts": {
-          "panels": [
-            "prefill-panel",
-            "decode-panel"
-          ],
-          "items": [
-            [
-              "p-n",
-              "p-reuse",
-              "p-intensity",
-              "p-alu"
-            ],
-            [
-              "d-row",
-              "d-read",
-              "d-intensity",
-              "d-bw",
-              "d-floor"
-            ]
+          "series": [
+            "roof",
+            "decode",
+            "prefill"
           ]
         }
       },
@@ -303,51 +302,31 @@
         "intro": "Press Play or Next to place each phase against the ridge point.",
         "steps": [
           {
-            "label": "Prefill starts from X of N = 100,000 rows by d_model columns. Every weight element is read once and used across all N rows.",
+            "label": "The roof is the H100's peak divided by its bandwidth: 989 TFLOPS against 3,350 GB/s, so it climbs with intensity until 295 FLOPs per byte and then goes flat.",
             "highlight": [
-              "prefill-panel",
-              "p-n",
-              "p-reuse"
+              "roof"
             ]
           },
           {
-            "label": "That reuse sets the intensity: a bf16 weight is two bytes doing 2N operations, so intensity is N ops/byte = 100,000. The ALUs are the constraint and the memory bus has room to spare.",
+            "label": "Decode sits at intensity 1: one multiply-accumulate per weight byte read, 3.35 TFLOP/s of work against 989 available. A 70B model at four bits reads 35 GB per token, so 10.4 ms is the floor for one stream.",
             "highlight": [
-              "prefill-panel",
-              "p-n",
-              "p-reuse",
-              "p-intensity",
-              "p-alu"
+              "roof",
+              "decode"
             ]
           },
           {
-            "label": "Decode is the inverse: one row per stream per step, each weight read once per emitted token, so intensity is 1 op/byte.",
+            "label": "Prefill starts from X of N = 100,000 rows. Every weight is read once and used across all N rows, so intensity is N operations per byte, far to the right of the knee.",
             "highlight": [
-              "prefill-panel",
-              "p-n",
-              "p-reuse",
-              "p-intensity",
-              "p-alu",
-              "decode-panel",
-              "d-row",
-              "d-read",
-              "d-intensity"
+              "roof",
+              "prefill"
             ]
           },
           {
-            "label": "At 3,350 GB/s a 70B model at four bits reads 35 GB per token, so 35 / 3,350 = 10.4 ms is the floor for one stream. The memory bus, not the ALUs, is the constraint.",
+            "label": "There the ALUs bind and the memory bus has room to spare. Batching decode moves it right by B operations per byte but not across 295 at the batch sizes a server runs.",
             "highlight": [
-              "prefill-panel",
-              "p-n",
-              "p-reuse",
-              "p-intensity",
-              "p-alu",
-              "decode-panel",
-              "d-row",
-              "d-read",
-              "d-intensity",
-              "d-bw",
-              "d-floor"
+              "roof",
+              "decode",
+              "prefill"
             ]
           }
         ]
