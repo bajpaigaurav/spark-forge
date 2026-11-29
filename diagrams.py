@@ -229,7 +229,10 @@ def render_matrix(spec):
                          str(r), size * 0.82, anchor="end", fill=MUTED,
                          part=_part_at(parts, "rows", r)))
         if col_head:
-            c.add(c.text(grid_x + ncol * cell / 2, grid_y - 8 - size * 1.5, col_head,
+            # Two lines above the grid put the baseline at grid_y - 8 - 1.5 * size,
+            # which is 9 at a 900-wide canvas: the ascenders get cut by the viewBox.
+            head_y = max(size * 0.95, grid_y - 8 - size * 1.5)
+            c.add(c.text(grid_x + ncol * cell / 2, head_y, col_head,
                          size * 0.82, fill=MUTED, part=parts.get("headers")))
         if row_head:
             c.add(c.text(grid_x - 8 - size * 1.6, grid_y + nrow * hcell / 2, row_head,
