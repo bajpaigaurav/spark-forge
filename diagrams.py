@@ -1564,6 +1564,7 @@ RENDER = {
     "bars": render_bars,
     "logaxes": render_logaxes,
     "lane": render_lane,
+    "bookmap": render_bookmap,
     "flow": render_flow,
     "grid": render_grid,
     "vocab_stack": render_vocab_stack,
@@ -1623,6 +1624,37 @@ def build(cid):
     return [p]
 
 
+def write_bookmap():
+    """Render the front-page book map. It belongs to no chapter, so its spec lives
+    here rather than in state/diagrams/."""
+    spec = {
+        "kind": "bookmap",
+        "title": "What the book builds, in order",
+        "why": ("Eight stages, one left-to-right spine. Each box is what the chapters "
+                "around it establish, and the arrow at the row break carries the "
+                "reader into the second half."),
+        "stages": [
+            {"title": "tokens", "note": "text becomes integers a model can index"},
+            {"title": "vector", "note": "each token is a direction, not a word"},
+            {"title": "attention", "note": "every token weighs every earlier token"},
+            {"title": "KV cache", "note": "keep keys and values; skip the recompute"},
+            {"title": "transformer block", "note": "FFN, norms, residual, then repeat"},
+            {"title": "precision", "note": "fewer bits per weight, measured cost"},
+            {"title": "sampling", "note": "logits become one token at a time"},
+            {"title": "serving", "note": "many requests share one pair of machines"},
+        ],
+        "parts": {"nodes": ["tokens", "vector", "attention", "kv-cache",
+                            "block", "precision", "sampling", "serving"]},
+    }
+    os.makedirs(OUT, exist_ok=True)
+    svg = _render_spec(spec)
+    if not svg:
+        return None
+    p = os.path.join(OUT, "book-map.svg")
+    open(p, "w", encoding="utf-8").write(svg)
+    return p
+
+
 def main():
     ids = sys.argv[1:] or review.published_ids()
     n = 0
@@ -1638,6 +1670,10 @@ def main():
                 print(f"{cid}: {os.path.basename(p)} {os.path.getsize(p)} bytes")
         else:
             print(f"{cid}: no figure")
+    p = write_bookmap()
+    if p:
+        n += 1
+        print(f"book-map: {os.path.basename(p)} {os.path.getsize(p)} bytes")
     print(f"{n} figures written to {OUT}")
     return 0
 

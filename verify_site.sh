@@ -99,6 +99,8 @@ for p in glob.glob('site/figures/*.svg'):
         bad = 1
 sys.exit(bad)
 EOF
+[ -f site/figures/book-map.svg ] || { echo "book-map svg missing"; fail=1; }
+grep -q 'data-fig-id="book-map"' site/index.html || { echo "book-map not on index"; fail=1; }
 [ -f site/about.html ] || { echo "about page missing"; fail=1; }
 grep -q 'src="site.js"' site/about.html || { echo "BAD SCRIPT PATH in about"; fail=1; }
 

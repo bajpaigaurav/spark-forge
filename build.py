@@ -1717,6 +1717,21 @@ def build():
 
     paths = load_paths()
 
+    # The front-page map: one figure that shows the whole book's spine before the
+    # contents list. It belongs to no chapter, so diagrams.py renders it from an
+    # inline spec rather than from state/diagrams/.
+    bookmap_html = ""
+    bookmap_svg = os.path.join(SITE, "figures", "book-map.svg")
+    if os.path.exists(bookmap_svg):
+        svg = open(bookmap_svg, encoding="utf-8").read()
+        bookmap_html = f'''
+<figure class="chapter-figure" data-fig-id="book-map">
+<div class="fig-scroll fig-wide" tabindex="0" role="group" aria-label="What the book builds, in order">
+{svg}
+</div>
+<figcaption><strong>What the book builds, in order</strong> Eight stages, one left-to-right spine. Each box is what the chapters around it establish, and the arrow at the row break carries the reader into the second half.</figcaption>
+</figure>'''
+
     # The cover: one screen that answers what this is and where to start.
     # The contents index follows immediately, so nothing is hidden behind a
     # preface. The old site put the TOC below 330 words of prose.
@@ -1744,6 +1759,8 @@ def build():
     <div><dt>Straight through</dt><dd>{human_time(total_words // WPM)}</dd></div>
   </dl>
 </section>
+
+{bookmap_html}
 
 {toc_html}
 
