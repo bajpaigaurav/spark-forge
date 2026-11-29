@@ -45,7 +45,7 @@ for f in site/chapters/*.html; do
   grep -q 'src="../figures.js"' "$f" || { echo "BAD FIGURES SCRIPT in $f"; fail=1; }
 done
 python3 - <<'EOF' || fail=1
-import glob, os, sys
+import glob, os, re, sys
 import review
 bad = 0
 for cid in review.published_ids():
@@ -75,6 +75,15 @@ for cid in review.published_ids():
             if anchor and f'id="{anchor}"' not in page:
                 print('FIGURE: bad anchor', cid, fid, anchor)
                 bad = 1
+            # every animation highlight must name a data-part the SVG emits,
+            # or the step silently lights nothing
+            svg = open(p, encoding='utf-8').read()
+            emitted = set(re.findall(r'data-part="([^"]*)"', svg))
+            for step in (fig.get("anim") or {}).get("steps") or []:
+                for name in step.get("highlight") or []:
+                    if name not in emitted:
+                        print('FIGURE: highlight', name, 'not emitted in', p)
+                        bad = 1
     else:
         p = f'site/figures/{cid}.svg'
         if not os.path.exists(p):

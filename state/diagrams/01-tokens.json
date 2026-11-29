@@ -237,8 +237,7 @@
               "r-bytes",
               "r-merges",
               "r-eot",
-              "total",
-              "arith"
+              "total"
             ]
           }
         ]
