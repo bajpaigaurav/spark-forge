@@ -20,59 +20,92 @@
       "id": "layernorm-rmsnorm",
       "title": "LayerNorm centers; RMSNorm only scales",
       "caption": "LayerNorm subtracts the token's mean and divides by its standard deviation; RMSNorm divides by the root mean square and keeps the sign. On x = [2, 4, 6, 8], LayerNorm's output has mean 0 and standard deviation 1, while RMSNorm's output has mean 0.913 and is not centered.",
-      "alt": "Two aligned panels. LayerNorm: x = 2, 4, 6, 8; mean 5; centered -3, -1, 1, 3; variance 5 and standard deviation 2.236; output -1.342, -0.447, 0.447, 1.342 with mean 0 and standard deviation 1. RMSNorm: the same x; mean of squares 30; root mean square 5.477; output 0.365, 0.730, 1.095, 1.461 with mean 0.913, so it is not centered.",
+      "alt": "Two chains over the same four columns: the input vector, the centering step, the scale, and the output. LayerNorm subtracts the mean 5, giving -3, -1, 1, 3, divides by the standard deviation 2.236 from variance 5, and lands at -1.342, -0.447, 0.447, 1.342 with mean 0 and standard deviation 1. RMSNorm skips the centering cell, divides by the root mean square 5.477 from a mean of squares 30, and lands at 0.365, 0.730, 1.095, 1.461 with mean 0.913, so it scales without centering. Gamma is 1 and beta is 0 in both.",
       "anchor": "layernorm-rmsnorm-and-the-invariances-that-matter",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "x",
+          "mean",
+          "center",
+          "scale",
+          "y"
+        ],
+        "chains": [
           {
-            "title": "LayerNorm",
-            "items": [
-              "x = 2, 4, 6, 8",
-              "mean μ = 5",
-              "centered: -3, -1, 1, 3",
-              "variance 5, σ ≈ 2.236",
-              "y = -1.342, -0.447, 0.447, 1.342",
-              "mean 0, standard deviation 1",
-              "γ = 1, β = 0"
+            "label": "LayerNorm",
+            "cells": [
+              {
+                "col": 0,
+                "text": "2, 4, 6, 8"
+              },
+              {
+                "col": 1,
+                "text": "μ = 5"
+              },
+              {
+                "col": 2,
+                "text": "−3, −1, 1, 3"
+              },
+              {
+                "col": 3,
+                "text": "σ = 2.236, var 5"
+              },
+              {
+                "col": 4,
+                "text": "−1.342, −0.447, 0.447, 1.342",
+                "accent": true
+              }
             ]
           },
           {
-            "title": "RMSNorm",
-            "items": [
-              "same x = 2, 4, 6, 8",
-              "mean of squares = 30",
-              "root mean square r ≈ 5.477",
-              "y = 0.365, 0.730, 1.095, 1.461",
-              "mean 0.913, not centered",
-              "γ = 1",
-              "drops μ, β, one reduction"
+            "label": "RMSNorm",
+            "cells": [
+              {
+                "col": 0,
+                "text": "2, 4, 6, 8"
+              },
+              {
+                "col": 1,
+                "text": "none",
+                "ghost": true
+              },
+              {
+                "col": 2,
+                "text": "no centering",
+                "ghost": true
+              },
+              {
+                "col": 3,
+                "text": "r = 5.477, sq 30"
+              },
+              {
+                "col": 4,
+                "text": "0.365, 0.730, 1.095, 1.461",
+                "accent": true
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
+          "chains": [
             "ln",
             "rms"
           ],
-          "items": [
+          "cells": [
             [
               "ln-x",
               "ln-mean",
-              "ln-centered",
-              "ln-var",
-              "ln-out",
-              "ln-check",
-              "ln-gamma"
+              "ln-center",
+              "ln-scale",
+              "ln-out"
             ],
             [
               "rms-x",
-              "rms-ms",
-              "rms-r",
-              "rms-out",
-              "rms-mean",
-              "rms-gamma",
-              "rms-drop"
+              "rms-skip",
+              "rms-skip2",
+              "rms-scale",
+              "rms-out"
             ]
           ]
         }
@@ -83,96 +116,71 @@
         "intro": "Press Play or Next to run LayerNorm and RMSNorm on the same vector.",
         "steps": [
           {
-            "label": "LayerNorm starts from x = [2, 4, 6, 8], and the mean of one token's own vector is (2 + 4 + 6 + 8)/4 = 5.",
+            "label": "Both start from x = 2, 4, 6, 8, one token's own vector.",
             "highlight": [
               "ln",
-              "ln-x",
-              "ln-mean"
+              "ln-x"
             ]
           },
           {
-            "label": "Center: x - μ = [-3, -1, 1, 3].",
+            "label": "LayerNorm centers: the mean is (2 + 4 + 6 + 8)/4 = 5, so x − μ = −3, −1, 1, 3.",
             "highlight": [
               "ln",
               "ln-x",
               "ln-mean",
-              "ln-centered"
+              "ln-center"
             ]
           },
           {
-            "label": "Variance is (9 + 1 + 1 + 9)/4 = 5, so the standard deviation is about 2.236.",
+            "label": "The variance of the centered vector is (9 + 1 + 1 + 9)/4 = 5, so σ ≈ 2.236.",
             "highlight": [
               "ln",
-              "ln-x",
-              "ln-mean",
-              "ln-centered",
-              "ln-var"
+              "ln-center",
+              "ln-scale"
             ]
           },
           {
-            "label": "Divide and rescale: y = [-1.342, -0.447, 0.447, 1.342], which has mean 0 and standard deviation 1.",
+            "label": "Divide: y = −1.342, −0.447, 0.447, 1.342, with mean 0 and standard deviation 1. With γ = 1 and β = 0 that is the output.",
             "highlight": [
               "ln",
-              "ln-x",
-              "ln-mean",
-              "ln-centered",
-              "ln-var",
+              "ln-scale",
+              "ln-out"
+            ]
+          },
+          {
+            "label": "RMSNorm keeps the same x and skips centering entirely: there is no mean step.",
+            "highlight": [
+              "rms",
+              "rms-x",
+              "rms-skip",
+              "rms-skip2"
+            ]
+          },
+          {
+            "label": "It divides by the root mean square of squares (4 + 16 + 36 + 64)/4 = 30, so r ≈ 5.477.",
+            "highlight": [
+              "rms",
+              "rms-skip",
+              "rms-scale"
+            ]
+          },
+          {
+            "label": "Divide: y = 0.365, 0.730, 1.095, 1.461. Its mean is 0.913, so RMSNorm scales without centering.",
+            "highlight": [
+              "rms",
+              "rms-scale",
+              "rms-out"
+            ]
+          },
+          {
+            "label": "With γ = 1 the layer is invariant to scaling but not to shifting; dropping μ, β, and one reduction is the whole saving.",
+            "highlight": [
+              "ln",
+              "rms",
+              "rms-skip",
+              "rms-skip2",
               "ln-out",
-              "ln-check"
-            ]
-          },
-          {
-            "label": "γ = 1 and β = 0 leave that output intact. Adding 100 to every component still gives the same result, and scaling by 10 does too in the limit ε → 0: the layer is invariant to shifts and, approximately, to scale.",
-            "highlight": [
-              "ln",
-              "ln-x",
-              "ln-mean",
-              "ln-centered",
-              "ln-var",
-              "ln-out",
-              "ln-check",
-              "ln-gamma"
-            ]
-          },
-          {
-            "label": "RMSNorm keeps the same x but never subtracts a mean: the mean of squares is (4 + 16 + 36 + 64)/4 = 30.",
-            "highlight": [
-              "rms",
-              "rms-x",
-              "rms-ms"
-            ]
-          },
-          {
-            "label": "The root mean square is about 5.477, so the divisor is that value rather than the centered standard deviation.",
-            "highlight": [
-              "rms",
-              "rms-x",
-              "rms-ms",
-              "rms-r"
-            ]
-          },
-          {
-            "label": "Divide: y = [0.365, 0.730, 1.095, 1.461]. Its mean is 0.913, so RMSNorm scales without centering anything.",
-            "highlight": [
-              "rms",
-              "rms-x",
-              "rms-ms",
-              "rms-r",
-              "rms-out",
-              "rms-mean"
-            ]
-          },
-          {
-            "label": "With γ = 1 the layer is invariant to scaling but not to shifting. Dropping the mean removes one reduction, one elementwise subtraction, and the β parameters at every site.",
-            "highlight": [
-              "rms",
-              "rms-x",
-              "rms-ms",
-              "rms-r",
-              "rms-out",
-              "rms-mean",
-              "rms-gamma",
-              "rms-drop"
+              "rms-out"
             ]
           }
         ]
