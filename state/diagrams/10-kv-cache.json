@@ -155,130 +155,115 @@
     },
     {
       "id": "cache-size-stack",
-      "title": "The cache bill as a product across three scales",
+      "title": "The cache bill on one 192 GB card",
       "caption": "The cache bill multiplies across scales. Llama 2 70B keeps 163,840 key and value numbers per position across 80 layers, which at two bytes each is 327,680 bytes per position. A 100,000-token prompt needs 100,000 x 327,680 bytes = 32.77 GB, and 131,072 positions need 42.9 GB, most of what a 192 GB H100 has left after 140 GB of FP16 weights. Four concurrent 100,000-token streams would need 4 x 32.77 GB = 131.1 GB, more than the card has spare.",
-      "alt": "Three aligned panels. Panel one, one position across all layers, shows 8 KV heads at 128 dimensions giving 1,024 values per layer, 2 x 80 x 1,024 = 163,840 values per position, and 327,680 bytes at two bytes each. Panel two, one request, multiplies 100,000 positions by 327,680 bytes for 32.77 GB, and 131,072 positions for 42.9 GB. Panel three, four concurrent streams, multiplies 4 by 32.77 GB for 131.1 GB, more than the 52 GB left after 140 GB of FP16 weights on a 192 GB H100.",
+      "alt": "A pool bar drawn to scale to 192 GB. FP16 weights fill 0 to 140 GB. One 100,000-token cache adds 32.77 GB from 140 to 172.77 GB, leaving 19.2 GB spare. Below it, a demand bar: four concurrent 100,000-token streams want 131.1 GB against the 52 GB the weights leave free, and the overshoot is drawn as a dashed length past the capacity.",
       "anchor": "the-arithmetic-behind-the-cache-size",
-      "kind": "panels",
+      "kind": "memory",
       "data": {
-        "panels": [
+        "total": 192,
+        "spans": [
           {
-            "title": "One position, all layers",
-            "items": [
-              "8 KV heads x 128 dimensions = 1,024 values per layer",
-              "2 x 80 x 1,024 = 163,840 values per position",
-              "163,840 x 2 bytes = 327,680 bytes per position"
-            ]
+            "from": 0,
+            "to": 140,
+            "label": "140 GB weights",
+            "kind": "used"
           },
           {
-            "title": "One request on one card",
-            "items": [
-              "100,000 positions x 327,680 bytes = 32.77 GB",
-              "131,072 positions x 327,680 bytes = 42.9 GB",
-              "140 GB of FP16 weights leave 52 GB free on a 192 GB H100"
-            ]
+            "from": 140,
+            "to": 172.77,
+            "label": "32.77 GB cache",
+            "kind": "share"
           },
           {
-            "title": "Four concurrent streams",
-            "items": [
-              "4 x 32.77 GB = 131.1 GB of cache",
-              "more than the 52 GB left after the weights",
-              "which is why admission reserves the pool, not the request"
-            ]
+            "from": 172.77,
+            "to": 192,
+            "label": "19.2 GB spare",
+            "kind": "free",
+            "label_anchor": "start"
           }
         ],
+        "axis": [
+          {
+            "at": 0,
+            "label": "0"
+          },
+          {
+            "at": 192,
+            "label": "192 GB"
+          }
+        ],
+        "demand": {
+          "used": 131.1,
+          "capacity": 52,
+          "capacity_label": "52 GB spare",
+          "label": "four concurrent 100k streams: 131.1 GB wanted"
+        },
         "parts": {
-          "panels": [
-            "pos",
-            "req",
-            "streams"
+          "spans": [
+            "weights",
+            "cache",
+            "spare"
           ],
-          "items": [
-            [
-              "v-layer",
-              "v-position",
-              "v-bytes"
-            ],
-            [
-              "bytes-100k",
-              "bytes-131k",
-              "room"
-            ],
-            [
-              "four-streams",
-              "over-room",
-              "shared-pool"
-            ]
-          ]
+          "demand": "demand"
         }
       },
       "anim": {
         "mode": "step",
         "interval": 1500,
-        "intro": "Press Play or Next to build the cache bill from one layer to four streams.",
+        "intro": "Press Play or Next to place the cache on the card and then oversubscribe it.",
         "steps": [
           {
-            "label": "Each layer holds 8 KV heads x 128 dimensions = 1,024 values per position.",
+            "label": "8 KV heads x 128 dimensions = 1,024 values per position per layer.",
             "highlight": [
-              "pos",
-              "v-layer"
+              "cache"
             ]
           },
           {
             "label": "Keys and values across 80 layers: 2 x 80 x 1,024 = 163,840 values per position.",
             "highlight": [
-              "pos",
-              "v-layer",
-              "v-position"
+              "cache"
             ]
           },
           {
-            "label": "At two bytes each that is 163,840 x 2 = 327,680 bytes per position, a third of a megabyte.",
+            "label": "At two bytes each that is 327,680 bytes per position, a third of a megabyte.",
             "highlight": [
-              "pos",
-              "v-layer",
-              "v-position",
-              "v-bytes"
+              "cache"
             ]
           },
           {
-            "label": "A 100,000-token prompt needs 100,000 x 327,680 = 32.77 GB.",
+            "label": "A 100,000-token prompt adds 100,000 x 327,680 = 32.77 GB to the 140 GB of weights.",
             "highlight": [
-              "req",
-              "bytes-100k"
+              "weights",
+              "cache"
             ]
           },
           {
-            "label": "A 131,072-token context needs 42.9 GB, and 140 GB of FP16 weights leave 52 GB free on a 192 GB H100, so it fits.",
+            "label": "A 131,072-token context adds 42.9 GB, which still fits the 52 GB the weights leave free.",
             "highlight": [
-              "req",
-              "bytes-100k",
-              "bytes-131k"
+              "weights",
+              "cache",
+              "spare"
             ]
           },
           {
-            "label": "A 262,144-position context would need 85.9 GB and would not fit in the 52 GB left.",
+            "label": "A 262,144-position context would need 85.9 GB and would not fit in the 52 GB spare.",
             "highlight": [
-              "req",
-              "bytes-100k",
-              "bytes-131k",
-              "room"
+              "cache",
+              "spare"
             ]
           },
           {
-            "label": "Four concurrent 100,000-token streams need 4 x 32.77 GB = 131.1 GB, more than the 52 GB left after the weights.",
+            "label": "Four concurrent 100,000-token streams want 4 x 32.77 GB = 131.1 GB, well past the 52 GB spare.",
             "highlight": [
-              "streams",
-              "four-streams"
+              "demand"
             ]
           },
           {
             "label": "A shared 262,144-position pool costs 85.9 GB once instead of four private caches, which is why admission reserves the pool rather than the request.",
             "highlight": [
-              "streams",
-              "four-streams",
-              "over-room",
-              "shared-pool"
+              "cache",
+              "demand"
             ]
           }
         ]

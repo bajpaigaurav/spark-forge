@@ -367,6 +367,36 @@ def render_memory(spec):
                          fill=MUTED))
         c.h = bottom + size * 2 + 10
 
+        # optional second bar: a demand measured against a capacity, drawn to the same
+        # scale as the pool so an overshoot is a length, not a sentence
+        demand = spec.get("demand")
+        if demand:
+            dpart = parts.get("demand")
+            used = float(demand.get("used") or 0)
+            cap = float(demand.get("capacity") or total)
+            dy = c.h + size * 1.2
+            dh = bar_h * 0.62
+            cap_x = bar_x + bar_w * min(cap, total) / total
+            used_x = bar_x + bar_w * min(used, total) / total
+            # the part that fits under the capacity
+            c.add(c.rect(bar_x, dy, max(1, min(used_x, cap_x) - bar_x), dh,
+                         fill=WASH_2, stroke=ACCENT, sw=1.1, part=dpart))
+            # the part that does not: dashed, with a hatched overhang marker
+            if used_x > cap_x:
+                c.add(c.rect(cap_x, dy, used_x - cap_x, dh, fill=WASH, stroke=ACCENT,
+                             sw=1.1, dash="4 3", part=dpart))
+            # the capacity line, taller than the bar so it reads as a wall
+            c.add(c.line(cap_x, dy - 6, cap_x, dy + dh + 6, stroke=INK, sw=1.6,
+                         part=dpart))
+            if demand.get("capacity_label"):
+                c.add(c.text(cap_x + 4, dy - 8, demand["capacity_label"], size * 0.8,
+                             anchor="start", fill=INK, weight="600", part=dpart))
+            if demand.get("label"):
+                c.add(c.text(bar_x, dy + dh + size + 4, demand["label"],
+                             size * 0.84, anchor="start", fill=ACCENT, weight="600",
+                             part=dpart))
+            c.h = dy + dh + size * 2 + 8
+
         # the block table, if there is one: logical entries pointing into the pool
         if table.get("rows"):
             table_part = parts.get("table")
