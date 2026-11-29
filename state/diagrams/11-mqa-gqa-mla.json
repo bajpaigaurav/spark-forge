@@ -178,45 +178,82 @@
     },
     {
       "id": "mla-latent",
-      "title": "MLA caches a latent, not per-head keys and values",
+      "title": "MHA stores a key and value per head; MLA stores one latent and rebuilds them",
       "caption": "MLA stores one 512-element latent plus a 64-element rotary key per token per layer: 576 elements, 1,152 bytes, 36 KiB across 32 layers. Each head reconstructs its own key and value from the latent with W_UK and W_UV, so nothing per-head is cached.",
-      "alt": "Three aligned panels. Panel one lists what is cached per token per layer: a 512-element latent, a 64-element rotary key, and 576 elements equal to 1,152 bytes in FP16, or 36 KiB across 32 layers. Panel two lists what each head reconstructs: k equals W_UK times the latent with d_head 128, v equals W_UV times the latent with d_head 128, and 32 heads share one 576-element cache. Panel three gives the bill at 4,096 tokens: 36 KiB per token, 144 MiB total, against 2 GiB for MHA.",
+      "alt": "Two chains over the same four columns: what one token costs, what is cached, the bytes, and what each head reads. MHA caches 32 keys and 32 values of 128 dimensions, 8,192 bytes per token per layer, and each head reads its own. MLA caches a 512-element latent plus a 64-element rotary key, 1,152 bytes, and every head rebuilds k and v with W_UK and W_UV at d_head 128. Across 32 layers MLA holds 36 KiB per token, 144 MiB at 4,096 tokens, against 2 GiB for MHA.",
       "anchor": "mla-compresses-keys-and-values-into-a-latent",
-      "kind": "panels",
+      "kind": "wiring",
       "data": {
-        "panels": [
+        "columns": [
+          "per token",
+          "cached",
+          "bytes",
+          "each head reads"
+        ],
+        "chains": [
           {
-            "title": "Cached and reconstructed",
-            "items": [
-              "cached: latent 512 + rotary key 64 = 576 elements",
-              "1,152 bytes per token per layer, 36 KiB across 32 layers",
-              "each head rebuilds k and v with W_UK and W_UV, d_head = 128"
+            "label": "MHA, 32 KV heads",
+            "cells": [
+              {
+                "col": 0,
+                "text": "token t"
+              },
+              {
+                "col": 1,
+                "text": "32 keys + 32 values, 128 each"
+              },
+              {
+                "col": 2,
+                "text": "8,192 B"
+              },
+              {
+                "col": 3,
+                "text": "its own k and v"
+              }
             ]
           },
           {
-            "title": "The bill at 4,096 tokens",
-            "items": [
-              "576 x 2 bytes x 32 layers = 36 KiB/token",
-              "4,096 tokens gives 144 MiB",
-              "MHA for the same model gives 2 GiB"
+            "label": "MLA, one latent",
+            "cells": [
+              {
+                "col": 0,
+                "text": "token t"
+              },
+              {
+                "col": 1,
+                "text": "latent 512 + rotary 64",
+                "accent": true
+              },
+              {
+                "col": 2,
+                "text": "1,152 B",
+                "accent": true
+              },
+              {
+                "col": 3,
+                "text": "k = W_UK c, v = W_UV c",
+                "accent": true
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
-            "cached",
-            "bill"
+          "chains": [
+            "mha",
+            "mla"
           ],
-          "items": [
+          "cells": [
             [
-              "latent",
-              "bytes",
-              "rebuild"
+              "mha-t",
+              "mha-cached",
+              "mha-bytes",
+              "mha-read"
             ],
             [
-              "bill-token",
-              "bill-4096",
-              "bill-mha"
+              "mla-t",
+              "mla-latent",
+              "mla-bytes",
+              "mla-rebuild"
             ]
           ]
         }
@@ -224,39 +261,46 @@
       "anim": {
         "mode": "step",
         "interval": 1500,
-        "intro": "Press Play or Next to build MLA's per-token cache from the latent up.",
+        "intro": "Press Play or Next to contrast per-head caching with one shared latent.",
         "steps": [
           {
-            "label": "The cache holds a 512-dimension latent plus a 64-element rotary key: 576 elements per token per layer.",
+            "label": "MHA caches 32 keys and 32 values of 128 dimensions for every token: 32 x 128 x 2 x 2 bytes = 8,192 bytes per token per layer.",
             "highlight": [
-              "cached",
-              "latent"
+              "mha",
+              "mha-cached",
+              "mha-bytes"
             ]
           },
           {
-            "label": "At two bytes each that is 1,152 bytes per layer, and 576 x 2 x 32 layers = 36 KiB per token.",
+            "label": "Each query head reads its own key and value, so the cache grows with the head count.",
             "highlight": [
-              "cached",
-              "latent",
-              "bytes"
+              "mha",
+              "mha-read"
             ]
           },
           {
-            "label": "Every head rebuilds its own k and v from the latent with W_UK and W_UV at d_head = 128; nothing per-head is stored.",
+            "label": "MLA caches a 512-dimension latent plus a 64-element rotary key: 576 elements, 1,152 bytes per token per layer.",
             "highlight": [
-              "cached",
-              "latent",
-              "bytes",
-              "rebuild"
+              "mla",
+              "mla-latent",
+              "mla-bytes"
             ]
           },
           {
-            "label": "At 4,096 tokens that is 36 KiB x 4,096 = 144 MiB, against 2 GiB for MHA: about 14.2x smaller.",
+            "label": "Every head rebuilds its own k and v from the latent with W_UK and W_UV at d_head = 128, so nothing per-head is stored.",
             "highlight": [
-              "bill",
-              "bill-token",
-              "bill-4096",
-              "bill-mha"
+              "mla",
+              "mla-rebuild"
+            ]
+          },
+          {
+            "label": "Across 32 layers that is 576 x 2 x 32 = 36 KiB per token, 144 MiB at 4,096 tokens, against 2 GiB for MHA: about 14.2x smaller.",
+            "highlight": [
+              "mha",
+              "mla",
+              "mla-latent",
+              "mla-bytes",
+              "mla-rebuild"
             ]
           }
         ]
