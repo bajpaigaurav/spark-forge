@@ -1661,6 +1661,8 @@ def build():
         txt = read_chapter(c)
         if txt:
             total_words += len(re.findall(r"\S+", txt))
+    n_constants = len(json.load(open(os.path.join(ROOT, "skills", "textbook.json"),
+                                     encoding="utf-8"))["constants"])
 
     # The reader shell is built from this on every page: the contents rail, the
     # top bar and the search index all read the same registry.
@@ -1754,8 +1756,8 @@ def build():
   constant or is derived from numbers printed beside it.</p>
   <div class="gate-row">
     <div><span class="gate-v">2</span><span class="gate-l">gates per draft: style and fact</span></div>
-    <div><span class="gate-v">31</span><span class="gate-l">chapters cleared both</span></div>
-    <div><span class="gate-v">149</span><span class="gate-l">published constants with sources</span></div>
+    <div><span class="gate-v">{len(published)}</span><span class="gate-l">chapters cleared both</span></div>
+    <div><span class="gate-v">{n_constants}</span><span class="gate-l">published constants with sources</span></div>
   </div>
   <nav class="colophon-links" aria-label="Reference pages">
     <a href="about.html">How this was made</a>
@@ -1797,11 +1799,11 @@ writer leaning on them is not thinking. If a draft trips more than its allowance
 <p>This one has two jobs and they are deliberately separate. Published constants &mdash;
 vocabulary sizes, model dimensions, paper years, accelerator bandwidths &mdash; must appear
 in a curated file with their source, so a chapter can cite 4,096 dimensions or the 2017
-transformer without being blocked. A number that is not a published constant has to be
-derived in the paragraph that uses it, with every input either printed in that chapter or
-already in the curated file. Nothing in this book comes from a machine of its own. That is
-the failure mode that makes technical writing untrustworthy, and it is the one thing the
-gate is built to stop.</p>
+transformer without being blocked. A number that is neither a published constant nor a
+recorded measurement has to be derived in the paragraph that uses it, with every input
+either printed in that chapter or already in a curated file. A first-hand reading from a
+machine is accepted too, but only once it is written down in <code>content/sources.json</code>
+with its source; a figure nobody can point at is still rejected.</p>
 
 <h3>The critic</h3>
 <p>The hostile pass is the part that earns its keep. It is asked to quote passages that

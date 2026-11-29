@@ -1,4 +1,4 @@
 {
- "note": "Published constants live in skills/textbook.json. This file is reserved for any measurement a chapter reports first-hand; it is empty because the book now cites published figures only.",
+ "note": "The fact gate accepts two kinds of number. `skills/textbook.json` holds published constants with provenance. This file's `verified` list holds any measurement a chapter reports first-hand, such as a rig reading or a benchmark; add one entry per measurement and the gate will accept it.",
  "verified": []
 }

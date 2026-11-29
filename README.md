@@ -63,8 +63,8 @@ makes a fact checker useless in one direction or the other.
 
 `skills/textbook.json` holds 149 published constants with provenance: paper years, model
 dimensions, vocabulary sizes, A100 and H100 and GB10 bandwidths, quantization group sizes,
-and the derived arithmetic each chapter uses. `content/sources.json` holds no measurements:
-the book cites published figures only.
+and the derived arithmetic each chapter uses. `content/sources.json` is where a
+first-hand measurement goes; the gate accepts it once it is recorded there.
 
 ## The site
 
@@ -132,9 +132,9 @@ python3 audit_design.py chapters/01-tokens.html       # computed-style audit via
 ### The fact gate has two jobs
 
 `skills/textbook.json` holds published constants (paper years, model dimensions,
-vocabulary sizes, hardware specs). `content/sources.json` is reserved for a measurement
-a chapter reports first-hand, and it is empty: every figure in the book is published or
-derived. A book about language models must cite 4096 dimensions; a claim about one machine
+vocabulary sizes, hardware specs). `content/sources.json` is where a measurement a
+chapter reports first-hand goes; the gate accepts one once it is recorded there with its
+source. A book about language models must cite 4096 dimensions; a claim about one machine
 must cite a bandwidth. Confusing the two makes the checker useless in one direction.
 
 ### Zero tolerance, and why it needed a derivation detector
@@ -184,7 +184,7 @@ skills/slop_gate.py   style gate
 skills/fact_gate.py   fact gate (measurement claims vs illustrative integers)
 skills/textbook.json  149 published constants with provenance
 content/plan.json     the 31-chapter plan: parts, theses, cover lists
-content/sources.json  reserved for first-hand measurements; empty by design
+content/sources.json  first-hand measurements; gate-accepted once recorded
 content/chapters/     published markdown
 state/queue.json      the queue and its state
 docs/                 the committed site GitHub Pages serves

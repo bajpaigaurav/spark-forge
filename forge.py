@@ -21,6 +21,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 QUEUE = os.path.join(ROOT, "state", "queue.json")
 SOURCES = os.path.join(ROOT, "content", "sources.json")
+TEXTBOOK = os.path.join(ROOT, "skills", "textbook.json")
 CHAPTERS = os.path.join(ROOT, "content", "chapters")
 LOGS = os.path.join(ROOT, "logs")
 REPORTS = os.path.join(ROOT, "state", "reports")
@@ -202,6 +203,9 @@ def sources_block():
     lines = []
     for v in d["verified"]:
         lines.append(f"- {v['display']} ({v['value']} {v['unit']}): {v['context']} [source: {v['source']}]")
+    t = json.load(open(TEXTBOOK, encoding="utf-8"))
+    for c in t["constants"]:
+        lines.append(f"- {c['display']} ({c['value']} {c['unit']}): {c['context']} [source: {c['source']}]")
     return "\n".join(lines)
 
 WRITER_SYSTEM = """You are writing one chapter of a book about how large language models
@@ -242,7 +246,8 @@ recitation.
 qualification and mechanism. If every sentence is the same length the reader stops reading.
 
 8. Open with the problem, a person, or a concrete situation. Do not open with a
-measurement from a specific machine unless the chapter is specifically about that machine.
+first-hand measurement from one specific machine unless the chapter is about that machine,
+but a published specification from the facts list is fair grounding anywhere.
 
 HARD CONSTRAINTS, enforced by an automated gate:
 
@@ -414,7 +419,7 @@ def gate(ch_id, text):
     return (ok_slop and ok_fact), report
 
 PLANNER_SYSTEM = """You are planning more chapters for a technical document about how a
-local language model runs on a two-machine DGX Spark pair.
+local language model runs on accelerator hardware.
 
 The existing chapters are listed for you. Propose NEW chapters that are not already
 covered, that stay inside the same subject, and that each have a single sharp thesis
