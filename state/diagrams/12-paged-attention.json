@@ -4,45 +4,97 @@
   "figures": [
     {
       "id": "reservation-versus-paging",
-      "title": "Contiguous reservation wastes the tail; paged blocks waste only the last block",
+      "title": "Contiguous reservation holds the worst case flat; paging climbs a staircase",
       "caption": "Orca-style contiguous allocation holds the worst-case share for a sequence's whole life, so a 100-token reply reserves 65,536 positions and leaves 65,436 idle. PagedAttention allocates 16-position blocks on demand: the same request takes seven blocks, 112 positions, with 12 positions of tail waste.",
-      "alt": "Two aligned panels. The contiguous panel reserves 65,536 positions per stream from admission, so a 100-token reply leaves 65,436 positions idle for its whole life; the note records that only 20 to 40 percent of reserved KV memory held token state in the vLLM measurements. The paged panel allocates 16-position physical blocks: 100 tokens need seven blocks, 112 positions, and only the last block's 12 positions are wasted.",
+      "alt": "Two lanes over one request's life, from admission to finish. The contiguous lane is flat: 65,536 positions held at admission and still held at token 100, when only 100 positions carry state and 65,436 sit idle. The paged lane climbs: nothing held at admission, 16 positions at token 16, 64 at token 64, 112 at token 100, of which 12 are tail waste. Both free at finish. In the vLLM measurements only 20 to 40 percent of reserved KV memory held token state.",
       "anchor": "the-worst-case-reservation-and-its-arithmetic",
-      "kind": "panels",
+      "kind": "timeline",
       "data": {
-        "panels": [
+        "steps": [
+          "admit",
+          "token 16",
+          "token 64",
+          "token 100",
+          "finish"
+        ],
+        "lanes": [
           {
-            "title": "Contiguous reservation",
-            "items": [
-              "65,536 positions per stream, held from admission",
-              "a 100-token reply still holds the full share",
-              "65,436 positions idle for its whole life"
+            "name": "contiguous",
+            "cells": [
+              {
+                "kind": "solid",
+                "label": "65,536 held"
+              },
+              {
+                "kind": "solid",
+                "label": "65,536 held"
+              },
+              {
+                "kind": "solid",
+                "label": "65,536 held"
+              },
+              {
+                "kind": "waste",
+                "label": "65,536 held, 100 live"
+              },
+              {
+                "kind": "solid",
+                "label": "freed"
+              }
             ]
           },
           {
-            "title": "Paged blocks",
-            "items": [
-              "16-position physical blocks, allocated on demand",
-              "100 tokens take 7 blocks: six full, one with 4 tokens",
-              "12 positions of tail waste"
+            "name": "paged",
+            "cells": [
+              {
+                "kind": "waste",
+                "label": "0 held"
+              },
+              {
+                "kind": "solid",
+                "label": "16 held"
+              },
+              {
+                "kind": "solid",
+                "label": "64 held"
+              },
+              {
+                "kind": "new",
+                "label": "112 held, 12 waste"
+              },
+              {
+                "kind": "solid",
+                "label": "freed"
+              }
             ]
           }
         ],
         "parts": {
-          "panels": [
+          "steps": [
+            "admit",
+            "t16",
+            "t64",
+            "t100",
+            "finish"
+          ],
+          "lanes": [
             "contig",
             "paged"
           ],
-          "items": [
+          "cells": [
             [
-              "share",
-              "idle-share",
-              "idle-tail"
+              "c-admit",
+              "c-16",
+              "c-64",
+              "c-100",
+              "c-free"
             ],
             [
-              "blocks",
-              "seven-blocks",
-              "tail-waste"
+              "p-admit",
+              "p-16",
+              "p-64",
+              "p-100",
+              "p-free"
             ]
           ]
         }
@@ -53,43 +105,44 @@
         "intro": "Press Play or Next to compare a worst-case reservation with 16-position blocks.",
         "steps": [
           {
-            "label": "A reserving engine gives each of four streams an equal 262,144 / 4 = 65,536 positions, held from admission for the request's whole life.",
+            "label": "The scheduler reserves the worst-case share before the first token exists: 65,536 positions held from admission.",
             "highlight": [
               "contig",
-              "share"
+              "c-admit",
+              "c-16"
             ]
           },
           {
-            "label": "A 100-token reply still holds its full 65,536-position share, so 65,536 − 100 = 65,436 positions sit idle.",
+            "label": "Nothing about that hold changes as tokens arrive. At token 16 and token 64 the contiguous lane still holds 65,536 positions.",
             "highlight": [
               "contig",
-              "share",
-              "idle-share",
-              "idle-tail"
+              "c-16",
+              "c-64"
             ]
           },
           {
-            "label": "Paging allocates 16-position physical blocks on demand instead.",
+            "label": "Paging reserves nothing at admission: 0 held. It allocates a 16-position block only when one fills, so 16 held at token 16 and 64 at token 64.",
             "highlight": [
               "paged",
-              "blocks"
+              "p-admit",
+              "p-16",
+              "p-64"
             ]
           },
           {
-            "label": "100 tokens take 100 / 16 = 6.25, so 7 blocks: six full and one holding 4 tokens.",
+            "label": "At token 100 the contiguous lane holds 65,536 positions while 100 carry state, so 65,436 sit idle for the request's whole life.",
             "highlight": [
-              "paged",
-              "blocks",
-              "seven-blocks"
+              "contig",
+              "c-100"
             ]
           },
           {
-            "label": "7 x 16 = 112 positions against 100 tokens leaves 112 − 100 = 12 positions of tail waste, and the waste cannot exceed one block.",
+            "label": "The paged lane holds 7 x 16 = 112 positions, with 112 − 100 = 12 of tail waste, and both lanes free at finish.",
             "highlight": [
               "paged",
-              "blocks",
-              "seven-blocks",
-              "tail-waste"
+              "p-100",
+              "c-free",
+              "p-free"
             ]
           }
         ]
