@@ -21,6 +21,7 @@ SITE = os.path.join(ROOT, "site")
 QUEUE = os.path.join(ROOT, "state", "queue.json")
 GLOSSARY = os.path.join(ROOT, "content", "glossary.json")
 PATHS = os.path.join(ROOT, "content", "paths.json")
+GUIDES = os.path.join(ROOT, "content", "guides.json")
 
 # Words per minute used for every time estimate on the site. Not a claim about
 # reading speed, just the divisor: estimates are computed from real word counts
@@ -414,6 +415,46 @@ def load_glossary():
     for e in entries:
         e["slug"] = slug(e["term"])
     return entries
+
+
+def load_guides():
+    """Study-layer content keyed by chapter id.
+
+    A missing file is not fatal: the page simply omits the closing check. The
+    data lives outside the gated chapter markdown so the block stays one seam.
+    """
+    if not os.path.exists(GUIDES):
+        return {}
+    return json.load(open(GUIDES, encoding="utf-8"))
+
+
+def guide_section(cid, guides):
+    """One chapter's 'You can now explain' list and 'Check yourself' questions.
+
+    Everything from guides.json is escaped. Native details elements carry the
+    answers, so the block reads with JavaScript off and prints with the page.
+    """
+    g = guides.get(cid)
+    if not g:
+        return ""
+    items = g.get("can_explain") or []
+    checks = g.get("check") or []
+    if not items and not checks:
+        return ""
+    item_html = "".join(f"<li>{esc(x)}</li>" for x in items)
+    check_html = "".join(
+        f'<details class="guide-q"><summary>{esc(c.get("q", ""))}</summary>'
+        f'<p>{esc(c.get("a", ""))}</p></details>'
+        for c in checks
+    )
+    return f"""
+<section class="guide" aria-labelledby="guide-title-{esc(cid)}">
+  <h2 id="guide-title-{esc(cid)}">You can now explain</h2>
+  <ul class="can-explain">{item_html}</ul>
+  <h3>Check yourself</h3>
+  {check_html}
+</section>
+"""
 
 def term_pattern(e):
     """Compile one entry's matcher, wrapped in word boundaries.
@@ -833,6 +874,23 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); max-width: var(--read-measure); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0 0 var(--space-sm); }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 1.1rem; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { margin: 0 0 var(--space-2xs); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -858,7 +916,7 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -866,7 +924,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -947,6 +1005,10 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
   .topbar { padding-inline: var(--space-md); }
@@ -1651,6 +1713,7 @@ def build():
     meta = q["meta"]
     os.makedirs(SITE, exist_ok=True)
     glossary = load_glossary()
+    guides = load_guides()
 
     published = [c for c in q["chapters"] if c["status"] == "published"]
     # Fill the link registry before rendering any prose, so [[id]] resolves.
@@ -1915,6 +1978,8 @@ time. The prose is the model's. The shape of the thing is not.</p>
 {interactive_for(c["id"])}
 
 {provenance_for(txt)}
+
+{guide_section(c["id"], guides)}
 
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 {''.join(nav)}

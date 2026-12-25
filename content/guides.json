@@ -1,0 +1,19 @@
+{
+  "01-tokens": {
+    "can_explain": [
+      "How byte-pair encoding compresses a corpus into an ordered merge list that becomes a tokenizer.",
+      "Why rank order decides which merge wins, and why lowest splits into pieces the model has seen.",
+      "Why vocabulary size buys shorter sequences at the cost of embedding parameters, and why tokenization shapes arithmetic, non-English cost, and glitch tokens."
+    ],
+    "check": [
+      {
+        "q": "In the small corpus, l o and o w both occur eight times. What is rank 0, and what decides the tie?",
+        "a": "Rank 0 is l o to lo. A deterministic tie-break such as lexicographic order picks it from the tied pairs, and the corpus is rewritten before the next count."
+      },
+      {
+        "q": "Why can a model get 1234 + 5678 wrong even when it can follow a sentence easily?",
+        "a": "If 1234 is one token, the model never gets separate digit positions to compose over. Grouping digits in runs of up to three gives it reusable digit pieces such as 123 and 4."
+      }
+    ]
+  }
+}
