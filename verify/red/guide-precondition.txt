@@ -1,0 +1,7 @@
+# seeded defect: pointed the 01-tokens guide link at missing anchor #does-not-exist (must fail: precondition)
+# command: python3 verify/check_guides.py --kind precondition
+# run in a throwaway copy: /tmp/revamp/final-red-def2-AMl75b
+== precondition ==
+LEVEL: exhaustive
+  - 01-tokens: link target #does-not-exist is not on the page
+FAIL precondition: 31 keys checked, 4 guide links resolve, injection probe escaped

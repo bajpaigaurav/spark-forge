@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">11 &middot; Three generations of sharing the cache</span></a>
 <span class="spacer"></span>
 <span class="folio">11 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -542,16 +598,18 @@ button, input, select, textarea { font: inherit; }
   <h1>Three generations of sharing the cache</h1>
   <p class="thesis">The KV cache grew to dominate memory, so the field spent six years learning how to store less of it without losing quality.</p>
   <p class="tldr"><span class="tldr-label">TLDR</span>Sharing keys and values across heads cuts the cache, and each generation shares more: one KV head for all query heads, then one per group, then a compressed latent each head expands.</p>
-  <p class="meta-line">Assumes <a class="xref" href="10-kv-cache.html">10 &middot; Why generation is slow and memory-hungry</a>. Terms: <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#multi-head-attention">multi-head attention</a> &middot; <a href="../glossary.html#mla">MLA</a> &middot; <a href="../glossary.html#multi-query-attention">multi-query attention</a> &middot; <a href="../glossary.html#arithmetic-intensity">arithmetic intensity</a> &middot; <a href="../glossary.html#grouped-query-attention">grouped-query attention</a></p>
+  <p class="meta-line">Assumes <a class="xref" href="10-kv-cache.html">10 &middot; Why generation is slow and memory-hungry</a>. Terms: <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#multi-head-attention">multi-head attention</a> &middot; <a href="../glossary.html#mla">MLA</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#multi-query-attention">multi-query attention</a> &middot; <a href="../glossary.html#arithmetic-intensity">arithmetic intensity</a> &middot; <a href="../glossary.html#grouped-query-attention">grouped-query attention</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#why-the-kv-cache-exists">Why the KV cache exists</a></li><li><a href="#the-arithmetic-behind-the-cache-bill">The arithmetic behind the cache bill</a></li><li><a href="#from-multi-head-to-multi-query-attention">From multi-head to multi-query attention</a></li><li><a href="#gqa-as-a-dial-and-an-uptraining-recipe">GQA as a dial and an uptraining recipe</a></li><li><a href="#mla-compresses-keys-and-values-into-a-latent">MLA compresses keys and values into a latent</a></li><li><a href="#absorbing-projections-and-decoupling-rope">Absorbing projections and decoupling RoPE</a></li><li><a href="#the-quality-versus-cache-curve-and-adoption-constraints">The quality-versus-cache curve and adoption constraints</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#why-the-kv-cache-exists" title="Why the KV cache exists">Why the KV cache exists</a></li><li><a href="#the-arithmetic-behind-the-cache-bill" title="The arithmetic behind the cache bill">The arithmetic behind the cache bill</a></li><li><a href="#from-multi-head-to-multi-query-attention" title="From multi-head to multi-query attention">From multi-head to multi-query attention</a></li><li><a href="#gqa-as-a-dial-and-an-uptraining-recipe" title="GQA as a dial and an uptraining recipe">GQA as a dial and an uptraining recipe</a></li><li><a href="#mla-compresses-keys-and-values-into-a-latent" title="MLA compresses keys and values into a latent">MLA compresses keys and values into a latent</a></li><li><a href="#absorbing-projections-and-decoupling-rope" title="Absorbing projections and decoupling RoPE">Absorbing projections and decoupling RoPE</a></li><li><a href="#the-quality-versus-cache-curve-and-adoption-constraints" title="The quality-versus-cache curve and adoption constraints">The quality-versus-cache curve and adoption constraints</a></li><li><a href="#guide-title-11-mqa-gqa-mla" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
+<p>The KV cache is the bill for fast decoding. Multi-head attention pays it per head; MQA, GQA, and MLA each find a different way to shrink it.</p>
 <h3 id="why-the-kv-cache-exists">Why the KV cache exists</h3>
-<p>A decoder at step <em>t</em> has already emitted <em>t</em>−1 tokens, and to emit the next one it needs to attend over all of them. For each head, the model computes a score between the new query and each previous key. The score is <em>q</em>·<em>k</em> / sqrt(<em>d</em>_head). It masks positions after <em>t</em>−1 by setting their scores to negative infinity, applies softmax over the allowed positions, and uses the resulting weights to average the previous value vectors. The keys and values were computed on earlier steps and do not change, so recomputing them wastes work. Every serving stack stores them as the KV cache.</p>
+<p>A decoder at step <em>t</em> has already emitted <em>t</em>−1 tokens, and to emit the next one it needs to attend over all of them. For each head, the model computes a score between the new query and each previous key. The score is <em>q</em>·<em>k</em> / sqrt(<em>d</em>_head).</p>
+<p>It masks positions after <em>t</em>−1 by setting their scores to negative infinity, applies softmax over the allowed positions, and uses the resulting weights to average the previous value vectors. The keys and values were computed on earlier steps and do not change, so recomputing them wastes work. Every serving stack stores them as the KV cache.</p>
 <h3 id="the-arithmetic-behind-the-cache-bill">The arithmetic behind the cache bill</h3>
-<p>The cache size per token is <code>2 × layers × kv_heads × d_head × dtype_bytes</code>. The factor 2 is for one key vector and one value vector. <code>kv_heads</code> is the number of key-value heads, which equals the query head count in multi-head attention and can be smaller in the sharing schemes below. Take a representative model with 32 layers, 32 query heads, <em>d</em>_head=128, stored in FP16 at 2 bytes. Multi-head attention caches 2 × 32 × 32 × 128 × 2 = 524,288 bytes per token, or 512 KiB. At 4,096 tokens that is 2 GiB. MQA with one KV head caches 2 × 32 × 1 × 128 × 2 = 16,384 bytes per token, or 16 KiB, and 64 MiB at 4,096 tokens. The ratio is 32x.</p>
+<p>The cache size per token is <code>2 × layers × kv_heads × d_head × dtype_bytes</code>. The factor 2 is for one key vector and one value vector. <code>kv_heads</code> is the number of key-value heads, which equals the query head count in multi-head attention and can be smaller in the sharing schemes below.</p>
 
 <figure class="chapter-figure" data-fig-id="cache-bill-bars">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="The cache bill for one token at four sharing schemes">
@@ -573,9 +631,13 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to read the bill for one token at each sharing scheme.", "steps": [{"label": "MHA with 32 KV heads: 2 x 32 x 32 x 128 x 2 = 524,288 bytes = 512 KiB per token, 2 GiB at 4,096 tokens.", "highlight": ["b-mha"]}, {"label": "GQA with 8 KV heads: 2 x 32 x 8 x 128 x 2 = 131,072 bytes = 128 KiB per token, one quarter of MHA, 512 MiB at 4,096 tokens.", "highlight": ["b-mha", "b-gqa"]}, {"label": "MQA with 1 KV head: 2 x 32 x 1 x 128 x 2 = 16,384 bytes = 16 KiB per token, 64 MiB at 4,096 tokens: 32x below MHA.", "highlight": ["b-mha", "b-gqa", "b-mqa"]}, {"label": "MLA caches a 512-dimension latent plus 64 rotary values: 576 x 2 x 32 = 36 KiB per token, 144 MiB at 4,096 tokens, about 14.2x below MHA.", "highlight": ["b-mha", "b-gqa", "b-mqa", "b-mla"]}]}</script>
 </figure>
 
-<p>The saving compounds with context. DeepSeek-V2's MLA stores a 512-dimension latent plus 64 shared rotary values per layer per position, which is 576 values, or 1,152 bytes at two bytes each. A grouped-query layer at 8 KV heads of 128 dimensions stores 8 × 128 = 1,024 values per layer, or 2,048 bytes, so MLA is 2,048 / 1,152 = 1.78 times smaller per position. Multi-head attention at 32 heads of 128 dimensions stores 4,096 values per layer, or 8,192 bytes, and against that MLA is 8,192 / 1,152 = 7.1 times smaller. Context is a knob you pay for in bytes per position, and every scheme here is a way to lower that price.</p>
+<p>Take a representative model with 32 layers, 32 query heads, <em>d</em>_head=128, stored in FP16 at 2 bytes. Multi-head attention caches 2 × 32 × 32 × 128 × 2 = 524,288 bytes per token, or 512 KiB. At 4,096 tokens that is 2 GiB.</p>
+<p>MQA with one KV head caches 2 × 32 × 1 × 128 × 2 = 16,384 bytes per token, or 16 KiB, and 64 MiB at 4,096 tokens. The ratio is 32x.</p>
+<p>This is the whole arithmetic of the chapter; everything else is a way to change one of those multipliers.</p>
+<p>The saving compounds with context. DeepSeek-V2's MLA stores a 512-dimension latent plus 64 shared rotary values per layer per position, which is 576 values, or 1,152 bytes at two bytes each. A grouped-query layer at 8 KV heads of 128 dimensions stores 8 × 128 = 1,024 values per layer, or 2,048 bytes, so MLA is 2,048 / 1,152 = 1.78 times smaller per position.</p>
+<p>Multi-head attention at 32 heads of 128 dimensions stores 4,096 values per layer, or 8,192 bytes, and against that MLA is 8,192 / 1,152 = 7.1 times smaller. Context is a knob you pay for in bytes per position, and every scheme here is a way to lower that price.</p>
 <h3 id="from-multi-head-to-multi-query-attention">From multi-head to multi-query attention</h3>
-<p>The original transformer did not treat this as a problem, because it was not built for serving. Vaswani and colleagues, in "Attention Is All You Need" (2017), split the model dimension into several heads, and gave each head its own query, key and value projections. A head learns what to look for and what to advertise as worth looking for, and those two learned subspaces are coupled. If head three wants to find previously-mentioned dates and head five wants to find syntactic heads of phrases, they need different key spaces to express that. Multi-head attention buys expressiveness by giving every head a private key-value vocabulary, and the cache bill for that expressiveness is one key-value pair per head per token per layer.</p>
+<p>The original transformer did not treat this as a problem, because it was not built for serving. Vaswani and colleagues, in "Attention Is All You Need" (2017), split the model dimension into several heads, and gave each head its own query, key and value projections.</p>
 
 <figure class="chapter-figure" data-fig-id="kv-head-sharing-map">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Which key/value head each query head reads">
@@ -597,13 +659,18 @@ Schematic: 8 query heads and G = 4 shown. The chapter's model has 32 query heads
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to collapse the key/value heads scheme by scheme.", "steps": [{"label": "MHA: every query head has its own key and value head, so the cache holds one KV head per query head — eight here.", "highlight": ["col-mha"]}, {"label": "GQA with G = 4: four query heads share each KV head, so eight query heads need four KV heads.", "highlight": ["col-mha", "col-gqa"]}, {"label": "MQA: one KV head serves all eight query heads.", "highlight": ["col-mha", "col-gqa", "col-mqa"]}]}</script>
 </figure>
 
-<p>Noam Shazeer looked at that bill in 2019 and proposed letting all the query heads read from a single shared key head and a single shared value head. His paper is called "Fast Transformer Decoding: One Write-Head is All You Need." The key and value projections are the write side of attention; the queries are the read side. Sharing the write side collapses the cache by a factor equal to the number of query heads. The attention score and value-aggregation FLOPs per token do not change, though the K/V projection FLOPs fall; the bytes read from the cache fall. For the representative model, MHA reads 16,384 bytes per token per layer from the KV cache; MQA reads 512 bytes. The attention arithmetic intensity rises from 1 FLOP/byte to 32 FLOP/byte. The ridge point is peak FLOPs divided by memory bandwidth. Above it a kernel is compute-bound; below it, bandwidth-bound.</p>
-<p>That intensity is still below the ridge point for this class of GPU, so the kernel remains bandwidth-bound. Shazeer reported comparable BLEU on WMT14 English-German. With one shared key head, every query head retrieves through the same subspace. Chowdhery et al. (2022) reported that MQA training became unstable at PaLM's 540B scale and used query-key layer normalization to stabilize it. Falcon shipped MQA in 2023.</p>
+<p>A head learns what to look for and what to advertise as worth looking for, and those two learned subspaces are coupled. If head three wants to find previously-mentioned dates and head five wants to find syntactic heads of phrases, they need different key spaces to express that. Multi-head attention buys expressiveness by giving every head a private key-value vocabulary, and the cache bill for that expressiveness is one key-value pair per head per token per layer.</p>
+<p>Noam Shazeer looked at that bill in 2019 and proposed letting all the query heads read from a single shared key head and a single shared value head. His paper is called "Fast Transformer Decoding: One Write-Head is All You Need." The key and value projections are the write side of attention; the queries are the read side.</p>
+<p>Sharing the write side collapses the cache by a factor equal to the number of query heads. The attention score and value-aggregation FLOPs per token do not change, though the K/V projection FLOPs fall; the bytes read from the cache fall. For the representative model, MHA reads 16,384 bytes per token per layer from the KV cache; MQA reads 512 bytes. The attention arithmetic intensity rises from 1 FLOP/byte to 32 FLOP/byte.</p>
+<p>The ridge point is peak FLOPs divided by memory bandwidth. Above it a kernel is compute-bound; below it, bandwidth-bound. That intensity is still below the ridge point for this class of GPU, so the kernel remains bandwidth-bound. Shazeer reported comparable BLEU on WMT14 English-German. With one shared key head, every query head retrieves through the same subspace.</p>
+<p>Chowdhery et al. (2022) reported that MQA training became unstable at PaLM's 540B scale and used query-key layer normalization to stabilize it. Falcon shipped MQA in 2023.</p>
 <h3 id="gqa-as-a-dial-and-an-uptraining-recipe">GQA as a dial and an uptraining recipe</h3>
-<p>Grouped-query attention arrived in 2023. Joshua Ainslie and colleagues at Google, in "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints," proposed dividing the query heads into <em>G</em> groups, with one key-value head per group. Set <em>G</em> equal to the head count and you have multi-head attention back. Set <em>G</em> to one and you have multi-query attention. Everything between is a dial. For the representative model with 32 query heads and 8 groups, <code>kv_heads</code>=8. The cache per token is 2 × 32 × 8 × 128 × 2 = 131,072 bytes, or 128 KiB, one quarter of MHA. At 4,096 tokens that is 512 MiB.</p>
-<p>Ainslie's group showed that you can convert an existing multi-head checkpoint without pretraining from scratch. Within each group, mean-pool the key and value projection matrices across the query heads that will now share them, then continue pretraining for 5% of the original token budget. If original pretraining used <em>D</em> tokens, uptraining uses 0.05<em>D</em> tokens. With the standard 6<em>ND</em> FLOP approximation, uptraining costs 6 × <em>N</em> × 0.05<em>D</em> = 0.3<em>ND</em> FLOPs. The average is a warm start; continued pretraining adapts the shared projection to all its members. Ainslie et al. compared GQA with 1, 2, 4, and 8 groups and found 8 groups close to MHA on their summarization and translation benchmarks. Llama 2 70B uses 8 KV heads for 64 query heads; Mistral 7B uses 8 KV heads for 32 query heads. That adoption followed from kernel support and checkpoint conversion.</p>
+<p>Grouped-query attention arrived in 2023. Joshua Ainslie and colleagues at Google, in "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints," proposed dividing the query heads into <em>G</em> groups, with one key-value head per group. Set <em>G</em> equal to the head count and you have multi-head attention back. Set <em>G</em> to one and you have multi-query attention. Everything between is a dial.</p>
+<p>For the representative model with 32 query heads and 8 groups, <code>kv_heads</code>=8. The cache per token is 2 × 32 × 8 × 128 × 2 = 131,072 bytes, or 128 KiB, one quarter of MHA. At 4,096 tokens that is 512 MiB.</p>
+<p>Ainslie's group showed that you can convert an existing multi-head checkpoint without pretraining from scratch. Within each group, mean-pool the key and value projection matrices across the query heads that will now share them, then continue pretraining for 5% of the original token budget. If original pretraining used <em>D</em> tokens, uptraining uses 0.05<em>D</em> tokens. With the standard 6<em>ND</em> FLOP approximation, uptraining costs 6 × <em>N</em> × 0.05<em>D</em> = 0.3<em>ND</em> FLOPs. The average is a warm start; continued pretraining adapts the shared projection to all its members.</p>
+<p>Ainslie et al. compared GQA with 1, 2, 4, and 8 groups and found 8 groups close to MHA on their summarization and translation benchmarks. Llama 2 70B uses 8 KV heads for 64 query heads; Mistral 7B uses 8 KV heads for 32 query heads. That adoption followed from kernel support and checkpoint conversion.</p>
 <h3 id="mla-compresses-keys-and-values-into-a-latent">MLA compresses keys and values into a latent</h3>
-<p>DeepSeek went further in 2024. DeepSeek-V2 introduced multi-head latent attention. Instead of giving groups of heads a shared key-value head, MLA compresses keys and values into a low-rank latent vector. A down-projection maps the model dimension into a much smaller latent dimension; two up-projections map the latent back out into per-head keys and per-head values. What you cache is the latent plus a separate rotary key, one small vector per token per layer, shared implicitly by every head because every head reconstructs its own key and value from it.</p>
+<p>DeepSeek went further in 2024. DeepSeek-V2 introduced multi-head latent attention. Instead of giving groups of heads a shared key-value head, MLA compresses keys and values into a low-rank latent vector. A down-projection maps the model dimension into a much smaller latent dimension; two up-projections map the latent back out into per-head keys and per-head values.</p>
 
 <figure class="chapter-figure" data-fig-id="mla-latent">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="MHA stores a key and value per head; MLA stores one latent and rebuilds them">
@@ -621,13 +688,19 @@ Schematic: 8 query heads and G = 4 shown. The chapter's model has 32 query heads
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to contrast per-head caching with one shared latent.", "steps": [{"label": "MHA caches 32 keys and 32 values of 128 dimensions for every token: 32 x 128 x 2 x 2 bytes = 8,192 bytes per token per layer.", "highlight": ["mha", "mha-cached", "mha-bytes"]}, {"label": "Each query head reads its own key and value, so the cache grows with the head count.", "highlight": ["mha", "mha-read"]}, {"label": "MLA caches a 512-dimension latent plus a 64-element rotary key: 576 elements, 1,152 bytes per token per layer.", "highlight": ["mla", "mla-latent", "mla-bytes"]}, {"label": "Every head rebuilds its own k and v from the latent with W_UK and W_UV at d_head = 128, so nothing per-head is stored.", "highlight": ["mla", "mla-rebuild"]}, {"label": "Across 32 layers that is 576 x 2 x 32 = 36 KiB per token, 144 MiB at 4,096 tokens, against 2 GiB for MHA: about 14.2x smaller.", "highlight": ["mha", "mla", "mla-latent", "mla-bytes", "mla-rebuild"]}]}</script>
 </figure>
 
-<p>Take a model with 32 layers, 32 heads, <em>d</em>_head=128, <em>d</em>_model=4096, latent rank 512, and a shared rotary key dimension 64. The cache per token per layer is 512 + 64 = 576 elements. In FP16 that is 1,152 bytes, or 1.125 KiB per token per layer. Across 32 layers that is 36 KiB per token, and 144 MiB at 4,096 tokens. MHA for the same model is 512 KiB per token and 2 GiB at 4,096 tokens. MLA is about 14.2x smaller.</p>
+<p>What you cache is the latent plus a separate rotary key, one small vector per token per layer, shared implicitly by every head because every head reconstructs its own key and value from it. If GQA shares the write side across groups, MLA shares a compressed description across all heads.</p>
+<p>Take a model with 32 layers, 32 heads, <em>d</em>_head=128, <em>d</em>_model=4096, latent rank 512, and a shared rotary key dimension 64. The cache per token per layer is 512 + 64 = 576 elements. In FP16 that is 1,152 bytes, or 1.125 KiB per token per layer.</p>
+<p>Across 32 layers that is 36 KiB per token, and 144 MiB at 4,096 tokens. MHA for the same model is 512 KiB per token and 2 GiB at 4,096 tokens. MLA is about 14.2x smaller.</p>
 <h3 id="absorbing-projections-and-decoupling-rope">Absorbing projections and decoupling RoPE</h3>
-<p>The score between query <em>q</em> and key <em>k</em> is <em>q</em>ᵀ<em>W</em>_UK<em>c</em>, where <em>c</em> is the latent and <em>W</em>_UK is the up-projection. That equals (<em>W</em>_UKᵀ<em>q</em>)ᵀ<em>c</em>, so the up-projection can be folded into the query projection at load time. The same trick works on the output side: the weighted sum over values is <em>W</em>_UV<em> times the weighted sum over latents, so </em>W<em>_UV folds into the output projection. At decode, the kernel multiplies the absorbed query against </em>c* and adds the rotary part. The full key and value matrices are not materialized. Rotary position embedding, RoPE, rotates queries and keys by position-dependent angles. A rotated key cannot be recovered from a shared latent by any fixed linear map applied to the query, because the rotation depends on where the key sits. DeepSeek's fix was to decouple the rotary key.</p>
-<p>The cache carries a separate small shared rotary key, one per token rather than per head, that receives RoPE, and the kernel concatenates it with the content part at score time. The cache therefore holds the latent plus that rotary key, which is still far smaller than a full per-head key and value pair.</p>
+<p>The score between query <em>q</em> and key <em>k</em> is <em>q</em>ᵀ<em>W</em>_UK<em>c</em>, where <em>c</em> is the latent and <em>W</em>_UK is the up-projection. That equals (<em>W</em>_UKᵀ<em>q</em>)ᵀ<em>c</em>, so the up-projection can be folded into the query projection at load time.</p>
+<p>The same trick works on the output side. The weighted sum over values is <em>W</em>_UV<em> times the weighted sum over latents, so </em>W<em>_UV folds into the output projection. At decode, the kernel multiplies the absorbed query against </em>c* and adds the rotary part. The full key and value matrices are not materialized.</p>
+<p>Rotary position embedding, RoPE, rotates queries and keys by position-dependent angles. A rotated key cannot be recovered from a shared latent by any fixed linear map applied to the query, because the rotation depends on where the key sits.</p>
+<p>DeepSeek's fix was to decouple the rotary key. The cache carries a separate small shared rotary key, one per token rather than per head, that receives RoPE, and the kernel concatenates it with the content part at score time. The cache therefore holds the latent plus that rotary key, which is still far smaller than a full per-head key and value pair.</p>
 <h3 id="the-quality-versus-cache-curve-and-adoption-constraints">The quality-versus-cache curve and adoption constraints</h3>
-<p>Multi-query attention sits at the cheap end and pays for it. Grouped-query attention recovers most of the lost quality as soon as you have more than a couple of groups; Ainslie et al. found that 8 groups closely match MHA, so additional groups are generally unnecessary. MLA sits at the far end. Its latent is a learned compression, so each head can reconstruct a distinct key subspace from the shared latent. DeepSeek-V2's report compared against dense models on MMLU, GSM8K, and HumanEval and reported higher MMLU and HumanEval scores but a lower GSM8K score than DeepSeek 67B while shrinking the cache substantially.</p>
-<p>The choice depends on what the deployment is allowed to change. GQA is a drop-in: existing kernels handle it, existing checkpoints can be uptrained into it, and the code change is a reshape. MLA is better on the curve, but it is not a drop-in: adopting it requires either training with MLA or uptraining/converting an existing model, plus kernels written and validated for the absorbed-projection form. DeepSeek was building its own stack and could pay that cost. Most of the field could not, so GQA became the default. That outcome follows from engineering constraints rather than a pure quality ranking.</p>
+<p>Multi-query attention sits at the cheap end and pays for it. Grouped-query attention recovers most of the lost quality as soon as you have more than a couple of groups; Ainslie et al. found that 8 groups closely match MHA, so additional groups are generally unnecessary.</p>
+<p>MLA sits at the far end. Its latent is a learned compression, so each head can reconstruct a distinct key subspace from the shared latent. DeepSeek-V2's report compared against dense models on MMLU, GSM8K, and HumanEval and reported higher MMLU and HumanEval scores but a lower GSM8K score than DeepSeek 67B while shrinking the cache substantially.</p>
+<p>The choice depends on what the deployment is allowed to change. GQA is a drop-in. Existing kernels handle it, existing checkpoints can be uptrained into it, and the code change is a reshape. MLA is better on the curve, but it is not a drop-in. Adopting it requires either training with MLA or uptraining/converting an existing model, plus kernels written and validated for the absorbed-projection form.</p>
+<p>DeepSeek was building its own stack and could pay that cost. Most of the field could not, so GQA became the default. That outcome follows from engineering constraints rather than a pure quality ranking.</p>
 <p>None of these techniques remove the cache. They shrink the per-token cost, and long context and high concurrency eat the savings back. You still have to decide where each request's cache lives, how much to reserve for it, and what to do when the pool fills. That is an allocation problem.</p>
 </article>
 
@@ -646,6 +719,18 @@ Schematic: 8 query heads and G = 4 shown. The chapter's model has 32 query heads
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-11-mqa-gqa-mla">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-11-mqa-gqa-mla">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>How multi-query and grouped-query attention shrink the KV cache by sharing key-value heads across query heads.</li><li>How MLA compresses keys and values into a latent and decouples rotary keys so the cache can shrink further.</li><li>Why GQA became the default despite MLA's smaller cache: kernel support, checkpoint conversion, and deployment constraints.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>A model has 32 query heads and uses grouped-query attention with 8 groups. How many KV heads are there, and how does that change the cache?</summary><p>There are 8 KV heads. With one key-value head per group, the cache per token is one quarter of the multi-head cache: 2 × 32 × 8 × 128 × 2 = 131,072 bytes instead of 524,288 bytes.</p></details><details class="guide-q"><summary>Why does a rotated key force MLA to store a separate rotary key in the cache?</summary><p>RoPE rotates each key by an angle that depends on its position. No fixed linear map applied to a shared latent can reproduce that position-dependent rotation for every head, so MLA stores a small shared rotary key per token and concatenates it at score time.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="10-kv-cache.html"><span class="dir">Previous</span>Why generation is slow and memory-hungry</a><a class="next" href="12-paged-attention.html"><span class="dir">Next</span>Virtual memory for the KV cache</a>
 </nav>
@@ -653,7 +738,7 @@ Schematic: 8 query heads and G = 4 shown. The chapter's model has 32 query heads
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#why-the-kv-cache-exists" title="Why the KV cache exists">Why the KV cache exists</a></li><li><a href="#the-arithmetic-behind-the-cache-bill" title="The arithmetic behind the cache bill">The arithmetic behind the cache bill</a></li><li><a href="#from-multi-head-to-multi-query-attention" title="From multi-head to multi-query attention">From multi-head to multi-query attention</a></li><li><a href="#gqa-as-a-dial-and-an-uptraining-recipe" title="GQA as a dial and an uptraining recipe">GQA as a dial and an uptraining recipe</a></li><li><a href="#mla-compresses-keys-and-values-into-a-latent" title="MLA compresses keys and values into a latent">MLA compresses keys and values into a latent</a></li><li><a href="#absorbing-projections-and-decoupling-rope" title="Absorbing projections and decoupling RoPE">Absorbing projections and decoupling RoPE</a></li><li><a href="#the-quality-versus-cache-curve-and-adoption-constraints" title="The quality-versus-cache curve and adoption constraints">The quality-versus-cache curve and adoption constraints</a></li></ul>
+<ul><li><a href="#why-the-kv-cache-exists" title="Why the KV cache exists">Why the KV cache exists</a></li><li><a href="#the-arithmetic-behind-the-cache-bill" title="The arithmetic behind the cache bill">The arithmetic behind the cache bill</a></li><li><a href="#from-multi-head-to-multi-query-attention" title="From multi-head to multi-query attention">From multi-head to multi-query attention</a></li><li><a href="#gqa-as-a-dial-and-an-uptraining-recipe" title="GQA as a dial and an uptraining recipe">GQA as a dial and an uptraining recipe</a></li><li><a href="#mla-compresses-keys-and-values-into-a-latent" title="MLA compresses keys and values into a latent">MLA compresses keys and values into a latent</a></li><li><a href="#absorbing-projections-and-decoupling-rope" title="Absorbing projections and decoupling RoPE">Absorbing projections and decoupling RoPE</a></li><li><a href="#the-quality-versus-cache-curve-and-adoption-constraints" title="The quality-versus-cache curve and adoption constraints">The quality-versus-cache curve and adoption constraints</a></li><li><a href="#guide-title-11-mqa-gqa-mla" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

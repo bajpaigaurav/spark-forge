@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">09 &middot; The cost that defines the field</span></a>
 <span class="spacer"></span>
 <span class="folio">09 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,12 +601,13 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="07-softmax.html">07 &middot; The function that turns scores into shares</a> and <a class="xref" href="08-positions.html">08 &middot; Attention has no idea where it is</a>. Terms: <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#quadratic-wall">quadratic wall</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#flash-attention">Flash Attention</a> &middot; <a href="../glossary.html#prefill">prefill</a> &middot; <a href="../glossary.html#decode">decode</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-quadratic-term-in-attention">The quadratic term in attention</a></li><li><a href="#why-the-score-matrix-never-fits">Why the score matrix never fits</a></li><li><a href="#flash-attention-and-the-tiled-softmax">Flash Attention and the tiled softmax</a></li><li><a href="#sparse-linear-and-state-space-alternatives">Sparse, linear, and state-space alternatives</a></li><li><a href="#the-kv-cache-and-the-prefix-cache">The KV cache and the prefix cache</a></li><li><a href="#what-actually-binds-admission">What actually binds admission</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-quadratic-term-in-attention" title="The quadratic term in attention">The quadratic term in attention</a></li><li><a href="#why-the-score-matrix-never-fits" title="Why the score matrix never fits">Why the score matrix never fits</a></li><li><a href="#flash-attention-and-the-tiled-softmax" title="Flash Attention and the tiled softmax">Flash Attention and the tiled softmax</a></li><li><a href="#sparse-linear-and-state-space-alternatives" title="Sparse, linear, and state-space alternatives">Sparse, linear, and state-space alternatives</a></li><li><a href="#the-kv-cache-and-the-prefix-cache" title="The KV cache and the prefix cache">The KV cache and the prefix cache</a></li><li><a href="#what-actually-binds-admission" title="What actually binds admission">What actually binds admission</a></li><li><a href="#guide-title-09-quadratic-wall" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A request arrives carrying a long-document prompt of 100,000 tokens. The server has a shared KV pool of 262,144 positions and four concurrent streams. Admission reserves each stream an equal share of the pool, then subtracts the reply budget and round-batch overhead: 262,144 / 4 = 65,536; 65,536 − 32,768 − 16 − 2 = 32,750. The prompt does not fit inside that ceiling: 100,000 tokens is roughly three times the 32,750-token limit, so admission would reject or chunk the request. Attention then does its work.</p>
+<p>A request arrives carrying a long-document prompt of 100,000 tokens. The server has a shared KV pool of 262,144 positions and four concurrent streams. Admission reserves each stream an equal share of the pool, then subtracts the reply budget and round-batch overhead. That gives 262,144 / 4 = 65,536, then 65,536 − 32,768 − 16 − 2 = 32,750.</p>
+<p>The prompt does not fit inside that ceiling. A 100,000-token prompt is roughly three times the 32,750-token limit, so admission would reject or chunk the request. Attention then does its work.</p>
 <h3 id="the-quadratic-term-in-attention">The quadratic term in attention</h3>
-<p>A transformer block stacks an attention sublayer with a feed-forward network, and the quadratic cost lives in the attention sublayer. For each token, the model produces a query vector, a key vector, and a value vector. For token i, attention scores its query against the key of every token j ≤ i (causal masking), so the score matrix is lower triangular with n(n+1)/2 entries, and n² serves as an upper bound for the quadratic scaling argument. The score is a dot product. Softmax turns the row of scores into weights that sum to one. The output for token i is the weighted sum of all value vectors. The cost comes from attending to every token j ≤ i. For a sequence of length n, the score matrix has n rows and n columns. At 131,072 tokens, the entry count is 131,072 squared, or 1.718 × 10^10.</p>
+<p>A transformer block stacks an attention sublayer with a feed-forward network, and the quadratic cost lives in the attention sublayer. For each token, the model produces a query vector, a key vector, and a value vector.</p>
 
 <figure class="chapter-figure" data-fig-id="quadratic-matrix">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="The n × n score matrix is the quadratic term">
@@ -572,19 +629,28 @@ Schematic 10 × 10 causal grid, not to scale: the lower triangle holds 1 + 2 + �
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to fill the causal triangle row by row, then price it.", "steps": [{"label": "Query i scores every key j ≤ i: rows 0 and 1 hold 1 + 2 = 3 cells.", "highlight": ["rows-0-1"]}, {"label": "Rows 2 to 4 hold 3 + 4 + 5 = 12 cells.", "highlight": ["rows-0-1", "rows-2-4"]}, {"label": "Rows 5 to 7 hold 6 + 7 + 8 = 21 cells.", "highlight": ["rows-0-1", "rows-2-4", "rows-5-7"]}, {"label": "Rows 8 and 9 hold 9 + 10 = 19, so the triangle totals 3 + 12 + 21 + 19 = 55 of the 100 cells: n(n+1)/2.", "highlight": ["rows-0-1", "rows-2-4", "rows-5-7", "rows-8-9"]}, {"label": "The upper triangle j > i is masked and never computed, so the bound is n² = 1.718 × 10^10 at n = 131,072; at 2 bytes per fp16 entry that is 20 GB for one head in one layer, 20 / 192 = 0.104 of the 192 GB on an H100.", "highlight": ["rows-0-1", "rows-2-4", "rows-5-7", "rows-8-9", "mask"]}]}</script>
 </figure>
 
-<p>Every entry requires a dot product of length d, the head dimension. Take d = 128. The score computation costs 1.718 × 10^10 × 128 = 2.199 × 10^12 multiply-adds per head per layer. The value aggregation costs the same again. That is the quadratic term.</p>
+<p>For token i, attention scores its query against the key of every token j ≤ i (causal masking), so the score matrix is lower triangular with n(n+1)/2 entries, and n² serves as an upper bound for the quadratic scaling argument. The score is a dot product. Softmax turns the row of scores into weights that sum to one. The output for token i is the weighted sum of all value vectors. The cost comes from attending to every token j ≤ i.</p>
+<p>For a sequence of length n, the score matrix has n rows and n columns. At 131,072 tokens, the entry count is 131,072 squared, or 1.718 × 10^10. Every entry requires a dot product of length d, the head dimension. Take d = 128.</p>
+<p>The score computation costs 1.718 × 10^10 × 128 = 2.199 × 10^12 multiply-adds per head per layer. The value aggregation costs the same again. That is the quadratic term.</p>
+<p>Double the context and the score work roughly quadruples.</p>
 <h3 id="why-the-score-matrix-never-fits">Why the score matrix never fits</h3>
-<p>As a dense fp16 array, that matrix is concrete arithmetic. Each entry takes two bytes. 10^10 entries × 2 bytes = 20 GB for one head in one layer. The on-chip SRAM of a GPU is measured in tens of megabytes, so the matrix is hundreds of times larger than the memory that feeds the compute units. It is also about 10 percent of the 192 GB of HBM on an H100, since 20 / 192 comes to 0.104. Multiply by the head count and the layer count and the product passes the budget many times over, which is why no production kernel ever materializes this matrix; attention is computed in fused, streaming tiles. The n² figure is a compute-cost illustration, not a memory budget.</p>
-<p>The wall a real server hits is the KV cache: at long context the per-stream KV footprint, its bandwidth demand, and allocator fragmentation across concurrent streams are what bind admission, not score storage.</p>
+<p>As a dense fp16 array, that matrix is concrete arithmetic. Each entry takes two bytes. 10^10 entries × 2 bytes = 20 GB for one head in one layer. The on-chip SRAM of a GPU is measured in tens of megabytes, so the matrix is hundreds of times larger than the memory that feeds the compute units.</p>
+<p>It is also about 10 percent of the 192 GB of HBM on an H100, since 20 / 192 comes to 0.104. Multiply by the head count and the layer count and the product passes the budget many times over, which is why no production kernel ever materializes this matrix; attention is computed in fused, streaming tiles.</p>
+<p>The n² figure is a compute-cost illustration, not a memory budget. The wall a real server hits is the KV cache. At long context the per-stream KV footprint, its bandwidth demand, and allocator fragmentation across concurrent streams are what bind admission, not score storage.</p>
 <h3 id="flash-attention-and-the-tiled-softmax">Flash Attention and the tiled softmax</h3>
-<p>Tri Dao and colleagues introduced Flash Attention in 2022 to change the memory schedule; the math stayed the same. Standard attention materializes the score matrix in HBM, the large but slow memory attached to the GPU. It writes scores, reads them back for softmax, writes probabilities, reads them back for the value multiply. Each pass moves n squared entries through an HBM bus delivering roughly 1.5–3.3 TB/s on datacenter GPUs, far slower than the SRAM feeding the compute units. The idea is to tile the score matrix. Load a block of queries and a block of keys into SRAM, compute the scores for that tile, apply softmax incrementally, multiply by the corresponding values, and write only the output. The n squared matrix never exists in HBM. The backward pass recomputes the tiles instead of storing them. The arithmetic is identical to standard attention. The memory footprint is linear in n.</p>
-<p>HBM traffic is still quadratic in n for a fixed tile size, but with a much smaller constant: it drops to O(n^2/M) for SRAM size M, because K and V tiles are re-read for each query tile rather than materializing the full score matrix. Flash Attention is exact. It does not trade recall. It refuses to pay the HBM tax.</p>
-<p>The incremental softmax is the part that makes the tiling work. For a full row, softmax needs the maximum score to subtract before exponentiating, and the sum of exponentials to normalize. When you process a row in tiles, you do not know the global maximum until you have seen every tile. Flash Attention keeps a running maximum m and a running sum l. Start with m = −∞ and l = 0. For each tile, compute the tile maximum m_tile. The new running maximum is m_new = max(m_old, m_tile). Rescale the accumulated sum and output: l_new = l_old × exp(m_old − m_new) + Σ exp(s_tile − m_new); O_new = O_old × exp(m_old − m_new) + Σ exp(s_tile − m_new) × v_tile. The factor exp(m_old − m_new) is at most 1, so the rescale never overflows. At the end, divide O by l.</p>
-<p>The result is numerically identical to the full softmax, up to the rounding of the exponentials.</p>
-<p>Suppose the first tile yields scores [2, 4] and the second yields [6, 8]. After tile one, m = 4, l = exp(2−4) + exp(4−4) = 0.135 + 1 = 1.135. After tile two, m_new = 8. Rescale: l = 1.135 × exp(4−8) + exp(6−8) + exp(8−8) = 1.135 × 0.0183 + 0.135 + 1 = 0.0208 + 1.135 = 1.156. The full softmax over [2,4,6,8] gives denominator exp(2−8)+exp(4−8)+exp(6−8)+exp(8−8) = 0.00248 + 0.0183 + 0.135 + 1 = 1.156. The running sum matches. The output accumulates the same way, with the same rescale applied to the partial value sum.</p>
-<p>Dao's contribution was to fuse that recurrence with the value multiply and the backward pass so that the score matrix never touches HBM. The backward pass recomputes the score and probability tiles from Q and K, using the saved logsumexp and output for gradient scaling, which costs a second pass over the same arithmetic but saves the memory. The tile order matters for rounding, not for the mathematical result. Summing in a different order changes the last bits of the floating-point result, and the recomputation in the backward pass uses the same order so the gradients are consistent with the forward pass.</p>
+<p>Tri Dao and colleagues introduced Flash Attention in 2022 to change the memory schedule; the math stayed the same. Standard attention materializes the score matrix in HBM, the large but slow memory attached to the GPU. It writes scores, reads them back for softmax, writes probabilities, reads them back for the value multiply.</p>
+<p>Each pass moves n squared entries through an HBM bus delivering roughly 1.5–3.3 TB/s on datacenter GPUs, far slower than the SRAM feeding the compute units.</p>
+<p>The idea is to tile the score matrix. Load a block of queries and a block of keys into SRAM, compute the scores for that tile, apply softmax incrementally, multiply by the corresponding values, and write only the output. The n squared matrix never exists in HBM. The backward pass recomputes the tiles instead of storing them.</p>
+<p>The arithmetic is identical to standard attention. The memory footprint is linear in n. HBM traffic is still quadratic in n for a fixed tile size, but with a much smaller constant: it drops to O(n^2/M) for SRAM size M, because K and V tiles are re-read for each query tile rather than materializing the full score matrix. Flash Attention is exact. It does not trade recall. It refuses to pay the HBM tax.</p>
+<p>The incremental softmax is the part that makes the tiling work. For a full row, softmax needs the maximum score to subtract before exponentiating, and the sum of exponentials to normalize. When you process a row in tiles, you do not know the global maximum until you have seen every tile.</p>
+<p>Flash Attention keeps a running maximum m and a running sum l. Start with m = −∞ and l = 0. For each tile, compute the tile maximum m_tile. The new running maximum is m_new = max(m_old, m_tile). Rescale the accumulated sum and output: l_new = l_old × exp(m_old − m_new) + Σ exp(s_tile − m_new); O_new = O_old × exp(m_old − m_new) + Σ exp(s_tile − m_new) × v_tile.</p>
+<p>The factor exp(m_old − m_new) is at most 1, so the rescale never overflows. At the end, divide O by l. The result is numerically identical to the full softmax, up to the rounding of the exponentials.</p>
+<p>Suppose the first tile yields scores [2, 4] and the second yields [6, 8]. After tile one, m = 4, l = exp(2−4) + exp(4−4) = 0.135 + 1 = 1.135. After tile two, m_new = 8. Rescale: l = 1.135 × exp(4−8) + exp(6−8) + exp(8−8) = 1.135 × 0.0183 + 0.135 + 1 = 0.0208 + 1.135 = 1.156.</p>
+<p>The full softmax over [2,4,6,8] gives denominator exp(2−8)+exp(4−8)+exp(6−8)+exp(8−8) = 0.00248 + 0.0183 + 0.135 + 1 = 1.156. The running sum matches. The output accumulates the same way, with the same rescale applied to the partial value sum.</p>
+<p>Dao's contribution was to fuse that recurrence with the value multiply and the backward pass so that the score matrix never touches HBM. The backward pass recomputes the score and probability tiles from Q and K, using the saved logsumexp and output for gradient scaling, which costs a second pass over the same arithmetic but saves the memory.</p>
+<p>The tile order matters for rounding, not for the mathematical result. Summing in a different order changes the last bits of the floating-point result, and the recomputation in the backward pass uses the same order so the gradients are consistent with the forward pass.</p>
 <h3 id="sparse-linear-and-state-space-alternatives">Sparse, linear, and state-space alternatives</h3>
-<p>Sparse attention took a different route. Child, Gray, Radford and Sutskever introduced the Sparse Transformer in 2019. Longformer followed in 2020 from Beltagy, Peters and Cohan, and BigBird also in 2020 from Zaheer and colleagues. The mechanism is a mask. Each token attends to a local window of nearby tokens and to a small set of strided or global tokens. The score matrix still has n squared entries in principle, but most are masked out and never computed. Take a window of 4,096. At n = 131,072, the quadratic cost is 1.718 × 10^10 entries; the windowed cost is 131,072 × 4,096 = 536,870,912, a 32-fold reduction. The trade is recall. A token can no longer attend to every other token directly. Information must hop through intermediate tokens. For exact retrieval of a fact placed far away, that hop loses precision.</p>
+<p>Sparse attention took a different route. Child, Gray, Radford and Sutskever introduced the Sparse Transformer in 2019. Longformer followed in 2020 from Beltagy, Peters and Cohan, and BigBird also in 2020 from Zaheer and colleagues. The mechanism is a mask. Each token attends to a local window of nearby tokens and to a small set of strided or global tokens.</p>
 
 <figure class="chapter-figure" data-fig-id="quadratic-loglog">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Quadratic and linear attention on log-log axes">
@@ -606,18 +672,25 @@ Relative cost is illustrative: quadratic attention scales as (n/128)², linear a
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to compare the two slopes on log-log axes.", "steps": [{"label": "Quadratic attention costs (n/128)², so the line rises with slope 2.", "highlight": ["quadratic"]}, {"label": "Linear attention costs n/128, slope 1: at n = 4096 the ratios are 1024 and 32.", "highlight": ["quadratic", "linear"]}, {"label": "The two meet at n = d = 128; past that point linear attention is the cheaper form.", "highlight": ["quadratic", "linear", "crossover"]}]}</script>
 </figure>
 
-<p>The mask is a bet that most long-range interactions are mediated by local structure.</p>
-<p>Linear attention replaced the softmax with a kernel feature map. Katharopoulos and colleagues proposed this in 2020. Define phi as a positive feature map applied elementwise, for example phi(x) = elu(x) + 1. Instead of computing softmax(Q K^T) V, compute phi(Q) (phi(K)^T V), divided elementwise by the normalizer phi(Q)·Σ_j phi(K_j) (the row sums of phi(Q) phi(K)^T), which is what makes the result a weighted average rather than an unnormalized sum that grows with n. Associativity does the work: phi(K)^T V is a d by d matrix that can be computed once and reused for every query. The cost becomes O(n d^2) instead of O(n^2 d). With d = 128, the crossover is at n = 128. At n = 131,072, linear attention costs 131,072 × 16,384 = 2,147,483,648 operations, against 2.199 × 10^12 for the quadratic form, a thousand-fold difference. The trade is exactness.</p>
-<p>Softmax produces a sharp, competitive weighting; a kernel feature map produces a smoother weighted average. The model loses the ability to focus precisely on one token. That loss follows from the construction.</p>
-<p>State-space models are the most recent subquadratic family. S4, from Gu, Goel and Ré in 2021, and Mamba, from Gu and Dao in 2023, use a recurrence with a fixed-size state. The mechanism is a linear recurrence over the sequence: h_t = A_t h_{t−1} + B_t x_t, y_t = C_t h_t. Each token updates the state, and the output is read from the state. The recurrence itself is linear-time at inference, and Mamba’s selective scan is O(n); original S4 training uses an FFT convolution at O(n log n), so the family is subquadratic rather than uniformly linear. The trade is memory. A fixed-size state cannot store every key and value. It must compress. For tasks that need exact recall of a token from 100k positions ago, a fixed state will forget.</p>
-<p>Mamba adds input-dependent selection: A_t, B_t and C_t are functions of x_t, so the state can decide what to write and what to drop at each step. That is a real improvement over the fixed linear recurrence of S4, but it does not recover exact recall.</p>
+<p>The score matrix still has n squared entries in principle, but most are masked out and never computed. Take a window of 4,096. At n = 131,072, the quadratic cost is 1.718 × 10^10 entries; the windowed cost is 131,072 × 4,096 = 536,870,912, a 32-fold reduction.</p>
+<p>The trade is recall. A token can no longer attend to every other token directly. Information must hop through intermediate tokens. For exact retrieval of a fact placed far away, that hop loses precision. The mask is a bet that most long-range interactions are mediated by local structure.</p>
+<p>Linear attention replaced the softmax with a kernel feature map. Katharopoulos and colleagues proposed this in 2020. Define phi as a positive feature map applied elementwise, for example phi(x) = elu(x) + 1. Instead of computing softmax(Q K^T) V, compute phi(Q) (phi(K)^T V), divided elementwise by the normalizer phi(Q)·Σ_j phi(K_j) (the row sums of phi(Q) phi(K)^T), which is what makes the result a weighted average rather than an unnormalized sum that grows with n.</p>
+<p>Associativity does the work. phi(K)^T V is a d by d matrix that can be computed once and reused for every query. The cost becomes O(n d^2) instead of O(n^2 d). With d = 128, the crossover is at n = 128. At n = 131,072, linear attention costs 131,072 × 16,384 = 2,147,483,648 operations, against 2.199 × 10^12 for the quadratic form, a thousand-fold difference.</p>
+<p>The trade is exactness. Softmax produces a sharp, competitive weighting; a kernel feature map produces a smoother weighted average. The model loses the ability to focus precisely on one token. That loss follows from the construction.</p>
+<p>State-space models are the most recent subquadratic family. S4, from Gu, Goel and Ré in 2021, and Mamba, from Gu and Dao in 2023, use a recurrence with a fixed-size state. The mechanism is a linear recurrence over the sequence: h_t = A_t h_{t−1} + B_t x_t, y_t = C_t h_t. Each token updates the state, and the output is read from the state.</p>
+<p>The recurrence itself is linear-time at inference, and Mamba’s selective scan is O(n); original S4 training uses an FFT convolution at O(n log n), so the family is subquadratic rather than uniformly linear.</p>
+<p>The trade is memory. A fixed-size state cannot store every key and value. It must compress. For tasks that need exact recall of a token from 100k positions ago, a fixed state will forget. Mamba adds input-dependent selection: A_t, B_t and C_t are functions of x_t, so the state can decide what to write and what to drop at each step. That is a real improvement over the fixed linear recurrence of S4, but it does not recover exact recall.</p>
 <p>Flash Attention is exact, so it does not trade quality for speed. Sparse attention, linear attention and state-space models trade exactness or recall for asymptotics. That trade is sometimes worth it. The field's dominant response to the quadratic wall has been to keep exact attention and optimize the memory hierarchy around it.</p>
 <h3 id="the-kv-cache-and-the-prefix-cache">The KV cache and the prefix cache</h3>
-<p>The KV cache is the other cost. It grows linearly with sequence length, not quadratically, but it dominates memory at long context. A 32-layer model at d = 4,096 holds 32 × 4,096 = 131,072 values per position for one of the two tensors, and both keys and values at two bytes each come to 2 × 131,072 × 2 = 524,288 bytes per position. A 131,072-token context then costs 131,072 × 524,288 = 68,719,476,736 bytes = 68.7 GB. The quadratic compute cost appears in attention both during prefill, which is quadratic in prompt length, and during decode, where each generated token reads the full KV cache, so total decode cost is also quadratic in context length.</p>
+<p>The KV cache is the other cost. It grows linearly with sequence length, not quadratically, but it dominates memory at long context. A 32-layer model at d = 4,096 holds 32 × 4,096 = 131,072 values per position for one of the two tensors, and both keys and values at two bytes each come to 2 × 131,072 × 2 = 524,288 bytes per position.</p>
+<p>A 131,072-token context then costs 131,072 × 524,288 = 68,719,476,736 bytes = 68.7 GB. The quadratic compute cost appears in attention both during prefill, which is quadratic in prompt length, and during decode, where each generated token reads the full KV cache, so total decode cost is also quadratic in context length.</p>
 <p>A serving engine also uses a prefix cache. It hashes the prompt prefix, looks it up in a radix tree of stored KV blocks, and reuses the matching blocks instead of recomputing them. When many requests share a long system prompt or a retrieved document, most of the prompt is already computed and the cache turns a quadratic recomputation into a lookup. Caching attacks the quadratic cost by not recomputing what you already have. It does not change the asymptotics, but it changes the constant.</p>
-<p>The decode side has its own cost. Prefill processes the whole prompt in parallel and pays the quadratic term once. Decode generates one token at a time and attends to the KV cache. For each new token, the query scores against n cached keys, which costs O(n d) per head per layer, not O(n^2 d). The cache itself is 2 × n × d × layers × bytes. At n = 131,072 and d = 128, one head stores 131,072 × 128 = 16,777,216 values per layer, and keys and values together double that. At two bytes each the pair is 67,108,864 bytes per head per layer, and across 32 layers that is 2,147,483,648 bytes = 2.1 GB per stream. Multiply by concurrent streams and the cache dominates the memory budget at long context, which is what a position pool is sized for, not the score matrix.</p>
+<p>The decode side has its own cost. Prefill processes the whole prompt in parallel and pays the quadratic term once. Decode generates one token at a time and attends to the KV cache. For each new token, the query scores against n cached keys, which costs O(n d) per head per layer, not O(n^2 d). The cache itself is 2 × n × d × layers × bytes.</p>
+<p>At n = 131,072 and d = 128, one head stores 131,072 × 128 = 16,777,216 values per layer, and keys and values together double that. At two bytes each the pair is 67,108,864 bytes per head per layer, and across 32 layers that is 2,147,483,648 bytes = 2.1 GB per stream.</p>
+<p>Multiply by concurrent streams and the cache dominates the memory budget at long context, which is what a position pool is sized for, not the score matrix.</p>
 <h3 id="what-actually-binds-admission">What actually binds admission</h3>
-<p>The pool is the binding constraint. At 262,144 positions shared across four streams, each stream gets 32,750 tokens after the reply budget and overhead. The model's native window is 1,048,576 positions, so a pool at a quarter of the window cannot serve even one stream at full length. Closing that gap is cheap in memory terms and expensive in scheduling terms, because the admission reservation has to hold the line for every stream.</p>
+<p>The pool is the binding constraint. At 262,144 positions shared across four streams, each stream gets 32,750 tokens after the reply budget and overhead. The model's native window is 1,048,576 positions, so a pool at a quarter of the window cannot serve even one stream at full length.</p>
+<p>Closing that gap is cheap in memory terms and expensive in scheduling terms, because the admission reservation has to hold the line for every stream. The quadratic cliff is real, but the bill that arrives first is the cache.</p>
 </article>
 
 
@@ -635,6 +708,18 @@ Relative cost is illustrative: quadratic attention scales as (n/128)², linear a
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-09-quadratic-wall">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-09-quadratic-wall">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Where attention's quadratic cost comes from and how the score matrix memory compares with H100 HBM.</li><li>How Flash Attention keeps exact math with tiled online softmax and what it saves.</li><li>What sparse, linear, and state-space methods trade away, and why the KV cache binds admission.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does tiling attention with online softmax not change the result?</summary><p>The running maximum and running sum rescale each tile by exp(m_old − m_new), which is at most one. That reproduces the full softmax up to floating-point rounding, so the arithmetic is exact and only the memory schedule changes.</p></details><details class="guide-q"><summary>Why is the KV cache, not the score matrix, the wall that admission control hits?</summary><p>The score matrix is never materialized in a fused kernel and its quadratic cost is a compute illustration. The KV cache grows linearly with context and must persist across requests, so its footprint and bandwidth across concurrent streams are what bind admission.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="08-positions.html"><span class="dir">Previous</span>Attention has no idea where it is</a><a class="next" href="10-kv-cache.html"><span class="dir">Next</span>Why generation is slow and memory-hungry</a>
 </nav>
@@ -642,7 +727,7 @@ Relative cost is illustrative: quadratic attention scales as (n/128)², linear a
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-quadratic-term-in-attention" title="The quadratic term in attention">The quadratic term in attention</a></li><li><a href="#why-the-score-matrix-never-fits" title="Why the score matrix never fits">Why the score matrix never fits</a></li><li><a href="#flash-attention-and-the-tiled-softmax" title="Flash Attention and the tiled softmax">Flash Attention and the tiled softmax</a></li><li><a href="#sparse-linear-and-state-space-alternatives" title="Sparse, linear, and state-space alternatives">Sparse, linear, and state-space alternatives</a></li><li><a href="#the-kv-cache-and-the-prefix-cache" title="The KV cache and the prefix cache">The KV cache and the prefix cache</a></li><li><a href="#what-actually-binds-admission" title="What actually binds admission">What actually binds admission</a></li></ul>
+<ul><li><a href="#the-quadratic-term-in-attention" title="The quadratic term in attention">The quadratic term in attention</a></li><li><a href="#why-the-score-matrix-never-fits" title="Why the score matrix never fits">Why the score matrix never fits</a></li><li><a href="#flash-attention-and-the-tiled-softmax" title="Flash Attention and the tiled softmax">Flash Attention and the tiled softmax</a></li><li><a href="#sparse-linear-and-state-space-alternatives" title="Sparse, linear, and state-space alternatives">Sparse, linear, and state-space alternatives</a></li><li><a href="#the-kv-cache-and-the-prefix-cache" title="The KV cache and the prefix cache">The KV cache and the prefix cache</a></li><li><a href="#what-actually-binds-admission" title="What actually binds admission">What actually binds admission</a></li><li><a href="#guide-title-09-quadratic-wall" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

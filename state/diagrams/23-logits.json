@@ -206,91 +206,12 @@
           }
         ]
       }
-    },
-    {
-      "id": "temperature-softmax-table",
-      "title": "Temperature reshapes the same three logits",
-      "caption": "Temperature divides every logit before softmax and leaves the order unchanged. On the same logits 2, 1 and 0, T = 0.5 sharpens the distribution to 0.867 / 0.117 / 0.016, T = 1 gives 0.665 / 0.245 / 0.090, and T = 2 flattens it to 0.506 / 0.307 / 0.186. Row 1 is T = 1. Each cell is a probability, inked in proportion to its value.\n\nAt T = 0.5 the scaled logits are 4, 2 and 0, with exponentials 54.598, 7.389 and 1 summing to 62.987. At T = 2 they are 1, 0.5 and 0, with 2.718, 1.649 and 1 summing to 5.367. Temperature can only reweight what the head already produced; it cannot recover a candidate scored far below the top.",
-      "alt": "A four-column table with three rows. The first column names the temperature: 0.5, 1 and 2. The next three columns are the probabilities assigned to candidates with logits 2, 1 and 0. At T = 0.5 the row reads 0.867, 0.117, 0.016; at T = 1, 0.665, 0.245, 0.090; at T = 2, 0.506, 0.307, 0.186. The ink in each cell grows with its probability, so the first column darkens as temperature falls.",
-      "anchor": "temperature-and-distillation",
-      "kind": "matrix",
-      "data": {
-        "rows": [
-          [
-            "T = 0.5",
-            0.867,
-            0.117,
-            0.016
-          ],
-          [
-            "T = 1",
-            0.665,
-            0.245,
-            0.09
-          ],
-          [
-            "T = 2",
-            0.506,
-            0.307,
-            0.186
-          ]
-        ],
-        "cols": [
-          "",
-          "s = 2",
-          "s = 1",
-          "s = 0"
-        ],
-        "col_head": "p(token)",
-        "corner": "T",
-        "highlight_row": 1,
-        "scale": 1.0,
-        "parts": {
-          "rows": [
-            "t-05",
-            "t-1",
-            "t-2"
-          ]
-        }
-      },
-      "anim": {
-        "mode": "step",
-        "interval": 1600,
-        "intro": "Press Play or Next to watch temperature reshape the same three logits.",
-        "steps": [
-          {
-            "label": "At T = 0.5 the scaled logits are 4, 2 and 0. The exponentials are 54.598, 7.389 and 1, summing to 62.987, so the probabilities are 0.867, 0.117 and 0.016. Below one, temperature sharpens the distribution toward its argmax.",
-            "highlight": [
-              "t-05"
-            ]
-          },
-          {
-            "label": "At T = 1 the same logits 2, 1, 0 give 7.389, 2.718 and 1, a sum of 11.107, and probabilities 0.665, 0.245 and 0.090.",
-            "highlight": [
-              "t-05",
-              "t-1"
-            ]
-          },
-          {
-            "label": "At T = 2 the logits halve to 1, 0.5 and 0. The exponentials are 2.718, 1.649 and 1, summing to 5.367, so the probabilities spread to 0.506, 0.307 and 0.186. Temperature can only reweight what the head already produced; it cannot recover a candidate scored far below the top.",
-            "highlight": [
-              "t-05",
-              "t-1",
-              "t-2"
-            ]
-          }
-        ]
-      }
     }
   ],
   "sources": [
     {
       "url": "https://arxiv.org/abs/1608.05859",
       "note": "Press and Wolf, Using the Output Embedding to Improve Language Models (2016): tying W to the input embedding E makes the score for candidate w equal to h·e_w."
-    },
-    {
-      "url": "https://arxiv.org/abs/1503.02531",
-      "note": "Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network (2015): temperature-scaled softmax and the T² factor in the distillation loss."
     }
   ]
 }

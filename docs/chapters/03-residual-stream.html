@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">03 &middot; The one lane everything writes into</span></a>
 <span class="spacer"></span>
 <span class="folio">03 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,14 +601,17 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="02-embeddings.html">02 &middot; A vector is a coordinate, not a meaning</a>. Terms: <a href="../glossary.html#residual-stream">residual stream</a> &middot; <a href="../glossary.html#attention">attention</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#layernorm">LayerNorm</a> &middot; <a href="../glossary.html#logits">logits</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#prefill">prefill</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-residual-path-and-the-gradient-product">The residual path and the gradient product</a></li><li><a href="#residual-sublayers-and-the-persistent-stream">Residual sublayers and the persistent stream</a></li><li><a href="#pre-norm-post-norm-and-stream-growth">Pre-norm, post-norm, and stream growth</a></li><li><a href="#superposition-and-interference-in-a-fixed-width-stream">Superposition and interference in a fixed-width stream</a></li><li><a href="#layernorm-attribution-and-the-logit-lens">LayerNorm, attribution, and the logit lens</a></li><li><a href="#live-stream-versus-kv-cache-at-scale">Live stream versus KV cache at scale</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-residual-path-and-the-gradient-product" title="The residual path and the gradient product">The residual path and the gradient product</a></li><li><a href="#residual-sublayers-and-the-persistent-stream" title="Residual sublayers and the persistent stream">Residual sublayers and the persistent stream</a></li><li><a href="#pre-norm-post-norm-and-stream-growth" title="Pre-norm, post-norm, and stream growth">Pre-norm, post-norm, and stream growth</a></li><li><a href="#superposition-and-interference-in-a-fixed-width-stream" title="Superposition and interference in a fixed-width stream">Superposition and interference in a fixed-width stream</a></li><li><a href="#layernorm-attribution-and-the-logit-lens" title="LayerNorm, attribution, and the logit lens">LayerNorm, attribution, and the logit lens</a></li><li><a href="#live-stream-versus-kv-cache-at-scale" title="Live stream versus KV cache at scale">Live stream versus KV cache at scale</a></li><li><a href="#guide-title-03-residual-stream" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>In 2015 Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun at Microsoft Research put "Deep Residual Learning for Image Recognition" on arXiv, and it was published at CVPR in 2016. The idea inside it is what lets you train a transformer with forty layers instead of four, though normalization, initialization, attention scaling, and optimization also matter. They were training convolutional networks on ImageNet and hit a wall that had nothing to do with overfitting. In the 2015 ResNet paper, a 56-layer plain network on CIFAR-10 had higher training error than a 20-layer plain network on the same data; on ImageNet, a 34-layer plain net had higher validation error than an 18-layer one. Overfitting would show up as a gap between training and test error; here the training loss itself refused to come down. Adding layers had made the optimization problem harder.</p>
+<p>Deep transformers train because a block can add to its input instead of replacing it. In 2015 Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun at Microsoft Research put "Deep Residual Learning for Image Recognition" on arXiv, and it was published at CVPR in 2016. The idea inside it is what lets you train a transformer with forty layers instead of four, though normalization, initialization, attention scaling, and optimization also matter.</p>
+<p>They were training convolutional networks on ImageNet and hit a wall that had nothing to do with overfitting. In the 2015 ResNet paper, a 56-layer plain network on CIFAR-10 had higher training error than a 20-layer plain network on the same data; on ImageNet, a 34-layer plain net had higher validation error than an 18-layer one. Overfitting would show up as a gap between training and test error; here the training loss itself refused to come down. Adding layers had made the optimization problem harder.</p>
 <h3 id="the-residual-path-and-the-gradient-product">The residual path and the gradient product</h3>
 <p>The fix was to stop asking a block to compute the whole transformation. Each block computes a correction F(x), and the layer outputs F(x) + x. The original input is added back, unchanged, at every block.</p>
-<p>The backward pass decides whether it trains. A Jacobian is the matrix of partial derivatives of a vector output with respect to a vector input. Its spectral norm is its largest singular value, which bounds how much it can stretch a vector. For a plain stack, the gradient reaching the first block is a product of L Jacobians. If each has spectral norm s, the product has norm at most s^L. For two layers with s=0.9, the product norm is at most 0.81; with s=1.1, at most 1.21. At 56 layers, the bound is about 0.003 and 208. The first vanishes, the second explodes.</p>
-<p>With the residual, the layer map is x_{l+1}=x_l+F_l(x_l). Its Jacobian is I + J_l, where J_l is the Jacobian of F_l. The product over L layers is ∏(I+J_l). Expand for two layers: (I+J_1)(I+J_2)=I+J_1+J_2+J_1J_2. For L layers, the product is I plus every ordered product of a subset of the J_l, including the empty product I. The identity path has derivative exactly I. Even if each J_l is small, that term still delivers a gradient to the first layer. The expansion is usable when the J_l are small enough that the higher-order products do not dominate; initialization and normalization are chosen to keep them small at the start. He et al. trained a 110-layer ResNet on CIFAR-10 and a 152-layer one on ImageNet, so depth stopped being a gamble.</p>
+<p>The backward pass decides whether it trains. A Jacobian is the matrix of partial derivatives of a vector output with respect to a vector input. Its spectral norm is its largest singular value, which bounds how much it can stretch a vector. For a plain stack, the gradient reaching the first block is a product of L Jacobians. If each has spectral norm s, the product has norm at most s^L.</p>
+<ul><li>For two layers with s=0.9, the product norm is at most 0.81.</li><li>With s=1.1, it is at most 1.21.</li><li>At 56 layers, the bound is about 0.003 for the first case and 208 for the second. The first vanishes, the second explodes.</li></ul>
+<p>With the residual, the layer map is x_{l+1}=x_l+F_l(x_l). Its Jacobian is I + J_l, where J_l is the Jacobian of F_l. The product over L layers is ∏(I+J_l). Expand for two layers: (I+J_1)(I+J_2)=I+J_1+J_2+J_1J_2. For L layers, the product is I plus every ordered product of a subset of the J_l, including the empty product I.</p>
+<p>The identity path has derivative exactly I. Even if each J_l is small, that term still delivers a gradient to the first layer. The expansion is usable when the J_l are small enough that the higher-order products do not dominate. Initialization and normalization are chosen to keep them small at the start. He et al. trained a 110-layer ResNet on CIFAR-10 and a 152-layer one on ImageNet, so depth stopped being a gamble.</p>
 <p>They were not first. Srivastava, Greff and Schmidhuber published highway networks earlier in 2015, with y=T(x)H(x)+(1-T(x))x, where T is a learned gate. ResNet dropped the gate and used a bare identity. A plain addition has no parameters, cannot be trained to close itself off, and costs nothing. The gated version could learn something richer, but the ungated one scaled further in practice.</p>
 <h3 id="residual-sublayers-and-the-persistent-stream">Residual sublayers and the persistent stream</h3>
 <p>Vaswani and colleagues built the 2017 transformer on the same spine. Every sublayer in the encoder and decoder ends by adding its output to its input. Encoder layers have two residual sublayers (self-attention and the feed-forward network), so the encoder stream is written to twice per layer. Decoder layers have three (masked self-attention, cross-attention, and the feed-forward network), so the decoder stream is written to three times per layer.</p>
@@ -578,10 +637,12 @@ Attention is the only sublayer that moves information between positions; everyth
 </figure>
 
 <p>It is natural to draw a transformer as a stack of blocks, each handing a transformed representation to the next, the way a CNN hands feature maps up a hierarchy. That drawing misses the object that persists. There is one vector per token, its width is set once and never changes, and it lasts from the embedding lookup to the final unembedding. Attention and the feed-forward network do not replace it. They read from it and add to it.</p>
-<p>Concretely, attention projects the stream three ways into queries, keys and values. Each head computes a weighted sum over the values at all positions up to and including the current one (causal masking blocks only future positions). The heads' outputs are concatenated, projected back up to the stream's width by an output matrix, and added. The feed-forward network reads the stream, expands it into a wider hidden layer, applies a nonlinearity, projects back down, and adds. Neither sublayer carries state from one layer to the next. The only thing that survives the whole depth is the stream itself.</p>
-<p>Attention is the only operation that moves information between positions; everything else in the block is per-token. The feed-forward network is where a token does its own computation, reading what attention brought in and writing conclusions back. Because the width never changes, any sublayer can read the stream at any depth without an adapter. The unembedding matrix at the end can be applied to the stream after layer three, provided the final layer norm is applied first, just as mechanically as after layer forty. That is also why deleting a layer at inference time can still yield coherent text. Deleting a block removes the sublayer computation and its write; the identity path still carries the stream forward, but every later block now reads a different vector. Coherence after deletion is an empirical property of trained networks, not a theorem.</p>
+<p>Concretely, attention projects the stream three ways into queries, keys and values. Each head computes a weighted sum over the values at all positions up to and including the current one; causal masking blocks only future positions. The heads' outputs are concatenated, projected back up to the stream's width by an output matrix, and added.</p>
+<p>The feed-forward network reads the stream, expands it into a wider hidden layer, applies a nonlinearity, projects back down, and adds. Neither sublayer carries state from one layer to the next. The only thing that survives the whole depth is the stream itself.</p>
+<p>Attention is the only operation that moves information between positions. Everything else in the block is per-token. The feed-forward network is where a token does its own computation, reading what attention brought in and writing conclusions back. Because the width never changes, any sublayer can read the stream at any depth without an adapter. The unembedding matrix at the end can be applied to the stream after layer three, provided the final layer norm is applied first, just as mechanically as after layer forty.</p>
+<p>Deleting a layer at inference time can still yield coherent text. Deleting a block removes the sublayer computation and its write; the identity path still carries the stream forward, but every later block now reads a different vector. Coherence after deletion is an empirical property of trained networks, not a theorem.</p>
 <h3 id="pre-norm-post-norm-and-stream-growth">Pre-norm, post-norm, and stream growth</h3>
-<p>The placement of layer normalization determines what the stream looks like. The 2017 paper put the norm after the residual addition, so each block computed LayerNorm(x+Sublayer(x)). That renormalizes the stream at every layer, keeping its magnitude bounded, but it also puts a rescaling operation directly in the identity path. Post-norm transformers in practice used learning-rate warmup. GPT-2 in 2019 used pre-norm instead, normalizing the input to the sublayer and then adding the sublayer's raw output to the unnormalized stream. Xiong and colleagues analyzed the two arrangements in 2020 and showed that pre-norm gives better-behaved gradients at initialization, which is why warmup can be dropped. GPT-3 in 2020 and LLaMA in 2023 also use pre-norm.</p>
+<p>The placement of layer normalization determines what the stream looks like. The 2017 paper put the norm after the residual addition, so each block computed LayerNorm(x+Sublayer(x)). That renormalizes the stream at every layer, keeping its magnitude bounded, but it also puts a rescaling operation directly in the identity path. Post-norm transformers in practice used learning-rate warmup.</p>
 
 <figure class="chapter-figure" data-fig-id="pre-post-norm">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Where the norm sits decides what the identity path carries">
@@ -603,20 +664,28 @@ Same five columns, same boxes. Each chain leaves exactly one column empty: that 
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to compare where the norm sits.", "steps": [{"label": "Post-norm reads x, runs the sublayer, then adds.", "highlight": ["cell-post-2", "cell-post-3"]}, {"label": "Only then does the norm rescale the sum, in the column after the add.", "highlight": ["cell-post-4"]}, {"label": "Pre-norm normalizes the input first, so the column before F is the filled one.", "highlight": ["cell-pre-1"]}, {"label": "The add is then untouched: x arrives through a bare identity.", "highlight": ["cell-pre-3"]}]}</script>
 </figure>
 
-<p>For pre-norm, the block is y=x+F(N(x)). Its Jacobian is I+J_F J_N. The identity term I is separate; the LayerNorm Jacobian J_N multiplies only the branch. For post-norm, the block is y=N(x+F(x)). Its Jacobian is J_N(I+J_F)=J_N+J_N J_F. The identity path is multiplied by J_N. LayerNorm's Jacobian is not the identity. With scale γ=1 and ignoring the derivative of the variance for a moment, it is (1/σ)(I-(1/n)11^T), which subtracts the mean and scales the mean-zero part by 1/σ. That factor sits on the identity gradient path in post-norm but not in pre-norm; in pre-norm it multiplies only the sublayer branch. At initialization, if the sublayer output is scaled small, J_F is small and the identity term dominates in pre-norm. That is the mechanism behind the warmup difference.</p>
-<p>The consequence is that the stream is never renormalized. Every sublayer adds its output, so the norm of the stream grows with depth. If each write has variance v and the writes are independent, the sum of L writes has variance Lv and standard deviation √(Lv). With v=0.01 and L=40, the per-coordinate standard deviation is 0.1√40, about 0.63; the L2 norm also scales with √width. Positively correlated writes grow faster; negative correlations can make the variance grow more slowly. A final norm before the unembedding has to undo that growth. Wang and colleagues at Microsoft proposed DeepNorm in 2022, with x_{l+1}=LN(α x_l+G_l(x_l)), α=(2N)^{1/4}, and sublayer initialization scaled by β=(2N)^{-1/4}. They trained post-norm transformers with a thousand layers. DeepNorm shows post-norm can be trained at that scale with a different residual scaling; it did not settle the practical choice.</p>
+<p>GPT-2 in 2019 used pre-norm instead, normalizing the input to the sublayer and then adding the sublayer's raw output to the unnormalized stream. Xiong and colleagues analyzed the two arrangements in 2020 and showed that pre-norm gives better-behaved gradients at initialization, which is why warmup can be dropped. GPT-3 in 2020 and LLaMA in 2023 also use pre-norm.</p>
+<p>For pre-norm, the block is y=x+F(N(x)). Its Jacobian is I+J_F J_N. The identity term I is separate; the LayerNorm Jacobian J_N multiplies only the branch. For post-norm, the block is y=N(x+F(x)). Its Jacobian is J_N(I+J_F)=J_N+J_N J_F. The identity path is multiplied by J_N.</p>
+<p>LayerNorm's Jacobian is not the identity. With scale γ=1 and ignoring the derivative of the variance for a moment, it is (1/σ)(I-(1/n)11^T), which subtracts the mean and scales the mean-zero part by 1/σ. That factor sits on the identity gradient path in post-norm but not in pre-norm; in pre-norm it multiplies only the sublayer branch. At initialization, if the sublayer output is scaled small, J_F is small and the identity term dominates in pre-norm. That is the mechanism behind the warmup difference.</p>
+<p>The consequence is that the stream is never renormalized. Every sublayer adds its output, so the norm of the stream grows with depth. If each write has variance v and the writes are independent, the sum of L writes has variance Lv and standard deviation √(Lv). With v=0.01 and L=40, the per-coordinate standard deviation is 0.1√40, about 0.63; the L2 norm also scales with √width. Positively correlated writes grow faster; negative correlations can make the variance grow more slowly. A final norm before the unembedding has to undo that growth.</p>
+<p>Wang and colleagues at Microsoft proposed DeepNorm in 2022, with x_{l+1}=LN(α x_l+G_l(x_l)), α=(2N)^{1/4}, and sublayer initialization scaled by β=(2N)^{-1/4}. They trained post-norm transformers with a thousand layers. DeepNorm shows post-norm can be trained at that scale with a different residual scaling; it did not settle the practical choice.</p>
 <h3 id="superposition-and-interference-in-a-fixed-width-stream">Superposition and interference in a fixed-width stream</h3>
-<p>The fixed width has a cost that shows up in interpretability work. Every attention head and every feed-forward neuron writes into the same vector. There is no separate channel for separate concepts. Elhage and colleagues at Anthropic described the stream in 2021 as a communication channel of limited bandwidth, and in their 2022 work on superposition they showed what happens when a model needs to represent more features than the channel has dimensions. A toy case makes the interference concrete. Take a two-dimensional stream and three unit features placed at 0°, 120° and 240°. The dot product between any two feature directions is cos 120° = -0.5. If the stream holds a u1 + b u2 + c u3, reading feature 1 by projecting onto u1 gives a -0.5b -0.5c. The other features leak into the readout. The model can represent three features in two dimensions, but it pays interference.</p>
-<p>Width bounds how many linearly independent directions the stream can carry, and hence how many orthogonal features it can represent; superposition lets the model represent more features than that by using non-orthogonal directions, at a cost in interference. Whether width is the binding constraint in a given model is an empirical question, but the arithmetic sets a hard ceiling on orthogonal features.</p>
+<p>The fixed width has a cost that shows up in interpretability work. Every attention head and every feed-forward neuron writes into the same vector. There is no separate channel for separate concepts. Elhage and colleagues at Anthropic described the stream in 2021 as a communication channel of limited bandwidth, and in their 2022 work on superposition they showed what happens when a model needs to represent more features than the channel has dimensions.</p>
+<p>A toy case makes the interference concrete. Take a two-dimensional stream and three unit features placed at 0°, 120° and 240°. The dot product between any two feature directions is cos 120° = -0.5. If the stream holds a u1 + b u2 + c u3, reading feature 1 by projecting onto u1 gives a -0.5b -0.5c. The other features leak into the readout.</p>
+<p>The model can represent three features in two dimensions, but it pays interference. Width bounds how many linearly independent directions the stream can carry, and hence how many orthogonal features it can represent. Superposition lets the model represent more features than that by using non-orthogonal directions, at a cost in interference. Whether width is the binding constraint in a given model is an empirical question, but the arithmetic sets a hard ceiling on orthogonal features.</p>
 <h3 id="layernorm-attribution-and-the-logit-lens">LayerNorm, attribution, and the logit lens</h3>
-<p>That same additivity is what makes the model tractable to inspect, with a caveat. At block boundaries the final stream is a sum of terms, and each term came from a specific head or neuron. But each write is a nonlinear function of the stream, so the terms are not independent. Zeroing a component changes the inputs to later sublayers and therefore changes their writes. Attribution is local and approximate. You can project a single term through the final layer norm and the unembedding and ask what it alone would predict, but the final norm blocks a clean linear decomposition. LayerNorm is nonlinear. Take x=(2,0), a=(1.5,0.5), b=(0.5,-0.5), γ=1, β=0. For x, the mean is 1 and the standard deviation is 1, so LN(x)=(1,-1). For a, the mean is 1 and the standard deviation is 0.5, so LN(a)=(1,-1).</p>
-<p>For b, the mean is 0 and the standard deviation is 0.5, so LN(b)=(1,-1). Then LN(a)+LN(b)=(2,-2), while LN(a+b)=LN(x)=(1,-1). The norm does not commute with addition. A logit lens that applies the final norm and then the unembedding is not a sum of per-term logits. To attribute a term, you linearize the norm at the actual stream, or you compare ablations. Meng and colleagues used causal tracing (activation patching) in 2022 to follow factual associations through the layers.</p>
+<p>That same additivity is what makes the model tractable to inspect, with a caveat. At block boundaries the final stream is a sum of terms, and each term came from a specific head or neuron. But each write is a nonlinear function of the stream, so the terms are not independent. Zeroing a component changes the inputs to later sublayers and therefore changes their writes. Attribution is local and approximate.</p>
+<p>You can project a single term through the final layer norm and the unembedding and ask what it alone would predict, but the final norm blocks a clean linear decomposition. LayerNorm is nonlinear. Take x=(2,0), a=(1.5,0.5), b=(0.5,-0.5), γ=1, β=0.</p>
+<ul><li>For x, the mean is 1 and the standard deviation is 1, so LN(x)=(1,-1).</li><li>For a, the mean is 1 and the standard deviation is 0.5, so LN(a)=(1,-1).</li><li>For b, the mean is 0 and the standard deviation is 0.5, so LN(b)=(1,-1).</li></ul>
+<p>Then LN(a)+LN(b)=(2,-2), while LN(a+b)=LN(x)=(1,-1). The norm does not commute with addition. A logit lens that applies the final norm and then the unembedding is not a sum of per-term logits. To attribute a term, you linearize the norm at the actual stream, or you compare ablations. Meng and colleagues used causal tracing (activation patching) in 2022 to follow factual associations through the layers.</p>
 <p>The logit lens, posted by nostalgebraist in 2020, shows this directly. Take the stream at an intermediate layer, apply the final layer norm and the unembedding matrix, and read off a distribution over next tokens. Early layers produce a broad, high-entropy distribution. Middle layers produce plausible continuations. Late layers sharpen them. The model has a usable guess long before its last layer, and the remaining depth refines it.</p>
-<p>That lens works when the stream stays in a consistent basis across depth. A basis here means the coordinate system in which the stream vector is expressed. If the map from layer l to the final stream changes with l, applying the final unembedding early reads the vector in the wrong coordinates. Pre-norm helps because it leaves the stream unnormalized and preserves a clean identity path, but it does not guarantee a fixed basis. Belrose and colleagues introduced the tuned lens in 2023, training a small affine map per layer before the unembedding. In their paper, the tuned lens reported lower KL divergence from the model's final distribution than the raw logit lens across the layers they tested. That improvement is consistent with basis drift, but it does not isolate drift as the cause. A trained affine map also adds capacity that the raw unembedding lacks.</p>
-<p>You would need a capacity-matched probe to separate the two.</p>
+<p>That lens works when the stream stays in a consistent basis across depth. A basis here means the coordinate system in which the stream vector is expressed. If the map from layer l to the final stream changes with l, applying the final unembedding early reads the vector in the wrong coordinates. Pre-norm helps because it leaves the stream unnormalized and preserves a clean identity path, but it does not guarantee a fixed basis.</p>
+<p>Belrose and colleagues introduced the tuned lens in 2023, training a small affine map per layer before the unembedding. In their paper, the tuned lens reported lower KL divergence from the model's final distribution than the raw logit lens across the layers they tested. That improvement is consistent with basis drift, but it does not isolate drift as the cause. A trained affine map also adds capacity that the raw unembedding lacks. You would need a capacity-matched probe to separate the two.</p>
 <h3 id="live-stream-versus-kv-cache-at-scale">Live stream versus KV cache at scale</h3>
-<p>For scale, take a long-document workload, a prompt of 100,000 tokens and the order of magnitude for a book-length document. During prefill the whole prompt is in flight at once. Every one of those tokens carries a live stream vector at whatever layer is being computed, and each layer reads and writes that vector twice. At the Llama-scale width of 4,096 dimensions and two bytes per element, the live stream is 100,000 × 4,096 × 2 = 819,200,000 bytes, about 0.82 GB. That figure scales with the number of tokens in flight, so a longer prompt costs proportionally more.</p>
-<p>The stream is transient. It exists only for tokens in flight. The KV cache is persistent: it holds keys and values for every position in the context for the whole generation. A 32-layer model at d = 4,096 holds 32 × 4,096 = 131,072 values per position for one of the two tensors, and the cache stores both keys and values at two bytes each, so 2 × 131,072 × 2 = 524,288 bytes per position, half a megabyte. A 131,072-token context then costs 131,072 × 524,288 = 68,719,476,736 bytes = 68.7 GB. The stream is the smaller of the two at this length, but at long context it is the part that decides how many tokens can be pushed through at once, because it scales with the number of tokens in flight while the KV pool scales with the number of positions reserved.</p>
+<p>For scale, take a long-document workload, a prompt of 100,000 tokens and the order of magnitude for a book-length document. During prefill the whole prompt is in flight at once. Every one of those tokens carries a live stream vector at whatever layer is being computed, and each layer reads and writes that vector twice.</p>
+<p>At the Llama-scale width of 4,096 dimensions and two bytes per element, the live stream is 100,000 × 4,096 × 2 = 819,200,000 bytes, about 0.82 GB. That figure scales with the number of tokens in flight, so a longer prompt costs proportionally more.</p>
+<p>The stream is transient. It exists only for tokens in flight. The KV cache is persistent: it holds keys and values for every position in the context for the whole generation. A 32-layer model at d = 4,096 holds 32 × 4,096 = 131,072 values per position for one of the two tensors, and the cache stores both keys and values at two bytes each, so 2 × 131,072 × 2 = 524,288 bytes per position, half a megabyte.</p>
+<p>A 131,072-token context then costs 131,072 × 524,288 = 68,719,476,736 bytes = 68.7 GB. The stream is the smaller of the two at this length, but at long context it is the part that decides how many tokens can be pushed through at once, because it scales with the number of tokens in flight while the KV pool scales with the number of positions reserved.</p>
 </article>
 
 
@@ -634,6 +703,18 @@ Same five columns, same boxes. Each chain leaves exactly one column empty: that 
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-03-residual-stream">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-03-residual-stream">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why residual connections keep gradients alive through deep stacks.</li><li>How the residual stream stays a single fixed-width lane that attention and the feed-forward network read and write.</li><li>Why pre-norm helps optimization, why the stream still grows with depth, and what that means for reading the stream.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does a plain feed-forward stack multiply gradients across layers while a residual stack does not?</summary><p>A plain stack composes L Jacobians, so the product shrinks or explodes like s^L. Each residual layer adds an identity path, I + J_l, so the product always contains the bare I term that delivers a gradient to the first layer.</p></details><details class="guide-q"><summary>LayerNorm gives the same output for x, a, and b in the worked example, yet LN(a)+LN(b) is not LN(a+b). What does that say about attributing a term inside the residual stream?</summary><p>LayerNorm is nonlinear, so it does not commute with addition. The stream is additive, but the normalized unembedding reads are not a sum of independent per-term logits; attributing a term needs a linearization or an ablation.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="02-embeddings.html"><span class="dir">Previous</span>A vector is a coordinate, not a meaning</a><a class="next" href="04-before-attention.html"><span class="dir">Next</span>The bottleneck attention was invented to fix</a>
 </nav>
@@ -641,7 +722,7 @@ Same five columns, same boxes. Each chain leaves exactly one column empty: that 
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-residual-path-and-the-gradient-product" title="The residual path and the gradient product">The residual path and the gradient product</a></li><li><a href="#residual-sublayers-and-the-persistent-stream" title="Residual sublayers and the persistent stream">Residual sublayers and the persistent stream</a></li><li><a href="#pre-norm-post-norm-and-stream-growth" title="Pre-norm, post-norm, and stream growth">Pre-norm, post-norm, and stream growth</a></li><li><a href="#superposition-and-interference-in-a-fixed-width-stream" title="Superposition and interference in a fixed-width stream">Superposition and interference in a fixed-width stream</a></li><li><a href="#layernorm-attribution-and-the-logit-lens" title="LayerNorm, attribution, and the logit lens">LayerNorm, attribution, and the logit lens</a></li><li><a href="#live-stream-versus-kv-cache-at-scale" title="Live stream versus KV cache at scale">Live stream versus KV cache at scale</a></li></ul>
+<ul><li><a href="#the-residual-path-and-the-gradient-product" title="The residual path and the gradient product">The residual path and the gradient product</a></li><li><a href="#residual-sublayers-and-the-persistent-stream" title="Residual sublayers and the persistent stream">Residual sublayers and the persistent stream</a></li><li><a href="#pre-norm-post-norm-and-stream-growth" title="Pre-norm, post-norm, and stream growth">Pre-norm, post-norm, and stream growth</a></li><li><a href="#superposition-and-interference-in-a-fixed-width-stream" title="Superposition and interference in a fixed-width stream">Superposition and interference in a fixed-width stream</a></li><li><a href="#layernorm-attribution-and-the-logit-lens" title="LayerNorm, attribution, and the logit lens">LayerNorm, attribution, and the logit lens</a></li><li><a href="#live-stream-versus-kv-cache-at-scale" title="Live stream versus KV cache at scale">Live stream versus KV cache at scale</a></li><li><a href="#guide-title-03-residual-stream" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

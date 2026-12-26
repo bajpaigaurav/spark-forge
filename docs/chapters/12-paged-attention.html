@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">12 &middot; Virtual memory for the KV cache</span></a>
 <span class="spacer"></span>
 <span class="folio">12 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,11 +601,12 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="10-kv-cache.html">10 &middot; Why generation is slow and memory-hungry</a>. Terms: <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#decode">decode</a> &middot; <a href="../glossary.html#continuous-batching">continuous batching</a> &middot; <a href="../glossary.html#throughput">throughput</a> &middot; <a href="../glossary.html#pagedattention">PagedAttention</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#prefix-caching">prefix caching</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-worst-case-reservation-and-its-arithmetic">The worst-case reservation and its arithmetic</a></li><li><a href="#decode-is-bandwidth-bound">Decode is bandwidth-bound</a></li><li><a href="#from-page-tables-to-pagedattention">From page tables to PagedAttention</a></li><li><a href="#what-the-gather-costs-the-kernel">What the gather costs the kernel</a></li><li><a href="#copy-on-write-sharing-and-prefix-caching">Copy-on-write sharing and prefix caching</a></li><li><a href="#admission-block-size-and-where-paging-stops-paying">Admission, block size, and where paging stops paying</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-worst-case-reservation-and-its-arithmetic" title="The worst-case reservation and its arithmetic">The worst-case reservation and its arithmetic</a></li><li><a href="#decode-is-bandwidth-bound" title="Decode is bandwidth-bound">Decode is bandwidth-bound</a></li><li><a href="#from-page-tables-to-pagedattention" title="From page tables to PagedAttention">From page tables to PagedAttention</a></li><li><a href="#what-the-gather-costs-the-kernel" title="What the gather costs the kernel">What the gather costs the kernel</a></li><li><a href="#copy-on-write-sharing-and-prefix-caching" title="Copy-on-write sharing and prefix caching">Copy-on-write sharing and prefix caching</a></li><li><a href="#admission-block-size-and-where-paging-stops-paying" title="Admission, block size, and where paging stops paying">Admission, block size, and where paging stops paying</a></li><li><a href="#guide-title-12-paged-attention" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
+<p>A serving engine that reserves one contiguous buffer per request pays for the longest reply it might receive, not the reply it actually gets. Virtual memory is the fix: stop reserving one contiguous buffer per request and let a block table map logical positions onto physical pages.</p>
 <h3 id="the-worst-case-reservation-and-its-arithmetic">The worst-case reservation and its arithmetic</h3>
-<p>Orca, the serving system Yu and colleagues described at OSDI in 2022, made a promise on every request it admitted. The scheduler reserved a contiguous stretch of GPU memory sized for the longest sequence the model could produce, and handed that stretch to the request for its entire life. The reservation happened before the first token existed. Nobody knew how long the answer would be. The engine had little choice. Keys and values accumulate one position per generated token, and a buffer cannot grow in place when the bytes after it belong to another request.</p>
+<p>Orca, the serving system Yu and colleagues described at OSDI in 2022, made a promise on every request it admitted. The scheduler reserved a contiguous stretch of GPU memory sized for the longest sequence the model could produce, and handed that stretch to the request for its entire life. The reservation happened before the first token existed. Nobody knew how long the answer would be.</p>
 
 <figure class="chapter-figure" data-fig-id="reservation-versus-paging">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Contiguous reservation holds the worst case flat; paging climbs a staircase">
@@ -567,15 +624,20 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to compare a worst-case reservation with 16-position blocks.", "steps": [{"label": "The scheduler reserves the worst-case share before the first token exists: 65,536 positions held from admission.", "highlight": ["contig", "c-admit", "c-16"]}, {"label": "Nothing about that hold changes as tokens arrive. At token 16 and token 64 the contiguous lane still holds 65,536 positions.", "highlight": ["contig", "c-16", "c-64"]}, {"label": "Paging reserves nothing at admission: 0 held. It allocates a 16-position block only when one fills, so 16 held at token 16 and 64 at token 64.", "highlight": ["paged", "p-admit", "p-16", "p-64"]}, {"label": "At token 100 the contiguous lane holds 65,536 positions while 100 carry state, so 65,436 sit idle for the request's whole life.", "highlight": ["contig", "c-100"]}, {"label": "The paged lane holds 7 x 16 = 112 positions, with 112 − 100 = 12 of tail waste, and both lanes free at finish.", "highlight": ["paged", "p-100", "c-free", "p-free"]}]}</script>
 </figure>
 
-<p>A reserving engine's KV pool holds 262,144 positions, and it admits four streams at a time. The admission rule divides the pool equally, so each stream is entitled to 65,536 positions. From that share it subtracts three config constants. The first is the default reply budget, 32,768 tokens, because the rule reserves room for a reply that names no length. The second is the decode round batch width, 16 rows, the widest row kernel the scheduler can assemble. The third is two positions of slack for the position counter's boundary bookkeeping. 65,536 − 32,768 − 16 − 2 = 32,750. A request is admitted against that ceiling whether or not it intends to use it, and it holds the whole 65,536-position share for as long as it runs.</p>
+<p>The engine had little choice. Keys and values accumulate one position per generated token, and a buffer cannot grow in place when the bytes after it belong to another request.</p>
+<p>A reserving engine's KV pool holds 262,144 positions, and it admits four streams at a time. The admission rule divides the pool equally, so each stream is entitled to 65,536 positions. From that share it subtracts three config constants. The first is the default reply budget, 32,768 tokens, because the rule reserves room for a reply that names no length. The second is the decode round batch width, 16 rows, the widest row kernel the scheduler can assemble. The third is two positions of slack for the position counter's boundary bookkeeping.</p>
+<p>65,536 − 32,768 − 16 − 2 = 32,750. A request is admitted against that ceiling whether or not it intends to use it, and it holds the whole 65,536-position share for as long as it runs.</p>
 <p>The model's native window is 1,048,576 positions. A pool of 262,144 positions covers a quarter of it. Raising the pool to the full window would add three quarters of the cache's full size, so the cost scales linearly with positions and nothing else. The per-stream ceiling then becomes 1,048,576 / 4 − 32,768 − 16 − 2 = 229,358 tokens. The ceiling is a function of the pool divided by the number of streams. It has almost nothing to do with what any particular request needs.</p>
-<p>Two kinds of waste follow. Internal fragmentation is the gap between what a sequence reserved and what it used. A request that finishes at 100 tokens still held its whole 65,536-position share until it finished, so 65,436 positions sat idle for its whole life. External fragmentation is the gap between buffers. Each sequence needs one contiguous run, so a hole left by a departing request can only be reused by a new request whose worst-case length fits inside it. Large holes are rare, since they require a large request to leave first, and the allocator ends up holding plenty of free memory in pieces too small to admit anything.</p>
-<p>Kwon and his coauthors at Berkeley measured the cost in 2023, running against FasterTransformer and Orca. Between 20 and 40 percent of the memory reserved for KV cache actually held token state. The rest was reserved against replies that mostly never arrived. Orca had already introduced continuous batching, which admits new requests as old ones finish and raises utilization considerably. Continuous batching fixed <em>when</em> memory was allocated. It did not fix <em>how much</em>.</p>
+<p>Two kinds of waste follow. Internal fragmentation is the gap between what a sequence reserved and what it used. A request that finishes at 100 tokens still held its whole 65,536-position share until it finished, so 65,436 positions sat idle for its whole life.</p>
+<p>External fragmentation is the gap between buffers. Each sequence needs one contiguous run, so a hole left by a departing request can only be reused by a new request whose worst-case length fits inside it. Large holes are rare, since they require a large request to leave first, and the allocator ends up holding plenty of free memory in pieces too small to admit anything.</p>
+<p>Kwon and his coauthors at Berkeley measured the cost in 2023, running against FasterTransformer and Orca. Between 20 and 40 percent of the memory reserved for KV cache actually held token state. The rest was reserved against replies that mostly never arrived.</p>
+<p>Orca had already introduced continuous batching, which admits new requests as old ones finish and raises utilization considerably. Continuous batching fixed <em>when</em> memory was allocated. It did not fix <em>how much</em>.</p>
 <h3 id="decode-is-bandwidth-bound">Decode is bandwidth-bound</h3>
-<p>Decoding is bandwidth-bound. HBM3 on an H100 moves 3,350 GB/s. Every decode step reads the weights once and the KV cache of every active sequence. Write W for the bytes of weights, k for the KV bytes per token per sequence, and n for the batch. A step reads W + nk bytes and cannot finish faster than (W + nk) / 3,350×10⁹ seconds. The weights term is fixed; the cache term scales with n. Adding one more sequence adds k / 3,350×10⁹ seconds to the step and one more share of a weight read you were going to pay for anyway. Memory wasted on reservations is throughput you cannot buy back.</p>
+<p>Decoding is bandwidth-bound. HBM3 on an H100 moves 3,350 GB/s. Every decode step reads the weights once and the KV cache of every active sequence. Write W for the bytes of weights, k for the KV bytes per token per sequence, and n for the batch. A step reads W + nk bytes and cannot finish faster than (W + nk) / 3,350×10⁹ seconds.</p>
+<p>The weights term is fixed; the cache term scales with n. Adding one more sequence adds k / 3,350×10⁹ seconds to the step and one more share of a weight read you were going to pay for anyway. Memory wasted on reservations is throughput you cannot buy back.</p>
 <p>Concurrency behaves the way the bandwidth arithmetic predicts. Four sequential 400-token requests pay four full weight reads, one after another. The same four fired concurrently share a single weight read across the batch, so the step is shorter than four steps would be. The gain is real and sublinear, because each sequence still reads its own cache and the attention kernel walks rows one at a time.</p>
 <h3 id="from-page-tables-to-pagedattention">From page tables to PagedAttention</h3>
-<p>Virtual memory solved the same problem. In virtual memory a process sees a flat, contiguous address space that has nothing to do with where its bytes live. Physical memory is divided into frames of a fixed size. A per-process page table maps each virtual page number to a physical frame number, and the hardware translates every access, consulting a TLB of recent translations and walking the table only on a miss. Because frames need not be adjacent, allocation means finding any free frame rather than finding a contiguous run, and fragmentation collapses to the unused tail of the last page (<a class="xref" href="10-kv-cache.html">Why generation is slow and memory-hungry</a> sizes the buffer this replaces).</p>
+<p>Virtual memory solved the same problem. In virtual memory a process sees a flat, contiguous address space that has nothing to do with where its bytes live. Physical memory is divided into frames of a fixed size. A per-process page table maps each virtual page number to a physical frame number, and the hardware translates every access, consulting a TLB of recent translations and walking the table only on a miss.</p>
 
 <figure class="chapter-figure" data-fig-id="block-table-cow">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="A block table is the indirection that makes sharing and copy-on-write cheap">
@@ -597,18 +659,25 @@ The strip is a 64-block window of a pool that holds 262,144 positions, 16 per bl
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to fork a sequence and watch the reference count force one copy.", "steps": [{"label": "A's 100-token prompt occupies seven 16-position blocks: logical blocks 0 to 6 map to physical 7, 12, 3, 19, 22, 8, and 41, scattered anywhere in the pool.", "highlight": ["a-blocks"]}, {"label": "Fork into A and B: both block tables point at those same seven physical blocks, so every refcount rises from 1 to 2 and nothing is copied.", "highlight": ["a-blocks", "table"]}, {"label": "B generates token 101 in logical block 6. Its refcount is 2, so the engine takes a free block, 55, copies block 41 into it, rewrites B's entry 6, and decrements 41 to 1; A's table is untouched.", "highlight": ["a-blocks", "table", "b-copy"]}]}</script>
 </figure>
 
-<p>PagedAttention, published by Kwon and colleagues at SOSP in October 2023 and shipped as vLLM, applies that arrangement to the KV cache. Physical memory is carved at startup into blocks holding a fixed number of token positions. Each physical block ID indexes the KV storage for those positions across all layers, with one per-layer slice per block, for one sequence. A sequence owns a single block table, an array indexed by logical block number whose entries are physical block numbers. Growing a sequence past a block boundary means allocating one more block and writing one more pointer. Nothing is copied, and no contiguity is required. Internal fragmentation is bounded by the unused tail of a single block per sequence.</p>
-<p>The kernel that reads this layout works one query at a time. For a query at position p, the logical block is p / B and the offset within it is p mod B. The kernel walks the sequence's logical blocks in order, reads each physical block number from the table, loads that block's K and V, and computes Q·Kᵀ over at most B keys. Softmax has to span blocks, so the kernel carries a running maximum m and a running normalizer l, the online-softmax trick from Milakov and Gimelshein in 2018 and Dao's FlashAttention in 2022. For each block it computes the block's local max, rescales the accumulator by exp(m_old − m_new), adds the block's exponentials, and moves on. The final block is usually partial, so the kernel masks positions past the sequence length before taking the max.</p>
-<p>Block boundaries never split an attention computation; they only split the loop.</p>
+<p>Because frames need not be adjacent, allocation means finding any free frame rather than finding a contiguous run, and fragmentation collapses to the unused tail of the last page (<a class="xref" href="10-kv-cache.html">Why generation is slow and memory-hungry</a> sizes the buffer this replaces).</p>
+<p>PagedAttention, published by Kwon and colleagues at SOSP in October 2023 and shipped as vLLM, applies that arrangement to the KV cache. Physical memory is carved at startup into blocks holding a fixed number of token positions. Each physical block ID indexes the KV storage for those positions across all layers, with one per-layer slice per block, for one sequence. A sequence owns a single block table, an array indexed by logical block number whose entries are physical block numbers.</p>
+<p>Growing a sequence past a block boundary means allocating one more block and writing one more pointer. Nothing is copied, and no contiguity is required. Internal fragmentation is bounded by the unused tail of a single block per sequence.</p>
+<p>The kernel that reads this layout works one query at a time. For a query at position p, the logical block is p / B and the offset within it is p mod B. The kernel walks the sequence's logical blocks in order, reads each physical block number from the table, loads that block's K and V, and computes Q·Kᵀ over at most B keys.</p>
+<p>Softmax has to span blocks, so the kernel carries a running maximum m and a running normalizer l, the online-softmax trick from Milakov and Gimelshein in 2018 and Dao's FlashAttention in 2022. For each block it computes the block's local max, rescales the accumulator by exp(m_old − m_new), adds the block's exponentials, and moves on.</p>
+<p>The final block is usually partial, so the kernel masks positions past the sequence length before taking the max. Block boundaries never split an attention computation; they only split the loop.</p>
 <h3 id="what-the-gather-costs-the-kernel">What the gather costs the kernel</h3>
-<p>Gathering through a table costs something. Each block is a separate memory transaction, and the table read is a dependent load that must complete before the K/V load can start. A contiguous run lets the prefetcher stream and lets the compiler emit one wide vectorized load; a gather cannot. The first paged kernels paid for this. One rewrite hoisted the block-table read into shared memory once per block per warp instead of once per query. Another double-buffered the next block's K/V while computing the current one, to hide the dependent-load latency. A third replaced a separate tail kernel with in-kernel masking of the partial block. In the reported benchmarks, those changes brought the paged kernel to parity with the contiguous one; parity is workload- and block-size-dependent, and small blocks or high concurrency can still make the dependent block-table gather lose.</p>
+<p>Gathering through a table costs something. Each block is a separate memory transaction, and the table read is a dependent load that must complete before the K/V load can start. A contiguous run lets the prefetcher stream and lets the compiler emit one wide vectorized load; a gather cannot.</p>
+<p>The first paged kernels paid for this. One rewrite hoisted the block-table read into shared memory once per block per warp instead of once per query. Another double-buffered the next block's K/V while computing the current one, to hide the dependent-load latency. A third replaced a separate tail kernel with in-kernel masking of the partial block.</p>
+<p>In the reported benchmarks, those changes brought the paged kernel to parity with the contiguous one; parity is workload- and block-size-dependent, and small blocks or high concurrency can still make the dependent block-table gather lose.</p>
 <h3 id="copy-on-write-sharing-and-prefix-caching">Copy-on-write sharing and prefix caching</h3>
-<p>The block table made sharing cheap. Two sequences that branch from the same prompt have block tables whose entries point at the same physical blocks, and each block carries a reference count. Take a prompt of 100 tokens with 16-position blocks. It occupies seven blocks, six full and one holding four tokens. Sequence A's table reads [7, 12, 3, 19, 22, 8, 41], and every one of those blocks has refcount 1. Fork into A and B, and both tables point at the same seven blocks with refcount 2. B generates token 101, which lands in logical block 6, physical block 41. Its refcount is 2, so the engine takes a free block, say 55, copies 41's contents into it, rewrites B's entry 6 to 55, and decrements 41 to 1. A's table is untouched. The copy is one block, not the prefix.</p>
-<p>This is <code>fork()</code> and copy-on-write, transplanted, and it is what makes parallel sampling and beam search affordable.</p>
-<p>The same mechanism extends across requests that were never related. vLLM added automatic prefix caching in 2024. The hash granularity is one block, and each block's hash is chained to the hash of the block before it, so a hash identifies the whole prefix up to that block rather than the block alone. On a hit the engine compares the stored token IDs against the incoming ones before reusing the block, which is how collisions are caught; a 64-bit hash by itself would not be enough. Only full blocks are cached. A partial tail block is never shared, because its contents change as tokens are appended. Eviction is LRU over blocks whose refcount has fallen to zero, and a cached block stays in the hash map until it is evicted or reused, at which point its refcount goes back to 1.</p>
+<p>The block table made sharing cheap. Two sequences that branch from the same prompt have block tables whose entries point at the same physical blocks, and each block carries a reference count. Take a prompt of 100 tokens with 16-position blocks. It occupies seven blocks, six full and one holding four tokens.</p>
+<p>Sequence A's table reads [7, 12, 3, 19, 22, 8, 41], and every one of those blocks has refcount 1. Fork into A and B, and both tables point at the same seven blocks with refcount 2. B generates token 101, which lands in logical block 6, physical block 41. Its refcount is 2, so the engine takes a free block, say 55, copies 41's contents into it, rewrites B's entry 6 to 55, and decrements 41 to 1. A's table is untouched.</p>
+<p>The copy is one block, not the prefix. This is <code>fork()</code> and copy-on-write, transplanted, and it is what makes parallel sampling and beam search affordable.</p>
+<p>The same mechanism extends across requests that were never related. vLLM added automatic prefix caching in 2024. The hash granularity is one block, and each block's hash is chained to the hash of the block before it, so a hash identifies the whole prefix up to that block rather than the block alone. On a hit the engine compares the stored token IDs against the incoming ones before reusing the block, which is how collisions are caught; a 64-bit hash by itself would not be enough.</p>
+<p>Only full blocks are cached. A partial tail block is never shared, because its contents change as tokens are appended. Eviction is LRU over blocks whose refcount has fallen to zero, and a cached block stays in the hash map until it is evicted or reused, at which point its refcount goes back to 1.</p>
 <p>When many requests share a long system prompt or a retrieved document, most of their prompt tokens are served from cache. A hash and a pointer chase replace the forward pass for every block that matches, and the saving grows with how much traffic shares a prefix. The cache does not change the model; it just avoids computing the same numbers twice.</p>
 <h3 id="admission-block-size-and-where-paging-stops-paying">Admission, block size, and where paging stops paying</h3>
-<p>Admission in a paged engine looks different from the reserved engine's ceiling. The scheduler admits a request when the free-block count covers the blocks its prompt needs; the next token may fit in the last partial block, and a new block is allocated only if that block is full. It does not reserve the reply budget. If the pool runs dry, the scheduler preempts the lowest-priority sequence, either swapping its blocks to CPU memory or dropping them and recomputing the prefix later. The ceiling becomes the pool itself, and no per-stream division applies.</p>
+<p>Admission in a paged engine looks different from the reserved engine's ceiling. The scheduler admits a request when the free-block count covers the blocks its prompt needs; the next token may fit in the last partial block, and a new block is allocated only if that block is full. It does not reserve the reply budget.</p>
 
 <figure class="chapter-figure" data-fig-id="block-size-tradeoff">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Block size trades tail waste against table entries">
@@ -630,11 +699,15 @@ Tail waste is the unused tail of the last block; entries are the block-table row
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to trade tail waste against table entries for a 100-token sequence.", "steps": [{"label": "Block size 8: 100 / 8 = 12.5, so 13 blocks; twelve are full and the last holds 4 tokens, leaving 4 positions of tail waste and 13 entries to chase.", "highlight": ["b-8"]}, {"label": "Block size 16: 100 / 16 = 6.25, so 7 blocks; 7 x 16 = 112, leaving 12 of tail waste and 7 entries.", "highlight": ["b-8", "b-16"]}, {"label": "Block size 32: 100 / 32 = 3.125, so 4 blocks; 4 x 32 = 128, leaving 28 of tail waste and 4 entries.", "highlight": ["b-8", "b-16", "b-32"]}, {"label": "Block size 64: 100 / 64 = 1.5625, so 2 blocks covering 128 positions, the same 28 of tail waste with only 2 entries.", "highlight": ["b-8", "b-16", "b-32", "b-64"]}]}</script>
 </figure>
 
-<p>Block size is the tuning knob. Take a 100-token sequence and count the blocks a paged engine allocates: - Block size 8: 100 / 8 = 12.5, so 13 blocks. Twelve are full and the last holds the remaining 4 tokens, so 4 of tail waste and 13 table entries. - Block size 16: 100 / 16 = 6.25, so 7 blocks. 7 × 16 = 112 positions, so 112 - 100 = 12 of tail waste, and 7 entries. - Block size 32: 100 / 32 = 3.125, so 4 blocks. 4 × 32 = 128 positions, so 128 - 100 = 28 of tail waste, and 4 entries. - Block size 64: 100 / 64 = 1.5625, so 2 blocks. Two blocks cover 128 positions, and 128 - 100 = 28 of tail waste, with 2 entries.</p>
+<p>If the pool runs dry, the scheduler preempts the lowest-priority sequence, either swapping its blocks to CPU memory or dropping them and recomputing the prefix later. The ceiling becomes the pool itself, and no per-stream division applies.</p>
+<p>Block size is the tuning knob. Take a 100-token sequence and count the blocks a paged engine allocates:</p>
+<ul><li>Block size 8: 100 / 8 = 12.5, so 13 blocks. Twelve are full and the last holds the remaining 4 tokens, so 4 of tail waste and 13 table entries.</li><li>Block size 16: 100 / 16 = 6.25, so 7 blocks. 7 × 16 = 112 positions, so 112 - 100 = 12 of tail waste, and 7 entries.</li><li>Block size 32: 100 / 32 = 3.125, so 4 blocks. 4 × 32 = 128 positions, so 128 - 100 = 28 of tail waste, and 4 entries.</li><li>Block size 64: 100 / 64 = 1.5625, so 2 blocks. Two blocks cover 128 positions, and 128 - 100 = 28 of tail waste, with 2 entries.</li></ul>
 <p>Small blocks cut the tail waste and multiply the table entries the kernel must chase; large blocks do the reverse. Sixteen positions is the common default because it keeps the table small enough to cache and the waste small enough to ignore.</p>
-<p>The virtual-memory analogy has limits. There is no page fault. Blocks come from a pool allocated at startup, and the engine never migrates a block to disk mid-step. There is no TLB. The block table is read from global memory on each kernel launch and cached in shared memory or registers by hand, which is why the hoisting rewrite mattered. And the indirection has a real cost that reservation does not pay. When sequences are short and uniform, reservation waste is small and the gather overhead dominates, so a contiguous allocator can win. Paging pays when lengths vary widely, which is the normal case for chat traffic.</p>
+<p>The virtual-memory analogy has limits. There is no page fault. Blocks come from a pool allocated at startup, and the engine never migrates a block to disk mid-step. There is no TLB. The block table is read from global memory on each kernel launch and cached in shared memory or registers by hand, which is why the hoisting rewrite mattered.</p>
+<p>And the indirection has a real cost that reservation does not pay. When sequences are short and uniform, reservation waste is small and the gather overhead dominates, so a contiguous allocator can win. Paging pays when lengths vary widely, which is the normal case for chat traffic.</p>
 <p>Against FasterTransformer and Orca, the vLLM paper reported two to four times the throughput on the same hardware. Memory capacity bounds the batch size, and in the bandwidth-bound decode regime batch size is the dominant throughput lever, though compute or attention bandwidth can cap it sooner. Paging cuts the waste per sequence from most of a worst-case buffer to at most one block, and a larger batch amortizes each weight read over more tokens.</p>
-<p>NVIDIA's TensorRT-LLM ships paged KV blocks, and SGLang's RadixAttention, described by Zheng and colleagues in 2024, manages the KV cache as a radix tree of token prefixes, a different allocation abstraction from vLLM’s fixed-size paged block table, so that shared prefixes are found by tree walk rather than by hash. The idea turned the KV cache from a private buffer into an addressable resource, and once memory is reached through a table, sharing, eviction, offloading and defragmentation become ordinary allocator problems rather than special cases.</p>
+<p>NVIDIA's TensorRT-LLM ships paged KV blocks, and SGLang's RadixAttention, described by Zheng and colleagues in 2024, manages the KV cache as a radix tree of token prefixes, a different allocation abstraction from vLLM’s fixed-size paged block table, so that shared prefixes are found by tree walk rather than by hash.</p>
+<p>The idea turned the KV cache from a private buffer into an addressable resource, and once memory is reached through a table, sharing, eviction, offloading and defragmentation become ordinary allocator problems rather than special cases.</p>
 <p>A reserving engine still caps what a request can ask for. Its per-stream ceiling sits at 32,750 tokens while the model's window is 1,048,576, and the gap is a line in a config file. Raising the pool lifts the ceiling to 229,358, still well short of the full window, and the pool stops wherever memory runs out.</p>
 </article>
 
@@ -653,6 +726,18 @@ Tail waste is the unused tail of the last block; entries are the block-table row
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-12-paged-attention">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-12-paged-attention">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why a worst-case contiguous KV reservation wastes memory and caps the batch size.</li><li>How PagedAttention maps logical blocks to physical blocks and why the gather needs online softmax and careful kernel work.</li><li>How copy-on-write sharing, prefix caching, and block-size choices trade waste against metadata.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>How does PagedAttention reduce internal fragmentation compared with a worst-case reservation?</summary><p>A reservation holds a whole contiguous stretch sized for the longest possible reply. PagedAttention allocates fixed-size blocks on demand, so internal fragmentation is limited to the unused tail of a single block per sequence.</p></details><details class="guide-q"><summary>Why does a partial tail block never get shared by the prefix cache?</summary><p>Its contents change as new tokens are appended, so it is not a stable prefix. Only full blocks whose hashes and stored tokens match are reused.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="11-mqa-gqa-mla.html"><span class="dir">Previous</span>Three generations of sharing the cache</a><a class="next" href="13-prefix-caching.html"><span class="dir">Next</span>Why the second request is cheaper</a>
 </nav>
@@ -660,7 +745,7 @@ Tail waste is the unused tail of the last block; entries are the block-table row
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-worst-case-reservation-and-its-arithmetic" title="The worst-case reservation and its arithmetic">The worst-case reservation and its arithmetic</a></li><li><a href="#decode-is-bandwidth-bound" title="Decode is bandwidth-bound">Decode is bandwidth-bound</a></li><li><a href="#from-page-tables-to-pagedattention" title="From page tables to PagedAttention">From page tables to PagedAttention</a></li><li><a href="#what-the-gather-costs-the-kernel" title="What the gather costs the kernel">What the gather costs the kernel</a></li><li><a href="#copy-on-write-sharing-and-prefix-caching" title="Copy-on-write sharing and prefix caching">Copy-on-write sharing and prefix caching</a></li><li><a href="#admission-block-size-and-where-paging-stops-paying" title="Admission, block size, and where paging stops paying">Admission, block size, and where paging stops paying</a></li></ul>
+<ul><li><a href="#the-worst-case-reservation-and-its-arithmetic" title="The worst-case reservation and its arithmetic">The worst-case reservation and its arithmetic</a></li><li><a href="#decode-is-bandwidth-bound" title="Decode is bandwidth-bound">Decode is bandwidth-bound</a></li><li><a href="#from-page-tables-to-pagedattention" title="From page tables to PagedAttention">From page tables to PagedAttention</a></li><li><a href="#what-the-gather-costs-the-kernel" title="What the gather costs the kernel">What the gather costs the kernel</a></li><li><a href="#copy-on-write-sharing-and-prefix-caching" title="Copy-on-write sharing and prefix caching">Copy-on-write sharing and prefix caching</a></li><li><a href="#admission-block-size-and-where-paging-stops-paying" title="Admission, block size, and where paging stops paying">Admission, block size, and where paging stops paying</a></li><li><a href="#guide-title-12-paged-attention" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

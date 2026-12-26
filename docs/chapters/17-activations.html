@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">17 &middot; ReLU, GELU, and the gated turn</span></a>
 <span class="spacer"></span>
 <span class="folio">17 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,21 +601,29 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="16-ffn.html">16 &middot; Where most of the parameters actually live</a>. Terms: <a href="../glossary.html#gelu">GELU</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#residual-stream">residual stream</a> &middot; <a href="../glossary.html#swiglu">SwiGLU</a> &middot; <a href="../glossary.html#mixture-of-experts">mixture of experts</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#why-the-nonlinearity-cannot-be-removed">Why the nonlinearity cannot be removed</a></li><li><a href="#saturation-and-the-vanishing-gradient">Saturation and the vanishing gradient</a></li><li><a href="#relu-and-the-dead-unit-problem">ReLU and the dead-unit problem</a></li><li><a href="#gelu-as-a-probabilistic-gate">GELU as a probabilistic gate</a></li><li><a href="#gated-linear-units-and-the-swiglu-budget">Gated linear units and the SwiGLU budget</a></li><li><a href="#where-each-activation-still-lives">Where each activation still lives</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#why-the-nonlinearity-cannot-be-removed" title="Why the nonlinearity cannot be removed">Why the nonlinearity cannot be removed</a></li><li><a href="#saturation-and-the-vanishing-gradient" title="Saturation and the vanishing gradient">Saturation and the vanishing gradient</a></li><li><a href="#relu-and-the-dead-unit-problem" title="ReLU and the dead-unit problem">ReLU and the dead-unit problem</a></li><li><a href="#gelu-as-a-probabilistic-gate" title="GELU as a probabilistic gate">GELU as a probabilistic gate</a></li><li><a href="#gated-linear-units-and-the-swiglu-budget" title="Gated linear units and the SwiGLU budget">Gated linear units and the SwiGLU budget</a></li><li><a href="#where-each-activation-still-lives" title="Where each activation still lives">Where each activation still lives</a></li><li><a href="#guide-title-17-activations" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A transformer block does two things to a token's vector. It lets tokens look at one another through attention, and then it passes the vector through a feed-forward network. The feed-forward network is two matrix multiplies with a bend between them. The residual stream has width d. The first matrix projects the d-dimensional vector up to an intermediate width m. The activation bends each coordinate. The second matrix projects back down to d. The result is added back to the residual stream.</p>
+<p>The bend is the cheapest part of the block and the easiest to overlook. It is also what makes the block more than a linear map.</p>
+<p>A transformer block does two things to a token's vector. It lets tokens look at one another through attention, and then it passes the vector through a feed-forward network. The feed-forward network is two matrix multiplies with a bend between them.</p>
+<p>The residual stream has width d. The first matrix projects the d-dimensional vector up to an intermediate width m. The activation bends each coordinate. The second matrix projects back down to d. The result is added back to the residual stream.</p>
 <h3 id="why-the-nonlinearity-cannot-be-removed">Why the nonlinearity cannot be removed</h3>
 <p>Without the bend the two matrices collapse into one. Matrix multiplication is associative, so W₂(W₁x) = (W₂W₁)x. A product of matrices is a matrix. Two linear layers stacked without a nonlinearity have exactly the expressive power of one. The model's depth in the width direction buys nothing.</p>
 <p>That identity is the reason the activation exists. The intermediate layer is the model's private scratch space, wider than the residual stream, and the nonlinearity stops the scratch space from being a relabeling of the input.</p>
 <h3 id="saturation-and-the-vanishing-gradient">Saturation and the vanishing gradient</h3>
-<p>For most of the pre-2010 era the answer was sigmoid or tanh. Both saturate. The sigmoid derivative is σ(x)(1−σ(x)), which has a maximum of 1/4 at x=0. If a network has L sigmoid layers, the activation-derivative factor in the backpropagated gradient is at most (1/4)^L. For L=10, that factor is 1/1,048,576, about 9.5×10⁻⁷. The signal dies on the way down. Tanh has derivative 1−tanh²(x). For |x|&gt;3, tanh²(x) is above 0.99, so the derivative is below 0.01. Ten such layers multiply the gradient by less than 10⁻²⁰. Saturation is the mechanism behind the vanishing gradient.</p>
+<p>For most of the pre-2010 era the answer was sigmoid or tanh. Both saturate. The sigmoid derivative is σ(x)(1−σ(x)), which has a maximum of 1/4 at x=0.</p>
+<p>If a network has L sigmoid layers, the activation-derivative factor in the backpropagated gradient is at most (1/4)^L. For L=10, that factor is 1/1,048,576, about 9.5×10⁻⁷. The signal dies on the way down.</p>
+<p>Tanh has derivative 1−tanh²(x). For |x|&gt;3, tanh²(x) is above 0.99, so the derivative is below 0.01. Ten such layers multiply the gradient by less than 10⁻²⁰. Saturation is the mechanism behind the vanishing gradient.</p>
 <h3 id="relu-and-the-dead-unit-problem">ReLU and the dead-unit problem</h3>
-<p>Nair and Hinton proposed the rectified linear unit in 2010, and Glorot, Bordes and Bengio made the case for it in 2011. Krizhevsky's AlexNet in 2012 made it standard. ReLU is max(0,x). Its derivative is exactly 1 for any positive input and exactly 0 for any negative one. There is no saturation on the positive side, so gradients pass through undiminished. The operation is a compare and a select, which is why it was cheap.</p>
-<p>The cost is the dead unit. If a unit's pre-activation is negative for every input in the training set, its gradient is exactly zero. The weights never move. Its own incoming weights and bias receive zero gradient and stay put, but the unit can revive if upstream weights or data shift its pre-activation above zero. While dead, its output is zero, so it contributes nothing to the next layer. Take a unit with weight w=0.1 and bias b=−1. For inputs x=1,2,3, the pre-activations are 0.1−1=−0.9, 0.2−1=−0.8, and 0.3−1=−0.7. All are negative. The output is zero for every input, and the derivative is zero for every input. The gradient with respect to w and b is zero, so the unit stays dead.</p>
-<p>A single large learning-rate step can push a whole slice of units into that state. Suppose a unit has w=1 and b=0, and the training inputs are x=1 and x=2. The pre-activations are 1 and 2, both positive. A gradient step that sets b=−3 makes the pre-activations 1−3=−2 and 2−3=−1. Both are negative. The derivative is zero, so the unit cannot recover. Leaky ReLU and its relatives let a small fraction of the negative input through, which keeps a gradient alive. They never displaced plain ReLU in practice.</p>
+<p>Nair and Hinton proposed the rectified linear unit in 2010, and Glorot, Bordes and Bengio made the case for it in 2011. Krizhevsky's AlexNet in 2012 made it standard. ReLU is max(0,x). Its derivative is exactly 1 for any positive input and exactly 0 for any negative one.</p>
+<p>There is no saturation on the positive side, so gradients pass through undiminished. The operation is a compare and a select, which is why it was cheap.</p>
+<p>The cost is the dead unit. If a unit's pre-activation is negative for every input in the training set, its gradient is exactly zero. The weights never move. Its own incoming weights and bias receive zero gradient and stay put, but the unit can revive if upstream weights or data shift its pre-activation above zero. While dead, its output is zero, so it contributes nothing to the next layer.</p>
+<p>Take a unit with weight w=0.1 and bias b=−1. For inputs x=1,2,3, the pre-activations are 0.1−1=−0.9, 0.2−1=−0.8, and 0.3−1=−0.7. All are negative. The output is zero for every input, and the derivative is zero for every input. The gradient with respect to w and b is zero, so the unit stays dead.</p>
+<p>A single large learning-rate step can push a whole slice of units into that state. Suppose a unit has w=1 and b=0, and the training inputs are x=1 and x=2. The pre-activations are 1 and 2, both positive.</p>
+<p>A gradient step that sets b=−3 makes the pre-activations 1−3=−2 and 2−3=−1. Both are negative. The derivative is zero, so the unit cannot recover.</p>
+<p>Leaky ReLU and its relatives let a small fraction of the negative input through, which keeps a gradient alive. They never displaced plain ReLU in practice.</p>
 <h3 id="gelu-as-a-probabilistic-gate">GELU as a probabilistic gate</h3>
-<p>GELU arrived in 2016 from Dan Hendrycks and Kevin Gimpel. GELU multiplies the input by the standard normal cumulative distribution function evaluated at that input: GELU(x)=xΦ(x). The standard normal CDF is Φ(x)=0.5(1+erf(x/√2)). So GELU(x)=0.5x(1+erf(x/√2)). Read that as a probabilistic gate. Φ(x) is the probability that a standard normal draw comes out below x. The unit's output is the input scaled by how likely that input is to be kept. For large positive x, Φ approaches 1 and GELU is the identity. For large negative x, Φ approaches 0 and GELU approaches zero from below; for any finite x it remains slightly negative with a small nonzero gradient, so GELU does not produce exact zero-gradient dead units the way ReLU does.</p>
+<p>GELU arrived in 2016 from Dan Hendrycks and Kevin Gimpel. GELU multiplies the input by the standard normal cumulative distribution function evaluated at that input: GELU(x)=xΦ(x). The standard normal CDF is Φ(x)=0.5(1+erf(x/√2)). So GELU(x)=0.5x(1+erf(x/√2)).</p>
 
 <figure class="chapter-figure" data-fig-id="relu-gelu-samples">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="ReLU and GELU at the chapter's sample points">
@@ -581,12 +645,19 @@ GELU(x) = xΦ(x), and Φ(x) is the probability that a standard normal draw falls
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to read GELU and its derivative against ReLU at the chapter's sample points.", "steps": [{"label": "The inputs: x = -3, -2, -1, 0, and 1.", "highlight": ["col-0"]}, {"label": "ReLU is max(0, x): exactly 0 for every negative input and x for every positive one, with derivative 1 above zero and 0 below.", "highlight": ["col-0", "col-1"]}, {"label": "GELU(x) = x·Φ(x), so the output is the input scaled by the probability that a standard normal draw falls below it: -0.0040, -0.0455, -0.1587, 0, and 0.8413.", "highlight": ["col-0", "col-1", "col-2"]}, {"label": "The derivative is Φ(x) + x·φ(x): 0.5 at x = 0, 1.0833 at x = 1, -0.0833 at x = -1, -0.0852 at x = -2, and -0.0119 at x = -3, approaching zero as x falls.", "highlight": ["col-0", "col-1", "col-2", "col-3"]}]}</script>
 </figure>
 
-<p>The derivative is Φ(x)+xφ(x), where φ(x) is the standard normal density. At x=0, Φ(0)=0.5 and φ(0)=0.3989, so the derivative is 0.5. At x=1, Φ(1)=0.8413 and φ(1)=0.2420, so GELU(1)=0.8413 and the derivative is 0.8413+0.2420=1.0833. At x=−1, Φ(−1)=0.1587 and φ(−1)=0.2420, so GELU(−1)=−0.1587 and the derivative is 0.1587−0.2420=−0.0833. At x=−2, GELU(−2)=−0.0455 and the derivative is 0.0228−0.1080=−0.0852. At x=−3, GELU(−3)=−0.0040 and the derivative is 0.00135−0.0133=−0.0119. At x=−4, the derivative is about −0.0005.</p>
-<p>The derivative is zero at the minimum near x=−0.75, and it approaches zero as x→−∞. GELU lacks ReLU's hard zero region, yet it saturates for large negative inputs. A unit whose pre-activation is consistently below −3 learns very slowly. The difference from ReLU is the smooth transition and the negative dip. For inputs just below zero, GELU outputs a small negative value, and the derivative stays nonzero until the minimum. That gives the unit a gradient signal in the region where ReLU would be flat. The dip helps because it keeps the unit responsive for moderately negative inputs, but it does not make the unit immortal. Practical dead-unit behavior still exists under GELU when the input distribution drives a unit far into the negative tail.</p>
-<p>The exact form needs the error function. The tanh approximation is 0.5x(1+tanh(√(2/π)(x+0.044715x³))). The factor √(2/π) matches the slope of erf(x/√2) at zero, and the cubic term improves the fit in the tails. At x=1, the exact value is 0.8413 and the approximation gives 0.84125. At x=−1, the exact value is −0.1587 and the approximation gives −0.15875. The maximum absolute difference over the range where the gradient is nonzero is on the order of 10⁻⁴. That is the sense in which the difference is negligible.</p>
-<p>GELU appeared in BERT (Devlin et al. 2018), and GPT-2 and GPT-3 followed. That adoption made it the default in many later models. The original GELU paper reported modest gains over ReLU and ELU on some tasks when substituted into fixed architectures; later adoption evidence does not separate architecture from activation. It is smooth, it does not kill units outright, and it costs one transcendental function per element. That cost is more than a compare and select.</p>
+<p>Read that as a probabilistic gate. Φ(x) is the probability that a standard normal draw comes out below x. The unit's output is the input scaled by how likely that input is to be kept. For large positive x, Φ approaches 1 and GELU is the identity.</p>
+<p>For large negative x, Φ approaches 0 and GELU approaches zero from below; for any finite x it remains slightly negative with a small nonzero gradient, so GELU does not produce exact zero-gradient dead units the way ReLU does.</p>
+<p>The derivative is Φ(x)+xφ(x), where φ(x) is the standard normal density.</p>
+<ul><li>At x=0, Φ(0)=0.5 and φ(0)=0.3989, so the derivative is 0.5.</li><li>At x=1, Φ(1)=0.8413 and φ(1)=0.2420, so GELU(1)=0.8413 and the derivative is 0.8413+0.2420=1.0833.</li><li>At x=−1, Φ(−1)=0.1587 and φ(−1)=0.2420, so GELU(−1)=−0.1587 and the derivative is 0.1587−0.2420=−0.0833.</li><li>At x=−2, GELU(−2)=−0.0455 and the derivative is 0.0228−0.1080=−0.0852.</li><li>At x=−3, GELU(−3)=−0.0040 and the derivative is 0.00135−0.0133=−0.0119.</li><li>At x=−4, the derivative is about −0.0005.</li></ul>
+<p>The derivative is zero at the minimum near x=−0.75, and it approaches zero as x→−∞. GELU lacks ReLU's hard zero region, yet it saturates for large negative inputs. A unit whose pre-activation is consistently below −3 learns very slowly. The difference from ReLU is the smooth transition and the negative dip.</p>
+<p>For inputs just below zero, GELU outputs a small negative value, and the derivative stays nonzero until the minimum. That gives the unit a gradient signal in the region where ReLU would be flat. The dip helps because it keeps the unit responsive for moderately negative inputs, but it does not make the unit immortal.</p>
+<p>Practical dead-unit behavior still exists under GELU when the input distribution drives a unit far into the negative tail.</p>
+<p>The exact form needs the error function. The tanh approximation is 0.5x(1+tanh(√(2/π)(x+0.044715x³))). The factor √(2/π) matches the slope of erf(x/√2) at zero, and the cubic term improves the fit in the tails.</p>
+<p>At x=1, the exact value is 0.8413 and the approximation gives 0.84125. At x=−1, the exact value is −0.1587 and the approximation gives −0.15875. The maximum absolute difference over the range where the gradient is nonzero is on the order of 10⁻⁴. That is the sense in which the difference is negligible.</p>
+<p>GELU appeared in BERT (Devlin et al. 2018), and GPT-2 and GPT-3 followed. That adoption made it the default in many later models. The original GELU paper reported modest gains over ReLU and ELU on some tasks when substituted into fixed architectures; later adoption evidence does not separate architecture from activation.</p>
+<p>It is smooth, it does not kill units outright, and it costs one transcendental function per element. That cost is more than a compare and select.</p>
 <h3 id="gated-linear-units-and-the-swiglu-budget">Gated linear units and the SwiGLU budget</h3>
-<p>The gated turn came from a different direction. Yann Dauphin and colleagues at Facebook AI Research introduced gated linear units in 2017 for convolutional language models. The idea is to split the up-projection into two halves and multiply them elementwise. Write the up-projection as a matrix W₁ of size 2m×d. Split W₁ into two d×m matrices, W_g for the gate and W_v for the value. The GLU is GLU(x)=(W_v x+b_v)⊗σ(W_g x+b_g), where ⊗ is elementwise multiplication. The gate half goes through a sigmoid and becomes a soft switch between 0 and 1. The value half passes through unchanged. The product is what the down-projection sees. The down-projection is a matrix W_d of size m×d.</p>
+<p>The gated turn came from a different direction. Yann Dauphin and colleagues at Facebook AI Research introduced gated linear units in 2017 for convolutional language models. The idea is to split the up-projection into two halves and multiply them elementwise.</p>
 
 <figure class="chapter-figure" data-fig-id="gated-ffn-flow">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Two projections, one gate, one product">
@@ -608,13 +679,20 @@ Holding 8d_model²: 3·d_model·m = 8d_model² gives m = 8d_model/3 = 10,922.67 
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to trace the gated projection matrix by matrix.", "steps": [{"label": "Read x, width d_model = 4,096. The sublayer is still position-local.", "highlight": ["input"]}, {"label": "W_g and W_v are both d_model by m, with m = 8d_model/3 = 10,922.67 at d_model = 4,096, so the two up-projections hold 2dm entries.", "highlight": ["input", "up"]}, {"label": "Bend the gate with Swish, leave the value linear, and multiply elementwise: (W_v x) ⊗ (W_g x · σ(W_g x)).", "highlight": ["input", "up", "product"]}, {"label": "W_d contracts m back to d_model. With 3dm = 8d_model^2 = 134,217,728, the parameter count matches a plain four-times FFN while the width drops from 4d_model to about 2.67d_model.", "highlight": ["input", "up", "product", "down"]}, {"label": "Add the result to x at the same position; the residual path is never rewritten.", "highlight": ["input", "up", "product", "down", "add", "residual"]}]}</script>
 </figure>
 
-<p>In a plain feed-forward network, the output is a weighted sum of univariate functions of the input. Each hidden unit computes σ(w·x), and the next matrix adds those up. The gate changes that. If the gate unit computes g(x) and the value unit computes v(x), the contribution to the next layer is g(x)·v(x), a product of two functions of the input. That product can represent a multiplicative interaction. Suppose the input has two features a and b. Let the gate be g=σ(a) and the value be v=b. The product is σ(a)b. When a is negative, the gate is near 0 and the product is near 0. When a is positive, the gate is near 1 and the product is close to b. The value b passes only when a is present. That is the sense in which the gate is a soft switch.</p>
+<p>Write the up-projection as a matrix W₁ of size 2m×d. Split W₁ into two d×m matrices, W_g for the gate and W_v for the value. The GLU is GLU(x)=(W_v x+b_v)⊗σ(W_g x+b_g), where ⊗ is elementwise multiplication. The gate half goes through a sigmoid and becomes a soft switch between 0 and 1. The value half passes through unchanged. The product is what the down-projection sees. The down-projection is a matrix W_d of size m×d.</p>
+<p>In a plain feed-forward network, the output is a weighted sum of univariate functions of the input. Each hidden unit computes σ(w·x), and the next matrix adds those up. The gate changes that. If the gate unit computes g(x) and the value unit computes v(x), the contribution to the next layer is g(x)·v(x), a product of two functions of the input. That product can represent a multiplicative interaction.</p>
+<p>Suppose the input has two features a and b. Let the gate be g=σ(a) and the value be v=b. The product is σ(a)b. When a is negative, the gate is near 0 and the product is near 0. When a is positive, the gate is near 1 and the product is close to b. The value b passes only when a is present. That is the sense in which the gate is a soft switch.</p>
 <p>The gate and value are separate projections, so g_i and v_i can depend on different combinations of input features. If both were functions of the same scalar, the product would be univariate. The GLU uses separate projections to create the interaction.</p>
 <p>A sum of one-dimensional bends can approximate a product given enough width. The gated form builds the product into the layer with fewer parameters. That is an architectural shortcut.</p>
-<p>Noam Shazeer's 2020 paper, "GLU Variants Improve Transformer," took the construction and swapped the sigmoid for other activations. He tested ReLU, GELU and Swish as the gate. Swish is defined as Swish(x)=x·σ(x). The SwiGLU is SwiGLU(x)=(W_v x)⊗Swish(W_g x)=(W_v x)⊗(W_g x·σ(W_g x)). SwiGLU won on the T5 language-modeling benchmarks. Shazeer writes that he offers no explanation for the result and attributes the success to "divine benevolence" (Shazeer, 2020, arXiv:2002.05202).</p>
-<p>The price is a third matrix. The original Transformer (Vaswani et al. 2017) set the intermediate width to four times the model width. The plain feed-forward network is two matrices, one of size d×4d and one of size 4d×d. The weight count is 2·d·4d=8d² per layer. The multiply-adds per token are the same 8d². Now gate it. Two d×m matrices for the gate and value, plus one m×d down-projection matrix; each has dm parameters, so the total is 3dm. Holding the parameter count at 8d² requires 3dm=8d², so m=8d/3, about 2.67d. That is two-thirds of the original 4d width, a one-third reduction in width. The linear-layer multiply-adds land in the same place, since 3dm=8d²; the Swish gate adds a sigmoid and elementwise multiplications, so total FLOPs are somewhat higher. Leave m at 4d instead and the layer grows from 8d² to 12d², a fifty percent increase in FFN parameters.</p>
-<p>Biases change the count slightly. The plain FFN has 4d biases in the up-projection and d in the down-projection, for 5d total. The gated FFN has two up-projection biases of size m each and one down-projection bias of size d, for 2m+d. With m=8d/3, that is 16d/3+d=19d/3, about 6.33d. So the gated layer has slightly more parameters when biases are present. Many modern models omit biases, which makes the equal-parameter calculation exact. Initialization does not change the count, but it changes whether the gate starts near open or closed.</p>
-<p>Implementations round 8d/3 up to a multiple that suits the kernel. For d=4096, the exact value is 10922.67. Rounding to a multiple of 256 gives 11008, which is 0.78% above the exact value. Llama 2 7B uses 11008. That is one concrete example; the overshoot depends on d and the chosen kernel/tensor-parallel multiple, so other models can sit closer to or much further above the exact value.</p>
+<p>Noam Shazeer's 2020 paper, "GLU Variants Improve Transformer," took the construction and swapped the sigmoid for other activations. He tested ReLU, GELU and Swish as the gate. Swish is defined as Swish(x)=x·σ(x). The SwiGLU is SwiGLU(x)=(W_v x)⊗Swish(W_g x)=(W_v x)⊗(W_g x·σ(W_g x)).</p>
+<p>SwiGLU won on the T5 language-modeling benchmarks. Shazeer writes that he offers no explanation for the result and attributes the success to "divine benevolence" (Shazeer, 2020, arXiv:2002.05202).</p>
+<p>The price is a third matrix. The original Transformer (Vaswani et al. 2017) set the intermediate width to four times the model width. The plain feed-forward network is two matrices, one of size d×4d and one of size 4d×d. The weight count is 2·d·4d=8d² per layer. The multiply-adds per token are the same 8d².</p>
+<p>Now gate it. Two d×m matrices for the gate and value, plus one m×d down-projection matrix; each has dm parameters, so the total is 3dm. Holding the parameter count at 8d² requires 3dm=8d², so m=8d/3, about 2.67d.</p>
+<p>That is two-thirds of the original 4d width, a one-third reduction in width. The linear-layer multiply-adds land in the same place, since 3dm=8d²; the Swish gate adds a sigmoid and elementwise multiplications, so total FLOPs are somewhat higher. Leave m at 4d instead and the layer grows from 8d² to 12d², a fifty percent increase in FFN parameters.</p>
+<p>Biases change the count slightly. The plain FFN has 4d biases in the up-projection and d in the down-projection, for 5d total. The gated FFN has two up-projection biases of size m each and one down-projection bias of size d, for 2m+d. With m=8d/3, that is 16d/3+d=19d/3, about 6.33d.</p>
+<p>So the gated layer has slightly more parameters when biases are present. Many modern models omit biases, which makes the equal-parameter calculation exact. Initialization does not change the count, but it changes whether the gate starts near open or closed.</p>
+<p>Implementations round 8d/3 up to a multiple that suits the kernel. For d=4096, the exact value is 10922.67. Rounding to a multiple of 256 gives 11008, which is 0.78% above the exact value. Llama 2 7B uses 11008.</p>
+<p>That is one concrete example; the overshoot depends on d and the chosen kernel/tensor-parallel multiple, so other models can sit closer to or much further above the exact value.</p>
 <h3 id="where-each-activation-still-lives">Where each activation still lives</h3>
 <p>ReLU survives in vision models, in cheap inference stacks where a single compare beats a transcendental, and inside some mixture-of-experts implementations where the expert FFNs are kept deliberately simple. GELU is in BERT, GPT-2, GPT-3, ViT, and many of the models that inherited from them. SwiGLU is in PaLM (Chowdhery et al. 2022), Llama (Touvron et al. 2023), Mistral, and Qwen. GeGLU, the GELU-gated variant, appears where a team preferred it.</p>
 <p>SwiGLU won for a reason that is only half about quality. The gated form does seem to be better at equal parameters, and the multiplicative interaction is a real mechanism rather than a lucky initialization. The decisive fact is that Shazeer re-derived the intermediate width to keep the budget fixed, and that re-derivation changed the shape of gated feed-forward networks built afterwards. The activation itself is a small lever, and the parameter accounting around it is the large one.</p>
@@ -635,6 +713,18 @@ Holding 8d_model²: 3·d_model·m = 8d_model² gives m = 8d_model/3 = 10,922.67 
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-17-activations">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-17-activations">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why a nonlinearity between the two matrices is required for multi-layer expressiveness.</li><li>How ReLU, GELU, and SwiGLU differ in saturation, dead units, and gated interactions.</li><li>Why gated units use an inner width of about 8d/3 and how that changes the parameter budget.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does removing the activation collapse two feed-forward matrices into one?</summary><p>Matrix multiplication is associative, so W₂(W₁x) = (W₂W₁)x. Without a nonlinearity, the two layers have exactly the expressive power of one.</p></details><details class="guide-q"><summary>Why does a SwiGLU block set its inner width to about 8d/3 instead of 4d?</summary><p>The gate and value need two up-projections and the down-projection adds a third d-by-m matrix. Keeping the parameter count at 8d² requires 3dm = 8d², so m = 8d/3; keeping 4d would raise the parameters to 12d².</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="16-ffn.html"><span class="dir">Previous</span>Where most of the parameters actually live</a><a class="next" href="18-normalization.html"><span class="dir">Next</span>Keeping the residual stream in range</a>
 </nav>
@@ -642,7 +732,7 @@ Holding 8d_model²: 3·d_model·m = 8d_model² gives m = 8d_model/3 = 10,922.67 
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#why-the-nonlinearity-cannot-be-removed" title="Why the nonlinearity cannot be removed">Why the nonlinearity cannot be removed</a></li><li><a href="#saturation-and-the-vanishing-gradient" title="Saturation and the vanishing gradient">Saturation and the vanishing gradient</a></li><li><a href="#relu-and-the-dead-unit-problem" title="ReLU and the dead-unit problem">ReLU and the dead-unit problem</a></li><li><a href="#gelu-as-a-probabilistic-gate" title="GELU as a probabilistic gate">GELU as a probabilistic gate</a></li><li><a href="#gated-linear-units-and-the-swiglu-budget" title="Gated linear units and the SwiGLU budget">Gated linear units and the SwiGLU budget</a></li><li><a href="#where-each-activation-still-lives" title="Where each activation still lives">Where each activation still lives</a></li></ul>
+<ul><li><a href="#why-the-nonlinearity-cannot-be-removed" title="Why the nonlinearity cannot be removed">Why the nonlinearity cannot be removed</a></li><li><a href="#saturation-and-the-vanishing-gradient" title="Saturation and the vanishing gradient">Saturation and the vanishing gradient</a></li><li><a href="#relu-and-the-dead-unit-problem" title="ReLU and the dead-unit problem">ReLU and the dead-unit problem</a></li><li><a href="#gelu-as-a-probabilistic-gate" title="GELU as a probabilistic gate">GELU as a probabilistic gate</a></li><li><a href="#gated-linear-units-and-the-swiglu-budget" title="Gated linear units and the SwiGLU budget">Gated linear units and the SwiGLU budget</a></li><li><a href="#where-each-activation-still-lives" title="Where each activation still lives">Where each activation still lives</a></li><li><a href="#guide-title-17-activations" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

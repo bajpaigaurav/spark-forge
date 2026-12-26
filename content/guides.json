@@ -1,0 +1,533 @@
+{
+  "01-tokens": {
+    "can_explain": [
+      "How byte-pair encoding compresses a corpus into an ordered merge list that becomes a tokenizer.",
+      "Why rank order decides which merge wins, and why lowest splits into pieces the model has seen.",
+      "Why vocabulary size buys shorter sequences at the cost of embedding parameters, and why tokenization shapes arithmetic, non-English cost, and glitch tokens."
+    ],
+    "check": [
+      {
+        "q": "In the small corpus, l o and o w both occur eight times. What is rank 0, and what decides the tie?",
+        "a": "Rank 0 is l o to lo. A deterministic tie-break such as lexicographic order picks it from the tied pairs, and the corpus is rewritten before the next count.",
+        "link": "#token-forest-host"
+      },
+      {
+        "q": "Why can a model get 1234 + 5678 wrong even when it can follow a sentence easily?",
+        "a": "If 1234 is one token, the model never gets separate digit positions to compose over. Grouping digits in runs of up to three gives it reusable digit pieces such as 123 and 4."
+      }
+    ]
+  },
+  "02-embeddings": {
+    "can_explain": [
+      "Why a token id carries no geometry, and why one-hot inputs leave the table a lookup.",
+      "How skip-gram with negative sampling pulls words with shared contexts toward the same direction.",
+      "Why raw cosine is inflated by anisotropy, and how mean-centering and All-but-the-Top remove the shared component."
+    ],
+    "check": [
+      {
+        "q": "The tokenizer gives two tokens neighbouring ids. What does that ordering tell you about the words?",
+        "a": "Nothing about their meanings. The ids record when each merge happened in tokenizer training, not any relationship between the tokens."
+      },
+      {
+        "q": "Two tokens have a high raw cosine, but their cosine drops after removing the mean. Which number should you trust, and why?",
+        "a": "The centered number. The shared component comes from frequent words pushing the same direction, so raw cosine is inflated by anisotropy; subtracting the mean removes that shared component."
+      }
+    ]
+  },
+  "03-residual-stream": {
+    "can_explain": [
+      "Why residual connections keep gradients alive through deep stacks.",
+      "How the residual stream stays a single fixed-width lane that attention and the feed-forward network read and write.",
+      "Why pre-norm helps optimization, why the stream still grows with depth, and what that means for reading the stream."
+    ],
+    "check": [
+      {
+        "q": "Why does a plain feed-forward stack multiply gradients across layers while a residual stack does not?",
+        "a": "A plain stack composes L Jacobians, so the product shrinks or explodes like s^L. Each residual layer adds an identity path, I + J_l, so the product always contains the bare I term that delivers a gradient to the first layer."
+      },
+      {
+        "q": "LayerNorm gives the same output for x, a, and b in the worked example, yet LN(a)+LN(b) is not LN(a+b). What does that say about attributing a term inside the residual stream?",
+        "a": "LayerNorm is nonlinear, so it does not commute with addition. The stream is additive, but the normalized unembedding reads are not a sum of independent per-term logits; attributing a term needs a linearization or an ablation."
+      }
+    ]
+  },
+  "04-before-attention": {
+    "can_explain": [
+      "Why a single encoder vector fails as source sentences grow.",
+      "How Bahdanau attention scores every annotation and blends them into a context vector.",
+      "Why dot-product scoring replaced additive tanh scoring on hardware, and why attention weights are not explanations."
+    ],
+    "check": [
+      {
+        "q": "Why did reversing the source sentence help early encoder-decoder translation?",
+        "a": "It put the first source word next to the first decoder step, shortening the recurrent path the gradient had to travel for early source-target pairs."
+      },
+      {
+        "q": "Why does scaled dot-product attention divide by the square root of the vector width?",
+        "a": "The dot product of two independent width-d vectors has variance d times the component variance. Dividing by the square root of d restores the original scale, keeping softmax out of its flat region."
+      }
+    ]
+  },
+  "05-scaled-dot-product": {
+    "can_explain": [
+      "What queries, keys, and values are and how a whole sequence is computed in parallel without recurrence.",
+      "How scaled dot-product attention goes from scores through softmax to a weighted sum of values.",
+      "Why the scaling factor exists and why attention costs quadratic time and memory."
+    ],
+    "check": [
+      {
+        "q": "Why does dividing query-key scores by the square root of the key width help training?",
+        "a": "Under unit-variance components, a dot product of width d_k has variance d_k, so scores spread out like the square root of d_k. Dividing by that square root restores unit variance and keeps softmax from saturating into a flat gradient.",
+        "link": "#attn-host"
+      },
+      {
+        "q": "Why does attention need a position signal if it already compares every query to every key?",
+        "a": "Attention is permutation equivariant: shuffling tokens only shuffles the outputs. Without a position signal it cannot tell word order, so the model injects sinusoidal, learned, or rotary position information."
+      }
+    ]
+  },
+  "06-multi-head": {
+    "can_explain": [
+      "Why a single softmax limits how many relations one head can represent at full strength.",
+      "How splitting attention into several narrow heads helps even though a wide head has more bilinear rank.",
+      "What a head writes versus where it looks, and how induction heads and head pruning work."
+    ],
+    "check": [
+      {
+        "q": "A head looks at the previous token, but what does it actually write into the residual stream?",
+        "a": "Its attention pattern is filtered through its slice of the output projection W_O. The map shows where the head looks; the write is a learned linear combination of values in the head's column subspace.",
+        "link": "#mh-host"
+      },
+      {
+        "q": "Why did eight narrow heads beat one wide head in the two-relation example?",
+        "a": "Each narrow head could sharpen its own softmax on one relation, so each signal arrived at full strength in its own block. The wide head had to share one softmax budget, leaving each relation below half strength."
+      }
+    ]
+  },
+  "07-softmax": {
+    "can_explain": [
+      "Why softmax is the natural way to turn scores into shares: exponentials make it shift-invariant.",
+      "How the row-maximum shift prevents overflow, and why underflow is a separate problem.",
+      "What temperature does and why attention sinks appear under a normalized softmax."
+    ],
+    "check": [
+      {
+        "q": "Why subtract the row maximum before exponentiating?",
+        "a": "It makes the largest exponent zero, so no numerator overflows and the denominator stays at most the row length. The shift cancels from numerator and denominator, so the shares are unchanged."
+      },
+      {
+        "q": "Why does an attention sink appear even when no key is relevant?",
+        "a": "Softmax must spread a total mass of one across the row. Under causal masking the first token is visible to every query, so it serves as an inert null key that absorbs surplus mass; removing it breaks models that learned to rely on it."
+      }
+    ]
+  },
+  "08-positions": {
+    "can_explain": [
+      "Why unmasked attention is permutation-equivariant and how a causal mask introduces order.",
+      "How sinusoidal encodings, learned tables, relative biases, RoPE, and ALiBi inject position.",
+      "How RoPE scaling methods stretch context, and how KV-cache memory and admission subtract from the same pool."
+    ],
+    "check": [
+      {
+        "q": "Why does RoPE's dot product depend only on the distance between two positions?",
+        "a": "It rotates each query and key pair by an angle proportional to position. The dot product of two rotated pairs is a linear combination of cosines and sines of the offset, so absolute positions cancel and only the distance remains."
+      },
+      {
+        "q": "Why can a pool at a quarter of the model's native window not serve one full-length stream?",
+        "a": "Admission divides the pool across streams, then subtracts the reply budget and round-batch overhead from each share. The resulting per-stream ceiling is far below the native window, so a full-length request must be rejected or chunked."
+      }
+    ]
+  },
+  "09-quadratic-wall": {
+    "can_explain": [
+      "Where attention's quadratic cost comes from and how the score matrix memory compares with H100 HBM.",
+      "How Flash Attention keeps exact math with tiled online softmax and what it saves.",
+      "What sparse, linear, and state-space methods trade away, and why the KV cache binds admission."
+    ],
+    "check": [
+      {
+        "q": "Why does tiling attention with online softmax not change the result?",
+        "a": "The running maximum and running sum rescale each tile by exp(m_old − m_new), which is at most one. That reproduces the full softmax up to floating-point rounding, so the arithmetic is exact and only the memory schedule changes."
+      },
+      {
+        "q": "Why is the KV cache, not the score matrix, the wall that admission control hits?",
+        "a": "The score matrix is never materialized in a fused kernel and its quadratic cost is a compute illustration. The KV cache grows linearly with context and must persist across requests, so its footprint and bandwidth across concurrent streams are what bind admission."
+      }
+    ]
+  },
+  "10-kv-cache": {
+    "can_explain": [
+      "Why prefill and decode have different bottlenecks and why time to first token is more than prefill time.",
+      "What the KV cache stores and how to compute its size from layers, KV heads, head width, bytes, and positions.",
+      "How positions, blocks, and admission reservations turn long context into a pool budget."
+    ],
+    "check": [
+      {
+        "q": "Why does decode need a KV cache while prefill does not?",
+        "a": "Prefill sees every prompt position at once and computes all keys and values in one pass. Decode adds one token per pass, so it reuses the keys and values of earlier positions instead of rebuilding them each time."
+      },
+      {
+        "q": "A model has 80 layers, 8 KV heads, and 128-dimension heads at two bytes per element. How many bytes of KV cache does one position take?",
+        "a": "Use 2 × layers × kv_heads × head_dim × bytes: 2 × 80 × 8 × 128 × 2 = 327,680 bytes per position.",
+        "link": "#kv-host"
+      }
+    ]
+  },
+  "11-mqa-gqa-mla": {
+    "can_explain": [
+      "How multi-query and grouped-query attention shrink the KV cache by sharing key-value heads across query heads.",
+      "How MLA compresses keys and values into a latent and decouples rotary keys so the cache can shrink further.",
+      "Why GQA became the default despite MLA's smaller cache: kernel support, checkpoint conversion, and deployment constraints."
+    ],
+    "check": [
+      {
+        "q": "A model has 32 query heads and uses grouped-query attention with 8 groups. How many KV heads are there, and how does that change the cache?",
+        "a": "There are 8 KV heads. With one key-value head per group, the cache per token is one quarter of the multi-head cache: 2 × 32 × 8 × 128 × 2 = 131,072 bytes instead of 524,288 bytes."
+      },
+      {
+        "q": "Why does a rotated key force MLA to store a separate rotary key in the cache?",
+        "a": "RoPE rotates each key by an angle that depends on its position. No fixed linear map applied to a shared latent can reproduce that position-dependent rotation for every head, so MLA stores a small shared rotary key per token and concatenates it at score time."
+      }
+    ]
+  },
+  "12-paged-attention": {
+    "can_explain": [
+      "Why a worst-case contiguous KV reservation wastes memory and caps the batch size.",
+      "How PagedAttention maps logical blocks to physical blocks and why the gather needs online softmax and careful kernel work.",
+      "How copy-on-write sharing, prefix caching, and block-size choices trade waste against metadata."
+    ],
+    "check": [
+      {
+        "q": "How does PagedAttention reduce internal fragmentation compared with a worst-case reservation?",
+        "a": "A reservation holds a whole contiguous stretch sized for the longest possible reply. PagedAttention allocates fixed-size blocks on demand, so internal fragmentation is limited to the unused tail of a single block per sequence."
+      },
+      {
+        "q": "Why does a partial tail block never get shared by the prefix cache?",
+        "a": "Its contents change as new tokens are appended, so it is not a stable prefix. Only full blocks whose hashes and stored tokens match are reused."
+      }
+    ]
+  },
+  "13-prefix-caching": {
+    "can_explain": [
+      "When a shared prefix is reusable: identical tokens at the same absolute positions under the same model, tokenizer, dtype, and position scheme.",
+      "How chained block hashes, radix-tree lookup, block refcounts, and leaf-first eviction keep shared KV safe.",
+      "Why token-level hit rate and uncached prefill throughput must be reported together."
+    ],
+    "check": [
+      {
+        "q": "Why can the same tokens at a different position not reuse a cached block?",
+        "a": "RoPE rotates each key by an angle that depends on absolute position, so the same token sequence at a different position produces different keys. The chained block hash also binds a block to its preceding prefix."
+      },
+      {
+        "q": "Why report uncached prefill throughput with hit rate instead of reporting prefill throughput alone?",
+        "a": "Cached tokens are skipped as queries, so a ratio over all prompt tokens includes the cache's savings and overstates kernel throughput. Uncached throughput divides only uncached tokens by prefill seconds, and the hit rate shows how much was skipped."
+      }
+    ]
+  },
+  "14-flash-attention": {
+    "can_explain": [
+      "Why the HBM bandwidth gap makes materializing the score matrix more expensive than the math.",
+      "How Flash Attention tiles Q, K, and V and uses online softmax to compute exact attention without storing the matrix.",
+      "Why the backward pass recomputes tiles and why decode remains bandwidth-bound even with Flash Attention."
+    ],
+    "check": [
+      {
+        "q": "Why does Flash Attention recompute attention in the backward pass instead of storing the score matrix?",
+        "a": "The score matrix is quadratic in sequence length and would not fit in memory at long context. Recomputing the tiles costs one extra QKᵀ per head-layer, which is far cheaper than holding and re-reading gigabytes of scores."
+      },
+      {
+        "q": "What keeps the online softmax exact when a later tile has a larger maximum?",
+        "a": "The running maximum and running sum are rescaled by exp(m_old − m_new) whenever the maximum grows. Because that factor is constant for the row, it factors out of the sum and makes the accumulated result mathematically identical to the full softmax, up to rounding."
+      }
+    ]
+  },
+  "15-sparse-sliding": {
+    "can_explain": [
+      "Why sliding-window attention makes cost linear per token but turns long-range retrieval into an indirect, lossy path.",
+      "How dilated, global, and hybrid attention patterns trade cost against direct access to distant tokens.",
+      "How rolling KV caches and position IDs work, and why block-sparse kernels plus retrieval tests matter."
+    ],
+    "check": [
+      {
+        "q": "A token at the end of a long prompt can still reach a token outside its sliding window. What is the cost of that reach?",
+        "a": "The reach is indirect: information hops through intermediate layers, averaging with other tokens at each step. The model may carry a gist, but it lacks the addressable key-value slot needed to copy an exact distant string reliably."
+      },
+      {
+        "q": "Why does a rolling KV cache keep absolute position IDs instead of renumbering its slots?",
+        "a": "RoPE makes the query-key dot product depend on the relative distance between absolute positions. Renumbering positions after eviction would change the rotations the model sees, so the cache keeps the original IDs and maps them to circular slots."
+      }
+    ]
+  },
+  "16-ffn": {
+    "can_explain": [
+      "Where the parameters actually live: the feed-forward pair holds roughly twice the attention projections at every layer.",
+      "How the feed-forward block works as a soft key-value memory, and why gated variants shrink the inner width to keep the same parameter budget.",
+      "How causal tracing and rank-one editing locate and change facts, and where quantization error enters the residual stream."
+    ],
+    "check": [
+      {
+        "q": "Why does a gated feed-forward block use an inner width near 8d/3 instead of 4d?",
+        "a": "A gated unit needs three d-by-m matrices instead of two. Keeping the same 8d² parameter budget forces m down to 8d/3, which is roughly 2.67d; LLaMA rounds that up to a multiple of 256."
+      },
+      {
+        "q": "What does the rank-one ROME update change in the down-projection matrix?",
+        "a": "It makes the matrix return a chosen value vector along one key direction. The update is (v − W k) kᵀ / (kᵀ k), so every row changes as a multiple of k and the edit stays confined to one input direction."
+      }
+    ]
+  },
+  "17-activations": {
+    "can_explain": [
+      "Why a nonlinearity between the two matrices is required for multi-layer expressiveness.",
+      "How ReLU, GELU, and SwiGLU differ in saturation, dead units, and gated interactions.",
+      "Why gated units use an inner width of about 8d/3 and how that changes the parameter budget."
+    ],
+    "check": [
+      {
+        "q": "Why does removing the activation collapse two feed-forward matrices into one?",
+        "a": "Matrix multiplication is associative, so W₂(W₁x) = (W₂W₁)x. Without a nonlinearity, the two layers have exactly the expressive power of one."
+      },
+      {
+        "q": "Why does a SwiGLU block set its inner width to about 8d/3 instead of 4d?",
+        "a": "The gate and value need two up-projections and the down-projection adds a third d-by-m matrix. Keeping the parameter count at 8d² requires 3dm = 8d², so m = 8d/3; keeping 4d would raise the parameters to 12d²."
+      }
+    ]
+  },
+  "18-normalization": {
+    "can_explain": [
+      "Why residual additions create an identity path for gradients, and why that path alone does not guarantee trainability.",
+      "How LayerNorm and RMSNorm differ in invariance and what QK-norm does to attention logits.",
+      "How pre-norm and post-norm change the Jacobian on the residual path, and why fp16 range matters."
+    ],
+    "check": [
+      {
+        "q": "What changes when you move from post-norm to pre-norm?",
+        "a": "Pre-norm leaves the residual addition outside the normalization, so the identity path is not multiplied by the LayerNorm Jacobian. Post-norm puts LN after the addition, and the residual gradient picks up J_LN, which can make early training unstable without warmup."
+      },
+      {
+        "q": "Why is RMSNorm scale-invariant but not shift-invariant?",
+        "a": "RMSNorm divides by the root mean square of the components and never subtracts the mean. Scaling the input cancels in the ratio, while adding a constant changes the root mean square without shifting the numerator the same way."
+      }
+    ]
+  },
+  "19-moe": {
+    "can_explain": [
+      "Why mixture-of-experts adds parameters without a proportional per-token multiply-add cost.",
+      "How the router, capacity factor, drops, and auxiliary loss shape expert utilization.",
+      "What top-1 routing, router precision, expert parallelism, and the KV budget change at serving time."
+    ],
+    "check": [
+      {
+        "q": "Why does switching to top-1 routing help communication?",
+        "a": "Each token is sent to one expert instead of two, so the dispatch and combine volumes halve. In the chapter's example the top-1 dispatch moves 33,554,432 bytes per layer per direction, while top-2 doubles it to 67,108,864."
+      },
+      {
+        "q": "What does the auxiliary loss do to the router?",
+        "a": "It adds a term proportional to the product of each expert's token fraction and mean router probability. Over-used experts have a larger gradient and get pushed down, which flattens utilization."
+      }
+    ]
+  },
+  "20-precision": {
+    "can_explain": [
+      "Why fp16 needs loss scaling and fp32 master weights while bf16 keeps fp32's range.",
+      "How e4m3 and e5m2 split exponent and mantissa, and why per-tensor scaling is required.",
+      "How accumulation width and memory arithmetic decide whether fp8 helps a workload."
+    ],
+    "check": [
+      {
+        "q": "Why does bf16 training still need fp32 master weights?",
+        "a": "Near 1.0 the gap between bf16 values is 0.0078125, so an update of 1 × 10^−5 rounds away. fp32 master weights keep the update; bf16 alone would freeze the weight."
+      },
+      {
+        "q": "What is the largest finite value of e4m3, and why is it not 1.875 × 2^8?",
+        "a": "At the largest finite exponent field the all-ones mantissa pattern is reserved for NaN, so the usable significand is 1.75 and the largest finite value is 1.75 × 2^8 = 448. The 1.875 value appears at a lower exponent and is smaller."
+      }
+    ]
+  },
+  "21-quantization": {
+    "can_explain": [
+      "Why four-bit weights are the serving default and where quantization error enters a linear layer.",
+      "How group size, zero points, GPTQ, AWQ, and GGUF k-quants trade error against overhead.",
+      "Why activation outliers make weight-only quantization the practical choice."
+    ],
+    "check": [
+      {
+        "q": "Why does GPTQ adjust columns after rounding one column?",
+        "a": "Rounding column j leaves an error that can be absorbed by changing the columns not yet quantized. The optimal compensation uses H⁻¹ to reduce (w − ŵ)H(w − ŵ)ᵀ, and in the chapter's two-column example the weighted error falls from 0.16 to 0.12."
+      },
+      {
+        "q": "Why does a larger group size reduce metadata overhead but hurt outlier handling?",
+        "a": "One fp16 scale and one 8-bit zero point cover the group, so amortizing them over 256 weights lowers overhead to 2.3 percent. The cost is that one outlier contaminates 255 neighbours instead of 127."
+      }
+    ]
+  },
+  "22-why-4bit-works": {
+    "can_explain": [
+      "Why quantization errors shrink when many independent terms add, and why correlated inputs break that.",
+      "How layer normalization bounds perturbation growth on the residual path.",
+      "Why four bits is near the floor for weights and where outlier channels and keys or values break it."
+    ],
+    "check": [
+      {
+        "q": "Why does the quadrature estimate differ so much from the worst-case sum?",
+        "a": "With independent zero-mean rounding errors the standard deviation grows as the square root of N. In the chapter's example the linear total is 137.2 while the quadrature standard deviation is 2.14, a ratio of 64."
+      },
+      {
+        "q": "Why does a single outlier weight hurt an entire quantization group?",
+        "a": "The outlier sets the scale and therefore the step size for the whole group. In the example, weights of 0.1, 0.2, and 0.3 all round to 0.2667 once the step is 2*4/15 = 0.533; splitting the outlier into its own group restores resolution."
+      }
+    ]
+  },
+  "23-logits": {
+    "can_explain": [
+      "How the final hidden vector is projected into one logit per vocabulary token and trained through cross-entropy.",
+      "Why vocabulary size and weight tying decide the head's parameter cost, and how softmax turns logits into probabilities.",
+      "Why the head's arithmetic is comparable to a transformer layer and why its readout is a fixed interface."
+    ],
+    "check": [
+      {
+        "q": "Why does a token score high after training?",
+        "a": "Its output row has become aligned with the hidden states that tend to precede it. A gradient step moves the target row toward the hidden state and moves the other rows away, so the logit is the dot product of h with a learned direction."
+      },
+      {
+        "q": "What does tying the input and output embeddings save?",
+        "a": "With V = 50,000 and d_model = 4,096, the head alone has 204,800,000 parameters. Tying removes that block and shares one set of vectors for input and output roles."
+      }
+    ]
+  },
+  "24-sampling": {
+    "can_explain": [
+      "How greedy, temperature, top-k, top-p, min-p, and penalties shape the next-token distribution.",
+      "Why the order of operations (penalties, then temperature, then truncation) changes which tokens survive.",
+      "How distillation uses temperature and why sampling cannot add information the model lacks."
+    ],
+    "check": [
+      {
+        "q": "Why is temperature applied before top-p but after penalties?",
+        "a": "Penalties reshape the logits, temperature rescales the gaps, and top-p reads the final probabilities. Truncating before temperature would choose a set using the wrong mass."
+      },
+      {
+        "q": "In the chapter's truncation example, why do top-k, top-p, and min-p keep the same two tokens?",
+        "a": "On logits 4.0, 2.0 and 1.0 the top two probabilities are 0.844 and 0.114, a mass of 0.958. That clears top-p = 0.9 and the min-p floor of 0.0844, so all three cuts keep the same pair."
+      }
+    ]
+  },
+  "25-speculative": {
+    "can_explain": [
+      "Why speculative decoding targets the number of decode steps rather than the cost of one step.",
+      "How the acceptance rule works and why it preserves the target distribution exactly.",
+      "How acceptance rate, draft cost, k, and verification time determine the speedup."
+    ],
+    "check": [
+      {
+        "q": "Why is the acceptance rule exact rather than approximate?",
+        "a": "The accepted branch contributes min(q(x), p(x)) and the rejected branch contributes the residual max(0, p(x) - q(x)). Since the residual mass is normalized by Z = R, the two branches add to p(x) for every token."
+      },
+      {
+        "q": "In the chapter's worked example, what is the speedup for k = 4, α = 0.7, t_d = 0.2 t_t, and t_v = 1.0 t_t?",
+        "a": "E = 2.7731 and the round time is 1.8 t_t, so the speedup is 2.7731 / 1.8 = 1.54. That beats the faster, lower-acceptance drafter, whose speedup is 1.19."
+      }
+    ]
+  },
+  "26-prefill-decode": {
+    "can_explain": [
+      "Why prefill is compute-bound and decode is bandwidth-bound, and why that split changes how a server spends a machine.",
+      "How KV cache size and admission limits set the per-stream context ceiling at concurrency four.",
+      "How prefix caching and batching affect time to first token, throughput, and the choice to disaggregate."
+    ],
+    "check": [
+      {
+        "q": "Why does a long prompt push prefill above the ridge point while a single-stream decode stays below it?",
+        "a": "Prefill runs N prompt rows against each weight block, so intensity is N operations per byte; at N = 100,000 that is far above the H100 ridge of 295 FLOPs per byte. A single decode stream reads each weight for one token, so intensity is one operation per byte, far below the ridge."
+      },
+      {
+        "q": "How much KV cache does a 100,000-token context need for Llama 2 70B, and how many bytes does the ceiling difference represent?",
+        "a": "At 327,680 bytes per position, 100,000 tokens need 32,768,000,000 bytes. At the 32,750-token per-stream ceiling the cache is 10,731,520,000 bytes, so the difference is 22,036,480,000 bytes per stream."
+      }
+    ]
+  },
+  "29-roofline": {
+    "can_explain": [
+      "How the roofline model sets the ridge point and why decode sits far below it.",
+      "How batching amortizes weights but multiplies KV-cache traffic.",
+      "How quantization, prefill, speculation, and capacity each move a different hardware limit."
+    ],
+    "check": [
+      {
+        "q": "Why does a 70B model at four bits top out at 95.7 tokens per second on an H100?",
+        "a": "A single H100 lists 3,350 GB/s of HBM3. The four-bit 70B model needs 35 GB of weights per token, so the ceiling is 3,350 ÷ 35 = 95.7 tokens per second."
+      },
+      {
+        "q": "What happens to the KV term when four streams share a 100,000-token context?",
+        "a": "The weight term stays at 35 GB per step, but the KV term is 4 × 32,768,000,000 = 131,072,000,000 bytes, which adds 98,304,000,000 extra bytes per step. Per-stream throughput falls even as aggregate throughput rises."
+      }
+    ]
+  },
+  "27-batching": {
+    "can_explain": [
+      "Why static batching wastes both prefill and decode, and how iteration-level scheduling fixes it.",
+      "How chunked prefill uses the roofline to hide prompt work under decode steps.",
+      "How admission, eviction, fairness, and prefix caching shape the scheduler's throughput."
+    ],
+    "check": [
+      {
+        "q": "Why does chunked prefill help a decode stream?",
+        "a": "Decode at batch 4 sits far below the 295 FLOPs per byte ridge, while a 2,048-token prefill chunk is above it. The chunk's FLOPs use arithmetic units decode leaves idle, and the weights are already resident."
+      },
+      {
+        "q": "How many iterations does a 100,000-token prompt take to prefill with C = 128, and what is the ceiling on positions per stream?",
+        "a": "C = 128 gives 782 iterations for the 100,000-token prompt. Admission leaves 65,536 − 32,768 − 16 − 2 = 32,750 positions per stream."
+      }
+    ]
+  },
+  "28-parallelism": {
+    "can_explain": [
+      "How column-parallel f and row-parallel g split a matrix and where the all-reduce appears.",
+      "How the per-collective latency budget decides whether tensor parallelism can reach the decode floor.",
+      "How pipeline parallelism trades bubbles for fewer, cheaper messages, and how sequence and expert parallelism fit."
+    ],
+    "check": [
+      {
+        "q": "Why does a transformer block need two all-reduces in the forward pass under tensor parallelism?",
+        "a": "The QKV projection is column-parallel f and the attention output projection is row-parallel g, which needs one all-reduce. The MLP up-projection is f and the down-projection is g, which needs a second. Backward adds two more per block during training."
+      },
+      {
+        "q": "In the chapter's example, what is the per-collective latency budget for a 32-block model with a 10.4 ms decode step?",
+        "a": "A 32-block model runs two collectives per block, so 64 collectives per forward pass. The budget is 10.4 / 64 = 0.1625 milliseconds per collective."
+      }
+    ]
+  },
+  "30-measurement": {
+    "can_explain": [
+      "Why counters, logs, and wall-clock timing answer different questions, and what each cannot tell you.",
+      "Why a mean hides a bimodal serving distribution, and how the prefix cache inflates apparent prefill rates.",
+      "What a reproducible benchmark must state about warm-up, concurrency, cache state, and capacity."
+    ],
+    "check": [
+      {
+        "q": "Why does a prefix-cache hit inflate the apparent prefill rate?",
+        "a": "Reused tokens still count as submitted tokens, but they are not computed. In the chapter's example, a 65,536-token prompt with 32,750 cached tokens recomputes 65,536 − 32,750 = 32,786 tokens, so the apparent rate is about twice the computed rate."
+      },
+      {
+        "q": "How many tokens per stream survive admission when the pool has 262,144 positions across four streams?",
+        "a": "Admission gives each of four streams 65,536 positions, then subtracts 32,768 for the reply budget, 16 for the decode round batch, and 2 for boundary slack: 65,536 − 32,768 − 16 − 2 = 32,750 tokens per stream."
+      }
+    ]
+  },
+  "31-local-numbers": {
+    "can_explain": [
+      "Why a pair of GB10 boxes trades single-stream bandwidth for extra capacity.",
+      "How tensor parallelism splits the 70B model across the pair and what the collectives cost.",
+      "What the pair's roofline can predict and what it cannot tell you without measurement."
+    ],
+    "check": [
+      {
+        "q": "What is the per-rank and aggregate decode roof for the pair on the 70B four-bit model?",
+        "a": "One rank reads 17.5 GB per step at 273 GB/s, giving 273 ÷ 17.5 = 15.6 tokens per second. Two ranks aggregate to 2 × 15.6 = 31.2 tokens per second, provided the collectives are free."
+      },
+      {
+        "q": "How far is one H100's batch-one roof above the pair's aggregate roof?",
+        "a": "One H100 reads 35 GB at 3,350 GB/s, giving 3,350 ÷ 35 = 95.7 tokens per second. The ratio is 95.7 ÷ 31.2 = 3.07, so one H100 is about three times the pair's aggregate ceiling at batch one."
+      }
+    ]
+  }
+}

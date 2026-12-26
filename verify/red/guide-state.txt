@@ -1,0 +1,7 @@
+# seeded defect: added a fourth can_explain item to 01-tokens (must fail: state)
+# command: python3 verify/check_guides.py --kind state
+# run in a throwaway copy: /tmp/revamp/final-red-def2-3qk1Tp
+== state ==
+LEVEL: exhaustive
+  - 01-tokens: can_explain must be a list of three non-empty strings
+FAIL state: 31 records, 90 can-explain items, 62 check items

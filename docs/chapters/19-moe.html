@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">19 &middot; More parameters without more arithmetic</span></a>
 <span class="spacer"></span>
 <span class="folio">19 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,12 +601,12 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="16-ffn.html">16 &middot; Where most of the parameters actually live</a> and <a class="xref" href="17-activations.html">17 &middot; ReLU, GELU, and the gated turn</a>. Terms: <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#mixture-of-experts">mixture of experts</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#top-k">top-k</a> &middot; <a href="../glossary.html#bf16">bf16</a> &middot; <a href="../glossary.html#fp32">fp32</a> &middot; <a href="../glossary.html#logits">logits</a> &middot; <a href="../glossary.html#residual-stream">residual stream</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-expert-block-the-router-and-the-arithmetic">The expert block, the router, and the arithmetic</a></li><li><a href="#the-router-gradient-and-the-exploration-problem">The router gradient and the exploration problem</a></li><li><a href="#capacity-drops-and-the-auxiliary-loss">Capacity, drops, and the auxiliary loss</a></li><li><a href="#switch-s-top-1-simplification-and-router-precision">Switch's top-1 simplification and router precision</a></li><li><a href="#expert-parallelism-and-the-all-to-all">Expert parallelism and the all-to-all</a></li><li><a href="#decode-prefill-and-the-memory-budget">Decode, prefill, and the memory budget</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-expert-block-the-router-and-the-arithmetic" title="The expert block, the router, and the arithmetic">The expert block, the router, and the arithmetic</a></li><li><a href="#the-router-gradient-and-the-exploration-problem" title="The router gradient and the exploration problem">The router gradient and the exploration problem</a></li><li><a href="#capacity-drops-and-the-auxiliary-loss" title="Capacity, drops, and the auxiliary loss">Capacity, drops, and the auxiliary loss</a></li><li><a href="#switch-s-top-1-simplification-and-router-precision" title="Switch's top-1 simplification and router precision">Switch's top-1 simplification and router precision</a></li><li><a href="#expert-parallelism-and-the-all-to-all" title="Expert parallelism and the all-to-all">Expert parallelism and the all-to-all</a></li><li><a href="#decode-prefill-and-the-memory-budget" title="Decode, prefill, and the memory budget">Decode, prefill, and the memory budget</a></li><li><a href="#guide-title-19-moe" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
 <p>In 2016 and into 2017, Noam Shazeer and a group at Google Brain were stuck on a straight line. Making a language model better meant making it bigger, and making it bigger meant every token paid for every parameter. A feed-forward layer twice as wide cost twice the multiply-adds per token, and that bill came due on every token the model would ever process. Quality went up, compute went up, in lockstep, with no lever in between. The paper they published in January 2017, "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer", proposed breaking the lockstep.</p>
 <h3 id="the-expert-block-the-router-and-the-arithmetic">The expert block, the router, and the arithmetic</h3>
-<p>A Transformer layer's feed-forward block is two linear maps with a nonlinearity between them, taking a vector of width d_model up to d_ff and back down. That block holds 2·d_model·d_ff parameters and costs 2·d_model·d_ff multiply-adds per token. An expert is a copy of that block with its own weights. A layer with E experts holds E of them, and each token visits k. In the 2017 paper the experiments used k = 4; the example below uses k = 2 for simplicity and the experts were feed-forward blocks stacked between LSTM layers, because the Transformer paper by Vaswani and colleagues would not appear until June.</p>
+<p>A Transformer layer's feed-forward block is two linear maps with a nonlinearity between them, taking a vector of width d_model up to d_ff and back down. That block holds 2·d_model·d_ff parameters and costs 2·d_model·d_ff multiply-adds per token.</p>
 
 <figure class="chapter-figure" data-fig-id="moe-router-top2">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Four experts, one token, top-2">
@@ -593,32 +649,55 @@ d_model = 4,096, d_ff = 14,336, k = 2. Router: 4,096 × 64 = 262,144 multiply-ad
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to separate per-token arithmetic from total capacity.", "steps": [{"label": "A dense feed-forward block holds 2·d_model·d_ff = 2 x 4,096 x 14,336 = 117,440,512 parameters, and that is also its multiply-adds per token.", "highlight": ["b-dense"]}, {"label": "An expert is a copy of that block. With k = 2 a token visits two of them, so per-token arithmetic is 2 x 117,440,512 = 234,881,024.", "highlight": ["b-dense", "b-active"]}, {"label": "Capacity scales with the expert count: E = 64 holds 64 x 2 x 4,096 x 14,336 = 7,516,192,768 parameters while per-token arithmetic stays at 234,881,024.", "highlight": ["b-dense", "b-active", "b-total64"]}, {"label": "Doubling to E = 128 doubles the parameters to 15,032,385,536 and leaves the expert term alone. Only the router grows: 4,096 x 64 = 262,144 multiply-adds at E = 64, doubling to 524,288 at E = 128, still a tenth of a percent of the expert cost.", "highlight": ["b-dense", "b-active", "b-total64", "b-total128"]}]}</script>
 </figure>
 
-<p>The router is one learned matrix W of shape d_model × E, a row per expert. For a hidden vector x it computes scores s = x·W, then a softmax over those scores. Take d_model = 4, E = 4, x = [1, 2, 0, 0], and rows w₁ = [1,0,0,0], w₂ = [0,1,0,0], w₃ = [1,1,0,0], w₄ = [-1,0,0,0]. The scores come out [1, 2, 3, -1]. Exponentiating gives [2.718, 7.389, 20.086, 0.368], summing to 30.561, so the probabilities are [0.089, 0.242, 0.657, 0.012]. Top-2 selects experts 3 and 2. Renormalizing over the selected pair gives 0.657/0.899 = 0.731 and 0.242/0.899 = 0.269, and the layer output is 0.731·E₃(x) + 0.269·E₂(x). Setting the unselected scores to negative infinity before the softmax produces the same two weights, because the dropped terms contribute zero to the denominator and softmax is shift-invariant.</p>
-<p>Per token per MoE layer, the router costs d_model × E multiply-adds. The selected experts cost k × 2 × d_model × d_ff. With d_model = 4096, d_ff = 14336, E = 64 and k = 2, the router is 262,144 multiply-adds against 235 million for the experts, roughly a tenth of a percent. Doubling E to 128 doubles the router term and leaves the expert term alone, while parameters go from 64 × 2 × 4096 × 14336 to twice that. The separation is real for arithmetic, and it is not free: the router cost grows with E, and every selected expert adds to the all-to-all.</p>
+<p>An expert is a copy of that block with its own weights. A layer with E experts holds E of them, and each token visits k. In the 2017 paper the experiments used k = 4; the example below uses k = 2 for simplicity and the experts were feed-forward blocks stacked between LSTM layers, because the Transformer paper by Vaswani and colleagues would not appear until June.</p>
+<p>The router is one learned matrix W of shape d_model × E, a row per expert. For a hidden vector x it computes scores s = x·W, then a softmax over those scores.</p>
+<p>Take d_model = 4, E = 4, x = [1, 2, 0, 0], and rows w₁ = [1,0,0,0], w₂ = [0,1,0,0], w₃ = [1,1,0,0], w₄ = [-1,0,0,0].</p>
+<ul><li>The scores come out [1, 2, 3, -1].</li><li>Exponentiating gives [2.718, 7.389, 20.086, 0.368], summing to 30.561.</li><li>The probabilities are [0.089, 0.242, 0.657, 0.012].</li><li>Top-2 selects experts 3 and 2.</li><li>Renormalizing over the selected pair gives 0.657/0.899 = 0.731 and 0.242/0.899 = 0.269.</li><li>The layer output is 0.731·E₃(x) + 0.269·E₂(x).</li></ul>
+<p>Setting the unselected scores to negative infinity before the softmax produces the same two weights, because the dropped terms contribute zero to the denominator and softmax is shift-invariant.</p>
+<p>Per token per MoE layer, the router costs d_model × E multiply-adds. The selected experts cost k × 2 × d_model × d_ff. With d_model = 4096, d_ff = 14336, E = 64 and k = 2, the router is 262,144 multiply-adds against 235 million for the experts, roughly a tenth of a percent.</p>
+<p>Doubling E to 128 doubles the router term and leaves the expert term alone, while parameters go from 64 × 2 × 4096 × 14336 to twice that. The separation is real for arithmetic, and it is not free: the router cost grows with E, and every selected expert adds to the all-to-all.</p>
 <h3 id="the-router-gradient-and-the-exploration-problem">The router gradient and the exploration problem</h3>
-<p>Top-k selection is discrete, so there is no derivative of "which expert" with respect to W. Backprop treats the selection as a fixed mask and differentiates the gate weights. For a token routed to experts a and b, the output is y = g_a·E_a(x) + g_b·E_b(x), and the router gradient is the sum over the selected pair of (∂L/∂y)·E_j(x)·(∂g_j/∂s_i), each term multiplied by xᵀ. Within the selected pair, ∂g_a/∂s_a = g_a(1 − g_a) and ∂g_a/∂s_b = −g_a·g_b. Unselected experts contribute nothing to that token's task gradient, so their router rows get no update from it. That asymmetry is the whole feedback loop. An expert that wins early gets gradient; an expert that loses gets none, and the gap widens.</p>
-<p>Shazeer's noisy variant attacks this at the source. It adds noise to the scores before selection, s = x·W + softplus(x·W_noise) ⊙ ε with ε drawn from a standard normal, and does not specify annealing the noise coefficient; later implementations sometimes anneal it toward zero. Early on the noise dominates and routing is close to uniform, so every expert's row collects gradient. Late, the noise vanishes and routing becomes deterministic. The schedule matters more than the scale, because a router that never explores cannot recover.</p>
+<p>Top-k selection is discrete, so there is no derivative of "which expert" with respect to W. Backprop treats the selection as a fixed mask and differentiates the gate weights. For a token routed to experts a and b, the output is y = g_a·E_a(x) + g_b·E_b(x), and the router gradient is the sum over the selected pair of (∂L/∂y)·E_j(x)·(∂g_j/∂s_i), each term multiplied by xᵀ.</p>
+<p>Within the selected pair, ∂g_a/∂s_a = g_a(1 − g_a) and ∂g_a/∂s_b = −g_a·g_b. Unselected experts contribute nothing to that token's task gradient, so their router rows get no update from it.</p>
+<p>That asymmetry is the whole feedback loop. An expert that wins early gets gradient; an expert that loses gets none, and the gap widens.</p>
+<p>Shazeer's noisy variant attacks this at the source. It adds noise to the scores before selection, s = x·W + softplus(x·W_noise) ⊙ ε with ε drawn from a standard normal, and does not specify annealing the noise coefficient; later implementations sometimes anneal it toward zero.</p>
+<p>Early on the noise dominates and routing is close to uniform, so every expert's row collects gradient. Late, the noise vanishes and routing becomes deterministic. The schedule matters more than the scale, because a router that never explores cannot recover.</p>
 <h3 id="capacity-drops-and-the-auxiliary-loss">Capacity, drops, and the auxiliary loss</h3>
-<p>Each expert gets a buffer of rows sized as ceil(cf × kT / E), where T is the token count in the batch and cf the capacity factor. Take T = 4096, E = 8, cf = 1.25. Then T/E = 512 and capacity is 640. Suppose the router's actual counts are 900, 700, 500, 500, 400, 400, 400 and 296, which sum to 4096. Expert 1 keeps 640 of its 900 and drops 260. Expert 2 keeps 640 of 700 and drops 60. Total dropped is 320, a drop rate of 7.8 percent. Each expert then runs a dense block of 640 rows, and the experts that received fewer than 640 tokens pad up to that width.</p>
-<p>Here the padding is 140 + 140 + 240 + 240 + 240 + 344 = 1344 rows out of 8 × 640 = 5120, so just over a quarter of the expert arithmetic is spent on zeros. Above one buys slack against imbalance and pays for it in padding. Below one cuts padding and raises the drop rate.</p>
-<p>Dropped assignments do not vanish. In top-1 routing (Switch), a dropped token skips the expert transform entirely, passes through the residual connection unchanged, and its gate weight is zeroed in the dispatch mask, so no gradient reaches that expert from it. In top-2 routing (GShard), a token that loses only one of its two slots is still processed by the surviving expert, with its output scaled by that expert. The router still receives gradient from the auxiliary loss. Which tokens get dropped depends on the implementation. Switch drops by position in the batch, first come first served. GShard uses top-2 routing and drops the lowest-weight assignment to an over-capacity expert, so it keeps the assignments the router scored highest for that expert; this is not a top-1 confidence ranking of tokens.</p>
-<p>The auxiliary loss is the counterweight. Shazeer's group added α·CV² to the objective, where CV is the coefficient of variation of the per-expert token counts. Switch's form is easier to differentiate. For each expert j, let f_j be the fraction of the batch's tokens dispatched to it and P_j the mean router probability assigned to it. The loss is α·N·Σ f_j·P_j. The gradient with respect to P_j is α·N·f_j, which is positive and larger for over-used experts, so gradient descent pushes their probabilities down. Run the numbers with N = 8, f = [0.22, 0.17, 0.12, 0.12, 0.10, 0.10, 0.10, 0.07] and P = [0.20, 0.18, 0.14, 0.12, 0.12, 0.10, 0.08, 0.06]. The products sum to 0.140, so the loss is 8 × 0.140 × α = 1.12α. At perfect uniformity the loss is α, because N·(1/N)·(1/N)·N = 1.</p>
-<p>The N multiplier is what makes the floor independent of expert count, so one α works whether the layer has 8 experts or 128. Choosing α is empirical: the utilization histogram is watched and raised until it flattens without the task loss degrading.</p>
+<p>Each expert gets a buffer of rows sized as ceil(cf × kT / E), where T is the token count in the batch and cf the capacity factor. Take T = 4096, E = 8, cf = 1.25. Then T/E = 512 and capacity is 640.</p>
+<p>Suppose the router's actual counts are 900, 700, 500, 500, 400, 400, 400 and 296, which sum to 4096. Expert 1 keeps 640 of its 900 and drops 260. Expert 2 keeps 640 of 700 and drops 60. Total dropped is 320, a drop rate of 7.8 percent.</p>
+<p>Each expert then runs a dense block of 640 rows, and the experts that received fewer than 640 tokens pad up to that width. Here the padding is 140 + 140 + 240 + 240 + 240 + 344 = 1344 rows out of 8 × 640 = 5120, so just over a quarter of the expert arithmetic is spent on zeros.</p>
+<p>Above one buys slack against imbalance and pays for it in padding. Below one cuts padding and raises the drop rate.</p>
+<p>Dropped assignments do not vanish. In top-1 routing (Switch), a dropped token skips the expert transform entirely, passes through the residual connection unchanged, and its gate weight is zeroed in the dispatch mask, so no gradient reaches that expert from it.</p>
+<p>In top-2 routing (GShard), a token that loses only one of its two slots is still processed by the surviving expert, with its output scaled by that expert. The router still receives gradient from the auxiliary loss.</p>
+<p>Which tokens get dropped depends on the implementation. Switch drops by position in the batch, first come first served. GShard uses top-2 routing and drops the lowest-weight assignment to an over-capacity expert, so it keeps the assignments the router scored highest for that expert; this is not a top-1 confidence ranking of tokens.</p>
+<p>The auxiliary loss is the counterweight. Shazeer's group added α·CV² to the objective, where CV is the coefficient of variation of the per-expert token counts.</p>
+<p>Switch's form is easier to differentiate. For each expert j, let f_j be the fraction of the batch's tokens dispatched to it and P_j the mean router probability assigned to it. The loss is α·N·Σ f_j·P_j. The gradient with respect to P_j is α·N·f_j, which is positive and larger for over-used experts, so gradient descent pushes their probabilities down.</p>
+<p>Run the numbers with N = 8, f = [0.22, 0.17, 0.12, 0.12, 0.10, 0.10, 0.10, 0.07] and P = [0.20, 0.18, 0.14, 0.12, 0.12, 0.10, 0.08, 0.06]. The products sum to 0.140, so the loss is 8 × 0.140 × α = 1.12α.</p>
+<p>At perfect uniformity the loss is α, because N·(1/N)·(1/N)·N = 1. The N multiplier is what makes the floor independent of expert count, so one α works whether the layer has 8 experts or 128. Choosing α is empirical: the utilization histogram is watched and raised until it flattens without the task loss degrading.</p>
 <h3 id="switch-s-top-1-simplification-and-router-precision">Switch's top-1 simplification and router precision</h3>
-<p>Switch Transformer, by Fedus, Zoph and Shazeer in January 2021, made an influential simplification, routing each token to exactly one expert; later MoE models often use top-2 or top-k routing instead. The argument was communication cost. With top-2, every token is sent to two experts and both results come back. Take T = 4096 tokens, d_model = 4096, bf16 at two bytes per element. A top-1 dispatch moves 4096 × 4096 × 2 = 33,554,432 bytes per layer, and the combine moves the same again. Top-2 doubles both to 2 × 4096 × 4096 × 2 = 67,108,864 bytes per direction. The per-token metadata, a 4-byte expert index and a 4-byte source rank, adds 32 KB, which is noise. Multiply by the layer count and the difference between top-1 and top-2 is gigabytes per forward pass.</p>
-<p>Switch's authors kept the router in fp32 while the experts ran in bf16, and initialized router weights with smaller variance. bf16 carries seven explicit mantissa bits (eight bits of precision including the implicit leading 1), so a logit near 1.0 quantizes in steps of about 0.0078. Because bf16 carries so few mantissa bits, nearby router logits are indistinguishable, so the router cannot express a fine preference. A large init variance compounds the problem by starting the router with opinions it has no evidence for, and the first few hundred steps harden those opinions into a routing pattern the auxiliary loss alone cannot undo.</p>
-<p>Switch also skips renormalization. The gate value is the raw softmax probability over all E experts, so with E = 8 and near-uniform logits it sits around 0.125, and the expert output enters the residual stream multiplied by 0.125. Pre-norm residual connections keep the identity path intact, so the attenuation shows up as a smaller effective step for the expert rather than as a vanishing signal. The layer still learns, just more slowly, and the residual stream's scale stays under control.</p>
+<p>Switch Transformer, by Fedus, Zoph and Shazeer in January 2021, made an influential simplification, routing each token to exactly one expert; later MoE models often use top-2 or top-k routing instead. The argument was communication cost.</p>
+<p>With top-2, every token is sent to two experts and both results come back. Take T = 4096 tokens, d_model = 4096, bf16 at two bytes per element. A top-1 dispatch moves 4096 × 4096 × 2 = 33,554,432 bytes per layer, and the combine moves the same again. Top-2 doubles both to 2 × 4096 × 4096 × 2 = 67,108,864 bytes per direction.</p>
+<p>The per-token metadata, a 4-byte expert index and a 4-byte source rank, adds 32 KB, which is noise. Multiply by the layer count and the difference between top-1 and top-2 is gigabytes per forward pass.</p>
+<p>Switch's authors kept the router in fp32 while the experts ran in bf16, and initialized router weights with smaller variance. bf16 carries seven explicit mantissa bits (eight bits of precision including the implicit leading 1), so a logit near 1.0 quantizes in steps of about 0.0078.</p>
+<p>Because bf16 carries so few mantissa bits, nearby router logits are indistinguishable, so the router cannot express a fine preference. A large init variance compounds the problem by starting the router with opinions it has no evidence for, and the first few hundred steps harden those opinions into a routing pattern the auxiliary loss alone cannot undo.</p>
+<p>Switch also skips renormalization. The gate value is the raw softmax probability over all E experts, so with E = 8 and near-uniform logits it sits around 0.125, and the expert output enters the residual stream multiplied by 0.125.</p>
+<p>Pre-norm residual connections keep the identity path intact, so the attenuation shows up as a smaller effective step for the expert rather than as a vanishing signal. The layer still learns, just more slowly, and the residual stream's scale stays under control.</p>
 <h3 id="expert-parallelism-and-the-all-to-all">Expert parallelism and the all-to-all</h3>
-<p>Experts live on different devices, so a token on one device may need an expert on another. The layer runs an all-to-all, a collective in which every device sends a different buffer to every other device, to ship each token to the owner of its expert, computes locally, then runs a second all-to-all to send results home. Volume per layer is T·k·d_model·bytes in each direction. The fraction crossing a device boundary is 1 − 1/D when routing is uniform, so it saturates rather than scaling linearly. Two devices send half their volume remotely, eight send seven eighths, sixty-four send all but one sixty-fourth. Imbalance is handled by sizing the all-to-all buffers to capacity, so tokens beyond an expert’s capacity are dropped or bypassed before dispatch, while unused buffer slots are sent as padding rows and discarded on arrival. The collective does not hang. It wastes bandwidth.</p>
+<p>Experts live on different devices, so a token on one device may need an expert on another. The layer runs an all-to-all, a collective in which every device sends a different buffer to every other device, to ship each token to the owner of its expert, computes locally, then runs a second all-to-all to send results home.</p>
+<p>Volume per layer is T·k·d_model·bytes in each direction. The fraction crossing a device boundary is 1 − 1/D when routing is uniform, so it saturates rather than scaling linearly. Two devices send half their volume remotely, eight send seven eighths, sixty-four send all but one sixty-fourth.</p>
+<p>Imbalance is handled by sizing the all-to-all buffers to capacity, so tokens beyond an expert’s capacity are dropped or bypassed before dispatch, while unused buffer slots are sent as padding rows and discarded on arrival. The collective does not hang. It wastes bandwidth.</p>
 <p>Overlap comes from chunking the dispatch and pipelining the chunks against expert compute, so the network is busy while the SMs are busy.</p>
 <p>Ring all-reduce moves 2(N−1)/N times the message size per device, a symmetric pattern that does not depend on the data. All-to-all's cost depends on which device holds which expert and how the tokens fall, so it is data-dependent and its worst case is set by the hottest destination. That is why GShard, Lepikhin and colleagues in 2020, reads as much as a systems paper as a modeling one.</p>
 <h3 id="decode-prefill-and-the-memory-budget">Decode, prefill, and the memory budget</h3>
 <p>Decode involves two caches. The KV cache is per-token and per-layer, and it persists across decode steps. What does not persist is the set of expert weights resident in cache or shared memory on the previous step, because routing is recomputed per token and the selected experts change. Token one wants experts A and B, token two wants C and D, and the weights stream again.</p>
 <p>A serving engine runs decode rounds many rows wide. For each layer, the bytes moved are the union of the experts selected by those rows, multiplied by the size of one expert. If all sixteen rows pick the same k experts, the union is k. If they pick disjoint sets, the union is 16k. Bytes per round therefore vary by a factor of 16, and sharing is what keeps the number near the low end.</p>
-<p>A serving engine holds weights, caches and live streams in one resident set. Dividing the bus rate by the token rate gives an upper bound on bytes moved per token, which is what the bus would carry at full saturation. On an H100 the bus runs at 3,350 GB/s, so a single stream at a decode floor of 10.4 ms per token moves at most 35 GB per token. Four concurrent streams share the weight read, so the per-token figure falls toward a quarter of that. A compute-bound machine would scale closer to 4× at concurrency 4, since a single stream leaves most SMs idle. Sublinear scaling is what a shared-bandwidth model predicts when the union of experts grows more slowly than the token count.</p>
+<p>A serving engine holds weights, caches and live streams in one resident set. Dividing the bus rate by the token rate gives an upper bound on bytes moved per token, which is what the bus would carry at full saturation. On an H100 the bus runs at 3,350 GB/s, so a single stream at a decode floor of 10.4 ms per token moves at most 35 GB per token.</p>
+<p>Four concurrent streams share the weight read, so the per-token figure falls toward a quarter of that. A compute-bound machine would scale closer to 4× at concurrency 4, since a single stream leaves most SMs idle. Sublinear scaling is what a shared-bandwidth model predicts when the union of experts grows more slowly than the token count.</p>
 <p>Prefill behaves very differently, and part of that is the prefix cache. When a workload shares a long system prompt, most prompt tokens never touch the weights: they hit the cache and skip the forward pass entirely. That inflates the apparent prefill-to-decode ratio well above what an uncached pass would show. Prefill is matrix-matrix work with high arithmetic intensity, decode is matrix-vector work bound by bandwidth, and the cache makes prefill look faster still.</p>
-<p>Switch's coarse granularity was the obvious weakness, and DeepSeekMoE in January 2024 attacked it from two directions. The shared expert is always active, so the token-agnostic part of the feed-forward transform gets computed no matter what the router decides. The routed experts then model only the residual, token-specific part. Splitting each expert into m smaller ones with d_ff/m cuts the size of any single contribution. Error is roughly the probability of a misroute times the magnitude of the contribution that gets missed. Segmentation shrinks the second factor by m. The shared expert shrinks the first, because the common component no longer depends on the choice. DeepSeek-V2 and V3 carry the design forward.</p>
-<p>The KV pool holds 262,144 positions shared across 4 streams, so each stream gets 65,536 before admission overhead. Subtract the 32,768-token default reply budget, the 16 round rows and 2 rows of slack, and the per-stream prompt ceiling is 32,750 tokens. Raising the pool to the model's native 1,048,576 positions costs 0.68 GiB per rank and lifts that ceiling to 229,358 tokens. That memory comes out of the same HBM budget the experts stream through at decode, over the same bus. Every expert you add takes memory that could have been a longer prompt.</p>
+<p>Switch's coarse granularity was the obvious weakness, and DeepSeekMoE in January 2024 attacked it from two directions. The shared expert is always active, so the token-agnostic part of the feed-forward transform gets computed no matter what the router decides. The routed experts then model only the residual, token-specific part. Splitting each expert into m smaller ones with d_ff/m cuts the size of any single contribution.</p>
+<p>Error is roughly the probability of a misroute times the magnitude of the contribution that gets missed. Segmentation shrinks the second factor by m. The shared expert shrinks the first, because the common component no longer depends on the choice. DeepSeek-V2 and V3 carry the design forward.</p>
+<p>The KV pool holds 262,144 positions shared across 4 streams, so each stream gets 65,536 before admission overhead. Subtract the 32,768-token default reply budget, the 16 round rows and 2 rows of slack, and the per-stream prompt ceiling is 32,750 tokens.</p>
+<p>Raising the pool to the model's native 1,048,576 positions costs 0.68 GiB per rank and lifts that ceiling to 229,358 tokens. That memory comes out of the same HBM budget the experts stream through at decode, over the same bus. Every expert you add takes memory that could have been a longer prompt.</p>
 </article>
 
 
@@ -636,6 +715,18 @@ d_model = 4,096, d_ff = 14,336, k = 2. Router: 4,096 × 64 = 262,144 multiply-ad
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-19-moe">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-19-moe">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why mixture-of-experts adds parameters without a proportional per-token multiply-add cost.</li><li>How the router, capacity factor, drops, and auxiliary loss shape expert utilization.</li><li>What top-1 routing, router precision, expert parallelism, and the KV budget change at serving time.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does switching to top-1 routing help communication?</summary><p>Each token is sent to one expert instead of two, so the dispatch and combine volumes halve. In the chapter's example the top-1 dispatch moves 33,554,432 bytes per layer per direction, while top-2 doubles it to 67,108,864.</p></details><details class="guide-q"><summary>What does the auxiliary loss do to the router?</summary><p>It adds a term proportional to the product of each expert's token fraction and mean router probability. Over-used experts have a larger gradient and get pushed down, which flattens utilization.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="18-normalization.html"><span class="dir">Previous</span>Keeping the residual stream in range</a><a class="next" href="20-precision.html"><span class="dir">Next</span>From fp32 to bf16 to fp8</a>
 </nav>
@@ -643,7 +734,7 @@ d_model = 4,096, d_ff = 14,336, k = 2. Router: 4,096 × 64 = 262,144 multiply-ad
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-expert-block-the-router-and-the-arithmetic" title="The expert block, the router, and the arithmetic">The expert block, the router, and the arithmetic</a></li><li><a href="#the-router-gradient-and-the-exploration-problem" title="The router gradient and the exploration problem">The router gradient and the exploration problem</a></li><li><a href="#capacity-drops-and-the-auxiliary-loss" title="Capacity, drops, and the auxiliary loss">Capacity, drops, and the auxiliary loss</a></li><li><a href="#switch-s-top-1-simplification-and-router-precision" title="Switch's top-1 simplification and router precision">Switch's top-1 simplification and router precision</a></li><li><a href="#expert-parallelism-and-the-all-to-all" title="Expert parallelism and the all-to-all">Expert parallelism and the all-to-all</a></li><li><a href="#decode-prefill-and-the-memory-budget" title="Decode, prefill, and the memory budget">Decode, prefill, and the memory budget</a></li></ul>
+<ul><li><a href="#the-expert-block-the-router-and-the-arithmetic" title="The expert block, the router, and the arithmetic">The expert block, the router, and the arithmetic</a></li><li><a href="#the-router-gradient-and-the-exploration-problem" title="The router gradient and the exploration problem">The router gradient and the exploration problem</a></li><li><a href="#capacity-drops-and-the-auxiliary-loss" title="Capacity, drops, and the auxiliary loss">Capacity, drops, and the auxiliary loss</a></li><li><a href="#switch-s-top-1-simplification-and-router-precision" title="Switch's top-1 simplification and router precision">Switch's top-1 simplification and router precision</a></li><li><a href="#expert-parallelism-and-the-all-to-all" title="Expert parallelism and the all-to-all">Expert parallelism and the all-to-all</a></li><li><a href="#decode-prefill-and-the-memory-budget" title="Decode, prefill, and the memory budget">Decode, prefill, and the memory budget</a></li><li><a href="#guide-title-19-moe" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

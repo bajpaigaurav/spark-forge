@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">30 &middot; How to know any of this is true</span></a>
 <span class="spacer"></span>
 <span class="folio">30 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,13 +601,14 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="29-roofline.html">29 &middot; What the hardware actually allows</a>. Terms: <a href="../glossary.html#decode">decode</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#prefill">prefill</a> &middot; <a href="../glossary.html#throughput">throughput</a> &middot; <a href="../glossary.html#prefix-caching">prefix caching</a> &middot; <a href="../glossary.html#roofline">roofline</a> &middot; <a href="../glossary.html#temperature">temperature</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#three-instruments-three-different-answers">Three instruments, three different answers</a></li><li><a href="#units-averages-and-what-the-mean-hides">Units, averages, and what the mean hides</a></li><li><a href="#how-the-prefix-cache-contaminates-prefill-rates">How the prefix cache contaminates prefill rates</a></li><li><a href="#warm-up-costs-that-steady-state-never-pays">Warm-up costs that steady state never pays</a></li><li><a href="#concurrency-rooflines-and-the-remaining-confounds">Concurrency, rooflines, and the remaining confounds</a></li><li><a href="#what-a-reproducible-benchmark-must-state">What a reproducible benchmark must state</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#three-instruments-three-different-answers" title="Three instruments, three different answers">Three instruments, three different answers</a></li><li><a href="#units-averages-and-what-the-mean-hides" title="Units, averages, and what the mean hides">Units, averages, and what the mean hides</a></li><li><a href="#how-the-prefix-cache-contaminates-prefill-rates" title="How the prefix cache contaminates prefill rates">How the prefix cache contaminates prefill rates</a></li><li><a href="#warm-up-costs-that-steady-state-never-pays" title="Warm-up costs that steady state never pays">Warm-up costs that steady state never pays</a></li><li><a href="#concurrency-rooflines-and-the-remaining-confounds" title="Concurrency, rooflines, and the remaining confounds">Concurrency, rooflines, and the remaining confounds</a></li><li><a href="#what-a-reproducible-benchmark-must-state" title="What a reproducible benchmark must state">What a reproducible benchmark must state</a></li><li><a href="#guide-title-30-measurement" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A table of tokens per second has model names down the left side and hardware names across the top, and almost none of the numbers in it are comparable to each other, because each was produced by a different method, and the method is rarely printed.</p>
-<p>A single card serving a 70B model at four bits can land near the memory-bound ceiling for batch one. Another report from the same card lands at two thirds of that, from a mixed workload. Both are honest. The first divides the tokens the model generated by the seconds the decode loop ran, on a batch of one, with the KV cache already warm. The second divides every token the client received by the wall-clock seconds the client waited, across a mixed workload with prompts arriving during the run. Change the completion budget, the prompt length, the concurrency, or the cache state and the same card gives you a different number, each real and each a rumour on its own.</p>
+<p>A table of tokens per second has model names down the left side and hardware names across the top. Almost none of the numbers in it are comparable to each other, because each was produced by a different method, and the method is rarely printed.</p>
+<p>A single card serving a 70B model at four bits can land near the memory-bound ceiling for batch one. Another report from the same card lands at two thirds of that, from a mixed workload. Both are honest.</p>
+<p>The first divides the tokens the model generated by the seconds the decode loop ran, on a batch of one, with the KV cache already warm. The second divides every token the client received by the wall-clock seconds the client waited, across a mixed workload with prompts arriving during the run. Change the completion budget, the prompt length, the concurrency, or the cache state and the same card gives you a different number, each real and each a rumour on its own.</p>
 <h3 id="three-instruments-three-different-answers">Three instruments, three different answers</h3>
-<p>Counters are the engine's own bookkeeping, exported for scraping. They are monotonic sums since the process started, things like prompt tokens submitted, seconds spent in prefill, and requests completed. Dividing a sum by its count gives a mean. Counters are cheap, they are always on, and they do not care what the client's network did. What they cannot give you is the shape of the distribution. A summary type that publishes only a sum and a count is a mean with extra steps. If the exporter publishes a histogram you get buckets, but the boundaries were chosen by whoever wrote the exporter, and anything finer than the narrowest bucket is gone. Counters also reset when the process restarts, so a rate computed across a restart is nonsense unless you detect the reset.</p>
+<p>Counters are the engine's own bookkeeping, exported for scraping. They are monotonic sums since the process started, things like prompt tokens submitted, seconds spent in prefill, and requests completed. Dividing a sum by its count gives a mean. Counters are cheap, they are always on, and they do not care what the client's network did.</p>
 
 <figure class="chapter-figure" data-fig-id="request-lifecycle-instruments">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="One request seen by three instruments">
@@ -573,10 +630,14 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to follow one request through all three instruments.", "steps": [{"label": "A request arrives with its prompt tokens. The wall clock starts at zero and the log records a start timestamp.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt"]}, {"label": "The scheduler queues it for an admission slot. Counters are monotonic sums and see nothing here; the wait is invisible to them.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt", "step-queue", "lane-gap"]}, {"label": "Prefill runs 8 s and emits no text. Counters report prefill 8 s, which is a mean over a window rather than one trace.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt", "step-queue", "lane-gap", "step-prefill", "lane-counter", "c-prefill"]}, {"label": "The first token appears. Counters report TTFT 8.2 s, so 8.2 − 8 = 0.2 s is queueing, cache lookup and the first decode step; the gap lane holds it and no counter breaks it down.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt", "step-queue", "lane-gap", "step-prefill", "lane-counter", "c-prefill", "step-first", "c-ttft", "l-first", "t-one", "g-gap"]}, {"label": "Decode emits the reply over 2 s, and the token lane counts what came out.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt", "step-queue", "lane-gap", "step-prefill", "lane-counter", "c-prefill", "step-first", "c-ttft", "l-first", "t-one", "g-gap", "step-decode", "c-decode", "t-gen"]}, {"label": "8 + 2 + 0.2 s comes to ten seconds, and the wall clock says eleven. The remaining second is tokenization, admission, detokenization and client overhead, which no counter separates.", "highlight": ["step-arrive", "lane-wall", "wall-start", "lane-logs", "l-start", "lane-tokens", "t-prompt", "step-queue", "lane-gap", "step-prefill", "lane-counter", "c-prefill", "step-first", "c-ttft", "l-first", "t-one", "g-gap", "step-decode", "c-decode", "t-gen", "step-last", "wall-end", "l-end"]}]}</script>
 </figure>
 
-<p>Logs are per-request records. They can give you the distribution, provided each line carries a start and an end timestamp, or an explicit duration, alongside its token counts; a single completion timestamp plus token counts gives you throughput and inter-arrival times, not per-request latency. They fail in three ways. The timestamp is taken somewhere inside the server, not at the client, so the latency it records excludes network transit and client-side queueing, and the number is lower than what the user experienced. Logs are sampled or rotated under load, so the requests you most want to see are the ones most likely to be missing. And logging costs time, synchronously in the request path or asynchronously in CPU, memory and I/O contention, so a heavily logged run can be slower than the run you were trying to measure.</p>
-<p>Wall-clock timing is what the user experiences. It includes tokenization, queueing for an admission slot, the scheduler's decision, prefill, decode, detokenization, and the client's own overhead. It is the only instrument that answers how long I waited, and it is the only one that cannot tell you why. When a request takes eleven seconds, the wall clock says eleven seconds. The counters say eight seconds of prefill and two of decode, and the gap between the sum and the wall clock is where queueing and overhead live.</p>
+<p>What they cannot give you is the shape of the distribution. A summary type that publishes only a sum and a count is a mean with extra steps. If the exporter publishes a histogram you get buckets, but the boundaries were chosen by whoever wrote the exporter, and anything finer than the narrowest bucket is gone. Counters also reset when the process restarts, so a rate computed across a restart is nonsense unless you detect the reset.</p>
+<p>Logs are per-request records. They can give you the distribution, provided each line carries a start and an end timestamp, or an explicit duration, alongside its token counts; a single completion timestamp plus token counts gives you throughput and inter-arrival times, not per-request latency.</p>
+<p>They fail in three ways. The timestamp is taken somewhere inside the server, not at the client, so the latency it records excludes network transit and client-side queueing, and the number is lower than what the user experienced.</p>
+<p>Logs are sampled or rotated under load, so the requests you most want to see are the ones most likely to be missing. And logging costs time, synchronously in the request path or asynchronously in CPU, memory and I/O contention, so a heavily logged run can be slower than the run you were trying to measure.</p>
+<p>Wall-clock timing is what the user experiences. It includes tokenization, queueing for an admission slot, the scheduler's decision, prefill, decode, detokenization, and the client's own overhead. It is the only instrument that answers how long I waited, and it is the only one that cannot tell you why.</p>
+<p>When a request takes eleven seconds, the wall clock says eleven seconds. The counters say eight seconds of prefill and two of decode, and the gap between the sum and the wall clock is where queueing and overhead live.</p>
 <h3 id="units-averages-and-what-the-mean-hides">Units, averages, and what the mean hides</h3>
-<p>Decode throughput and end-to-end throughput share a unit and measure different things. A 70B model at four bits reads 35 GB of weights per step, so on a card with 3,350 GB/s the memory-bound step floor is 10.4 ms, which is 3,350 ÷ 35 = 95.7 tokens per second at batch one. Divide generated tokens by decode seconds and you can approach that ceiling. Divide every token in the request, prompt included, by the total request seconds and you are averaging the prefill in, so the same run reports less. Neither is wrong. Quoting one without saying which is.</p>
+<p>Decode throughput and end-to-end throughput share a unit and measure different things. A 70B model at four bits reads 35 GB of weights per step, so on a card with 3,350 GB/s the memory-bound step floor is 10.4 ms, which is 3,350 ÷ 35 = 95.7 tokens per second at batch one.</p>
 
 <figure class="chapter-figure" data-fig-id="same-unit-different-quantity">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Three tokens-per-second numbers that are not the same quantity">
@@ -598,24 +659,35 @@ The same run reports three rates because the denominator changes. Decode-only co
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to see why one card reports three rates.", "steps": [{"label": "Decode-only, batch one: a 70B model at four bits reads 35 GB per step, so 3,350 ÷ 35 = 95.7 tokens/s is the ceiling. Generated tokens over decode seconds approaches it.", "highlight": ["b-decode"]}, {"label": "End-to-end: every token in the request, prompt included, over the wall clock. Averaging prefill in gives 63.8 tokens/s, about two thirds of the decode-only rate.", "highlight": ["b-decode", "b-e2e"]}, {"label": "Aggregate at concurrency 4 on a short context: 4 × 3,350 ÷ 35 = 383 tokens/s, because one weight read serves all four rows. Each stream still gets a quarter of it.", "highlight": ["b-decode", "b-e2e", "b-agg"]}, {"label": "Add the cache and the third bar shrinks. One stream at 100,000 tokens reads 100,000 × 327,680 = 32,768,000,000 bytes; four streams read 4 × 32,768,000,000 = 131,072,000,000 bytes, 131.07 GB. Then 4 × 3,350 ÷ (35 + 131.07) = 80.7 tokens/s, below the batch-one ceiling.", "highlight": ["b-decode", "b-e2e", "b-agg"]}]}</script>
 </figure>
 
-<p>A mean of a bimodal distribution describes a request that never happened. Serving traffic is routinely bimodal, because a request that hits the prefix cache skips the prefill matrix multiplies for its whole prefix and pays almost nothing, while a request that misses pays for every token. Average the two populations and you get a prefill duration that describes neither. To compute a percentile you sort the durations and use the nearest-rank method. For p99 with 100 requests the rank is ceil(0.99 × 100) = 100, so p99 is the maximum. For p50 the rank is ceil(0.50 × 100) = 50. Report percentiles, and report the sample size next to them. A mean without a percentile is a claim about a population that may not exist.</p>
+<p>Divide generated tokens by decode seconds and you can approach that ceiling. Divide every token in the request, prompt included, by the total request seconds and you are averaging the prefill in, so the same run reports less. Neither is wrong. Quoting one without saying which is.</p>
+<p>A mean of a bimodal distribution describes a request that never happened. Serving traffic is routinely bimodal, because a request that hits the prefix cache skips the prefill matrix multiplies for its whole prefix and pays almost nothing, while a request that misses pays for every token. Average the two populations and you get a prefill duration that describes neither.</p>
+<p>To compute a percentile you sort the durations and use the nearest-rank method. For p99 with 100 requests the rank is ceil(0.99 × 100) = 100, so p99 is the maximum. For p50 the rank is ceil(0.50 × 100) = 50. Report percentiles, and report the sample size next to them. A mean without a percentile is a claim about a population that may not exist.</p>
 <h3 id="how-the-prefix-cache-contaminates-prefill-rates">How the prefix cache contaminates prefill rates</h3>
-<p>The prefix cache is the confound that contaminates most published prefill numbers. The serving stack splits the prompt into fixed-size token blocks. For each block, the engine computes a hash over the token IDs in that block and the hash of the preceding block. The chained hash means a match at block k implies that every earlier block matches. A lookup walks the chain until a block hash is absent. The matched blocks are reused, and the first missing block and everything after it are recomputed. Collisions are handled by storing the full token block beside the hash and comparing token IDs before reuse, so a collision produces a miss rather than wrong key and value tensors. Eviction is by least-recently-used block under a reference count; a block shared by several sequences is not freed until the last sequence releases it.</p>
-<p>Partial trailing blocks are not cached, so a prompt whose length is not a multiple of the block size pays for the remainder.</p>
-<p>The reused tokens still count as submitted tokens, because the counter counts tokens accepted, not tokens computed. Divide submitted tokens by prefill seconds and you are counting work that was skipped. Suppose a 65,536-token prompt arrives against a warm cache holding the first 32,750 tokens. Only 65,536 − 32,750 = 32,786 tokens are computed. The apparent rate, submitted tokens over prefill time, is therefore 65,536 ÷ 32,786 ≈ 2 times the computed rate, because the same seconds bought half the work. The apparent rate is a legitimate measurement of a warm-cache workload, and it says nothing about raw prefill speed. Publishing it without the hit ratio invites every reader to draw the wrong conclusion. Report both: tokens submitted, tokens computed, and the seconds they took.</p>
+<p>The prefix cache is the confound that contaminates most published prefill numbers. The serving stack splits the prompt into fixed-size token blocks. For each block, the engine computes a hash over the token IDs in that block and the hash of the preceding block.</p>
+<p>The chained hash means a match at block k implies that every earlier block matches. A lookup walks the chain until a block hash is absent. The matched blocks are reused, and the first missing block and everything after it are recomputed.</p>
+<p>Collisions are handled by storing the full token block beside the hash and comparing token IDs before reuse, so a collision produces a miss rather than wrong key and value tensors. Eviction is by least-recently-used block under a reference count; a block shared by several sequences is not freed until the last sequence releases it. Partial trailing blocks are not cached, so a prompt whose length is not a multiple of the block size pays for the remainder.</p>
+<p>The reused tokens still count as submitted tokens, because the counter counts tokens accepted, not tokens computed. Divide submitted tokens by prefill seconds and you are counting work that was skipped.</p>
+<p>Suppose a 65,536-token prompt arrives against a warm cache holding the first 32,750 tokens. Only 65,536 − 32,750 = 32,786 tokens are computed. The apparent rate, submitted tokens over prefill time, is therefore 65,536 ÷ 32,786 ≈ 2 times the computed rate, because the same seconds bought half the work.</p>
+<p>The apparent rate is a legitimate measurement of a warm-cache workload, and it says nothing about raw prefill speed. Publishing it without the hit ratio invites every reader to draw the wrong conclusion. Report both the tokens submitted, the tokens computed, and the seconds they took.</p>
 <p>Prefix caching changes the prefill budget rather than the decode budget, and its economics are simple once the ratio is explicit. A block that hits costs a hash lookup and a reference-count bump. A block that misses costs a full pass through every layer for every token in the block. A miss at any block invalidates the rest of the chain, so the hit rate depends on how much prompt structure the workload shares. System prompts, tool schemas and few-shot prefixes are the usual source of sharing; independent user questions are not.</p>
 <h3 id="warm-up-costs-that-steady-state-never-pays">Warm-up costs that steady state never pays</h3>
-<p>The first request after a process starts pays costs no later request pays. Four distinct costs can be separated with timestamps. CUDA graph capture records the decode loop's kernel launches into a graph; capture happens once per captured shape and batch size and costs a few iterations of the loop, and new shapes or concurrency levels can trigger additional captures. The memory allocator grows from its initial reservation to steady state as KV blocks and activation buffers are first touched. Kernel autotuning benchmarks candidate implementations for the shapes the first request presents. Weight paging covers any loader work deferred until first use. The engine can log a timestamp at process start, after graph capture, after allocator steady state, after autotune, and at first token.</p>
-<p>If each phase is independently instrumented and prefill is timestamped separately, the differences can attribute the penalty; otherwise overlapping phases and prefill inside the first-token interval make the deltas ambiguous. Without those timestamps you cannot say which share dominates. Do not average the first request into steady state. Report it separately, because a user who sends one request and waits experiences exactly that penalty and does not care about your steady state.</p>
+<p>The first request after a process starts pays costs no later request pays. Four distinct costs can be separated with timestamps.</p>
+<ul><li>CUDA graph capture records the decode loop's kernel launches into a graph; capture happens once per captured shape and batch size and costs a few iterations of the loop, and new shapes or concurrency levels can trigger additional captures.</li><li>The memory allocator grows from its initial reservation to steady state as KV blocks and activation buffers are first touched.</li><li>Kernel autotuning benchmarks candidate implementations for the shapes the first request presents.</li><li>Weight paging covers any loader work deferred until first use.</li></ul>
+<p>The engine can log a timestamp at process start, after graph capture, after allocator steady state, after autotune, and at first token. If each phase is independently instrumented and prefill is timestamped separately, the differences can attribute the penalty; otherwise overlapping phases and prefill inside the first-token interval make the deltas ambiguous. Without those timestamps you cannot say which share dominates.</p>
+<p>Do not average the first request into steady state. Report it separately, because a user who sends one request and waits experiences exactly that penalty and does not care about your steady state.</p>
 <h3 id="concurrency-rooflines-and-the-remaining-confounds">Concurrency, rooflines, and the remaining confounds</h3>
 <p>Concurrency changes the answer by a factor no single number can express, and the roofline is the tool for reasoning about it. Let W be the bytes of model weights touched per decode step, K the KV bytes read for all active sequences in that step, B the bandwidth, and N the number of active sequences. One pass over the weights serves every row, so the step moves W once and produces N tokens, and the aggregate ceiling is N × B ÷ (W + K).</p>
-<p>A 70B model at four bits gives W = 35 GB. For the cache term, Llama 2 70B has 80 layers, 8 KV heads and a head dimension of 128 at two bytes per value. Each layer holds 8 × 128 = 1,024 values per position; keys and values across all layers come to 2 × 80 × 1,024 = 163,840 values per position, and at two bytes each that is 163,840 × 2 = 327,680 bytes. At a 100,000-token context one stream's cache is 100,000 × 327,680 = 32,768,000,000 bytes, comparable to the weight read. Four streams still read the weights once but re-read the cache per stream, so the cache term is 4 × 32,768,000,000 = 131,072,000,000 bytes and dominates the step. Per-stream throughput falls even as aggregate throughput rises, and the crossover from bandwidth-bound to compute-bound arrives sooner at long context.</p>
+<p>A 70B model at four bits gives W = 35 GB. For the cache term, Llama 2 70B has 80 layers, 8 KV heads and a head dimension of 128 at two bytes per value. Each layer holds 8 × 128 = 1,024 values per position; keys and values across all layers come to 2 × 80 × 1,024 = 163,840 values per position, and at two bytes each that is 163,840 × 2 = 327,680 bytes.</p>
+<p>At a 100,000-token context one stream's cache is 100,000 × 327,680 = 32,768,000,000 bytes, comparable to the weight read. Four streams still read the weights once but re-read the cache per stream, so the cache term is 4 × 32,768,000,000 = 131,072,000,000 bytes and dominates the step. Per-stream throughput falls even as aggregate throughput rises, and the crossover from bandwidth-bound to compute-bound arrives sooner at long context.</p>
 <p>Quoting a single rate is misleading in both directions. Quote the batch-one rate and you have understated what the card can do for a batch job. Quote the aggregate at concurrency four and you have promised a user a rate they will not see, because each stream gets a quarter of it. Quote both, with the concurrency and the context length stated, and the reader can pick the one that matches their workload.</p>
-<p>Clock throttling: an SM clock observed under load is not the silicon maximum, and the gap is consistent with a power limit, a current limit, or a thermal limit, and the clock alone does not identify which. Report the observed clock with the run conditions and the power and temperature telemetry if you want to claim a cause. Cumulative counters: a stall or error counter that accumulates since process start must be read at the start and end of a run and subtracted, and publishing the cumulative value without the delta is not evidence that a particular run was affected. Health events: a run in which a process was killed and restarted halfway through is not a run, so state the watchdog, the memory floor, and whether any restart occurred. Feature attribution: an acceptance rate, a cache hit rate or a kernel occupancy is a covariate, not an explanation.</p>
-<p>To attribute a throughput number to a feature, run an ablation with the same prompts, the same concurrency, the same cache state and the same completion budget, and toggle only that feature.</p>
+<ul><li><strong>Clock throttling.</strong> An SM clock observed under load is not the silicon maximum, and the gap is consistent with a power limit, a current limit, or a thermal limit, and the clock alone does not identify which. Report the observed clock with the run conditions and the power and temperature telemetry if you want to claim a cause.</li><li><strong>Cumulative counters.</strong> A stall or error counter that accumulates since process start must be read at the start and end of a run and subtracted, and publishing the cumulative value without the delta is not evidence that a particular run was affected.</li><li><strong>Health events.</strong> A run in which a process was killed and restarted halfway through is not a run, so state the watchdog, the memory floor, and whether any restart occurred.</li><li><strong>Feature attribution.</strong> An acceptance rate, a cache hit rate or a kernel occupancy is a covariate, not an explanation. To attribute a throughput number to a feature, run an ablation with the same prompts, the same concurrency, the same cache state and the same completion budget, and toggle only that feature.</li></ul>
 <h3 id="what-a-reproducible-benchmark-must-state">What a reproducible benchmark must state</h3>
-<p>A benchmark someone else can reproduce needs to state the model and its quantization, the hardware including memory type and bandwidth, the concurrency and the number of streams, the prompt length distribution and the completion budget, whether the prefix cache was cold, warm, or shared between runs, whether warm-up requests were discarded and how many, the clock observed under load, and the percentile table with its sample size. It should publish the raw counters alongside the derived rates, because the derived rates are where the errors live. It should say which instrument produced each number, because a wall-clock throughput and a counter-based throughput are different quantities that happen to share a unit.</p>
-<p>Capacity belongs in that note too, because it decides whether a long prompt is admitted at all. A pool of 262,144 positions split across four streams gives 65,536 positions per stream. Admission subtracts a 32,768-token reply budget, 16 rows for the decode round batch, and 2 positions for boundary slack: 65,536 − 32,768 − 16 − 2 = 32,750 tokens per stream. Raise the pool to 1,048,576 positions and the same arithmetic gives 1,048,576 ÷ 4 = 262,144, minus 32,768, minus 16, minus 2, for 229,358 tokens. A benchmark run at a context length above the first figure is measuring a different admission regime, and the report should say so.</p>
+<p>A benchmark someone else can reproduce needs to state the model and its quantization, the hardware including memory type and bandwidth, the concurrency and the number of streams, the prompt length distribution and the completion budget.</p>
+<p>It also needs to state whether the prefix cache was cold, warm, or shared between runs, whether warm-up requests were discarded and how many, the clock observed under load, and the percentile table with its sample size.</p>
+<p>It should publish the raw counters alongside the derived rates, because the derived rates are where the errors live. It should say which instrument produced each number, because a wall-clock throughput and a counter-based throughput are different quantities that happen to share a unit.</p>
+<p>Capacity belongs in that note too, because it decides whether a long prompt is admitted at all. A pool of 262,144 positions split across four streams gives 65,536 positions per stream.</p>
+<p>Admission subtracts a 32,768-token reply budget, 16 rows for the decode round batch, and 2 positions for boundary slack: 65,536 − 32,768 − 16 − 2 = 32,750 tokens per stream.</p>
+<p>Raise the pool to 1,048,576 positions and the same arithmetic gives 1,048,576 ÷ 4 = 262,144, minus 32,768, minus 16, minus 2, for 229,358 tokens. A benchmark run at a context length above the first figure is measuring a different admission regime, and the report should say so.</p>
 <p>MLPerf, the benchmark suite launched in 2018 by an industry and academic consortium and now maintained by MLCommons, enforces this. Its inference rules, maintained in the MLCommons <code>inference_policies</code> repository, specify warm-up, cache state and allowable substitutions. The rules are long because the alternative is a table of numbers that cannot be compared, which is what most of the field publishes anyway.</p>
 <p>A tokens-per-second claim should state the cache hit rate, whether the figure is wall clock or counter-derived, the concurrency and the per-stream rate, and whether the first request was included. Without those, the number is a rumour with a decimal point.</p>
 </article>
@@ -635,6 +707,18 @@ The same run reports three rates because the denominator changes. Decode-only co
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-30-measurement">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-30-measurement">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why counters, logs, and wall-clock timing answer different questions, and what each cannot tell you.</li><li>Why a mean hides a bimodal serving distribution, and how the prefix cache inflates apparent prefill rates.</li><li>What a reproducible benchmark must state about warm-up, concurrency, cache state, and capacity.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does a prefix-cache hit inflate the apparent prefill rate?</summary><p>Reused tokens still count as submitted tokens, but they are not computed. In the chapter's example, a 65,536-token prompt with 32,750 cached tokens recomputes 65,536 − 32,750 = 32,786 tokens, so the apparent rate is about twice the computed rate.</p></details><details class="guide-q"><summary>How many tokens per stream survive admission when the pool has 262,144 positions across four streams?</summary><p>Admission gives each of four streams 65,536 positions, then subtracts 32,768 for the reply budget, 16 for the decode round batch, and 2 for boundary slack: 65,536 − 32,768 − 16 − 2 = 32,750 tokens per stream.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="29-roofline.html"><span class="dir">Previous</span>What the hardware actually allows</a><a class="next" href="31-local-numbers.html"><span class="dir">Next</span>Two small machines, by arithmetic</a>
 </nav>
@@ -642,7 +726,7 @@ The same run reports three rates because the denominator changes. Decode-only co
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#three-instruments-three-different-answers" title="Three instruments, three different answers">Three instruments, three different answers</a></li><li><a href="#units-averages-and-what-the-mean-hides" title="Units, averages, and what the mean hides">Units, averages, and what the mean hides</a></li><li><a href="#how-the-prefix-cache-contaminates-prefill-rates" title="How the prefix cache contaminates prefill rates">How the prefix cache contaminates prefill rates</a></li><li><a href="#warm-up-costs-that-steady-state-never-pays" title="Warm-up costs that steady state never pays">Warm-up costs that steady state never pays</a></li><li><a href="#concurrency-rooflines-and-the-remaining-confounds" title="Concurrency, rooflines, and the remaining confounds">Concurrency, rooflines, and the remaining confounds</a></li><li><a href="#what-a-reproducible-benchmark-must-state" title="What a reproducible benchmark must state">What a reproducible benchmark must state</a></li></ul>
+<ul><li><a href="#three-instruments-three-different-answers" title="Three instruments, three different answers">Three instruments, three different answers</a></li><li><a href="#units-averages-and-what-the-mean-hides" title="Units, averages, and what the mean hides">Units, averages, and what the mean hides</a></li><li><a href="#how-the-prefix-cache-contaminates-prefill-rates" title="How the prefix cache contaminates prefill rates">How the prefix cache contaminates prefill rates</a></li><li><a href="#warm-up-costs-that-steady-state-never-pays" title="Warm-up costs that steady state never pays">Warm-up costs that steady state never pays</a></li><li><a href="#concurrency-rooflines-and-the-remaining-confounds" title="Concurrency, rooflines, and the remaining confounds">Concurrency, rooflines, and the remaining confounds</a></li><li><a href="#what-a-reproducible-benchmark-must-state" title="What a reproducible benchmark must state">What a reproducible benchmark must state</a></li><li><a href="#guide-title-30-measurement" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

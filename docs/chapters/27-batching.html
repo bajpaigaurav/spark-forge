@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">27 &middot; Continuous batching and the scheduler</span></a>
 <span class="spacer"></span>
 <span class="folio">27 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,16 +601,19 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="26-prefill-decode.html">26 &middot; Two regimes in one machine</a> and <a class="xref" href="12-paged-attention.html">12 &middot; Virtual memory for the KV cache</a>. Terms: <a href="../glossary.html#continuous-batching">continuous batching</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#prefill">prefill</a> &middot; <a href="../glossary.html#decode">decode</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#roofline">roofline</a> &middot; <a href="../glossary.html#arithmetic-intensity">arithmetic intensity</a> &middot; <a href="../glossary.html#fp32">fp32</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#what-a-decode-step-costs">What a decode step costs</a></li><li><a href="#iteration-level-scheduling-and-selective-batching">Iteration-level scheduling and selective batching</a></li><li><a href="#chunked-prefill-and-the-roofline">Chunked prefill and the roofline</a></li><li><a href="#the-scheduler-s-phases-and-admission-arithmetic">The scheduler's phases and admission arithmetic</a></li><li><a href="#eviction-and-fairness">Eviction and fairness</a></li><li><a href="#prefix-caching-throughput-and-the-reservation-tradeoff">Prefix caching, throughput, and the reservation tradeoff</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#what-a-decode-step-costs" title="What a decode step costs">What a decode step costs</a></li><li><a href="#iteration-level-scheduling-and-selective-batching" title="Iteration-level scheduling and selective batching">Iteration-level scheduling and selective batching</a></li><li><a href="#chunked-prefill-and-the-roofline" title="Chunked prefill and the roofline">Chunked prefill and the roofline</a></li><li><a href="#the-scheduler-s-phases-and-admission-arithmetic" title="The scheduler's phases and admission arithmetic">The scheduler's phases and admission arithmetic</a></li><li><a href="#eviction-and-fairness" title="Eviction and fairness">Eviction and fairness</a></li><li><a href="#prefix-caching-throughput-and-the-reservation-tradeoff" title="Prefix caching, throughput, and the reservation tradeoff">Prefix caching, throughput, and the reservation tradeoff</a></li><li><a href="#guide-title-27-batching" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
 <p>Four requests arrive within a few milliseconds of one another. The naive move packs their prompts into one tensor, pads the short prompts up to the longest, and decodes until every sequence has emitted its last token. Static batching wastes the machine twice.</p>
-<p>Padding wastes prefill. A batch whose longest prompt runs to 100,000 tokens forces every shorter prompt out to that length, and the attention and feed-forward layers chew through the padding as if it were text. Decode wastes more. Sequences finish at different times. When one request stops after 200 tokens and its neighbour keeps going, the finished sequence still holds a row, still has its KV cache read on every step, and emits nothing. The batch runs at the speed of its slowest member.</p>
+<p>Padding wastes prefill. A batch whose longest prompt runs to 100,000 tokens forces every shorter prompt out to that length, and the attention and feed-forward layers chew through the padding as if it were text.</p>
+<p>Decode wastes more. Sequences finish at different times. When one request stops after 200 tokens and its neighbour keeps going, the finished sequence still holds a row, still has its KV cache read on every step, and emits nothing. The batch runs at the speed of its slowest member.</p>
 <h3 id="what-a-decode-step-costs">What a decode step costs</h3>
-<p>A transformer layer projects each token into queries, keys, and values, attends over the keys and values of all previous tokens, and writes the new key and value into a cache. Generating token n+1 reuses the cache from tokens 1 through n, so the step reads the whole cache plus the weights and does one token's worth of arithmetic. That ratio of bytes read to FLOPs separates decode from prefill. On an H100 the balance point is 295 FLOPs per byte; a decode step at batch one sits near one FLOP per byte, so the memory bus is the constraint and the arithmetic units wait. A 70B model at four bits reads 35 GB of weights per token, which at 3,350 GB/s sets a floor of 10.4 ms per token. The cache read is on top of that.</p>
+<p>A transformer layer projects each token into queries, keys, and values, attends over the keys and values of all previous tokens, and writes the new key and value into a cache. Generating token n+1 reuses the cache from tokens 1 through n, so the step reads the whole cache plus the weights and does one token's worth of arithmetic.</p>
+<p>That ratio of bytes read to FLOPs separates decode from prefill. On an H100 the balance point is 295 FLOPs per byte; a decode step at batch one sits near one FLOP per byte, so the memory bus is the constraint and the arithmetic units wait.</p>
+<p>A 70B model at four bits reads 35 GB of weights per token, which at 3,350 GB/s sets a floor of 10.4 ms per token. The cache read is on top of that.</p>
 <p>Llama 2 70B has 80 layers with 8 KV heads at 128 dimensions, so each layer holds 8 × 128 = 1,024 values per position, and keys and values across all layers come to 2 × 80 × 1,024 = 163,840 values per position. At two bytes each that is 327,680 bytes per position.</p>
 <h3 id="iteration-level-scheduling-and-selective-batching">Iteration-level scheduling and selective batching</h3>
-<p>Gyeong-In Yu and colleagues at Seoul National University named the fix at OSDI in 2022. Orca introduced iteration-level scheduling, which rebuilds the batch at every decode step. At step t the scheduler holds a set of active sequences, picks a subset that fits the memory budget, runs one forward pass, samples one token per sequence, appends it, and retires anything that emitted an end-of-sequence token or hit its length budget. New requests fill the slots the retirements freed. The batch dimension changes every step. A request can join at step 40 and leave at step 41; another can hold a slot from step 41 to step 900.</p>
+<p>Gyeong-In Yu and colleagues at Seoul National University named the fix at OSDI in 2022. Orca introduced iteration-level scheduling, which rebuilds the batch at every decode step.</p>
 
 <figure class="chapter-figure" data-fig-id="static-versus-continuous-batch">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Static rows hold dead weight; continuous rows refill">
@@ -576,16 +635,22 @@ Padding wastes prefill too: a batch whose longest prompt is 100,000 tokens force
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to compare static and continuous batching step by step.", "steps": [{"label": "Step 1: four requests arrive together. Both schedules start with three resident rows decoding, and both look the same.", "highlight": ["step-1", "lane-s1", "lane-s2", "lane-s3", "lane-c1", "lane-c2", "lane-c3"]}, {"label": "Step 2: R2 and R3 finish. Static keeps their rows in the batch; continuous frees the slots and retires the sequences.", "highlight": ["step-1", "lane-s1", "lane-s2", "lane-s3", "lane-c1", "lane-c2", "lane-c3", "step-2", "retire-s2", "retire-s3", "retire-c2", "retire-c3"]}, {"label": "Step 3: continuous admits R4 into a freed slot, so the batch dimension changes at every step; static has one live row and two dead ones.", "highlight": ["step-1", "lane-s1", "lane-s2", "lane-s3", "lane-c1", "lane-c2", "lane-c3", "step-2", "retire-s2", "retire-s3", "retire-c2", "retire-c3", "step-3", "retire-s1", "retire-c1", "lane-c4", "admit-c4"]}, {"label": "Steps 4 and 5: static still reads the two finished rows on every step and emits nothing from them, so the batch runs at the speed of its slowest member.", "highlight": ["step-1", "lane-s1", "lane-s2", "lane-s3", "lane-c1", "lane-c2", "lane-c3", "step-2", "retire-s2", "retire-s3", "retire-c2", "retire-c3", "step-3", "retire-s1", "retire-c1", "lane-c4", "admit-c4", "step-4", "waste-s2", "waste-s3"]}, {"label": "Step 6: R1 finishes and the static batch retires as a whole, having paid for two idle rows on four of its six steps. Continuous had R4 decoding in the freed slot for those same steps.", "highlight": ["step-1", "lane-s1", "lane-s2", "lane-s3", "lane-c1", "lane-c2", "lane-c3", "step-2", "retire-s2", "retire-s3", "retire-c2", "retire-c3", "step-3", "retire-s1", "retire-c1", "lane-c4", "admit-c4", "step-4", "waste-s2", "waste-s3", "step-5", "step-6"]}]}</script>
 </figure>
 
-<p>That requires attention to stop being one dense matrix multiply. Sequences in a batch sit at different positions and carry different masks. Orca's answer, selective batching, splits the work by operator. The linear projections are position-independent, so every row in the batch goes through one batched matmul. Attention needs per-sequence work. Each query must see only the keys and values of its own sequence, so the kernel segments the batch. It packs the token rows into one buffer, carries a per-token position id so rotary embeddings land at the right offset, and builds a block-diagonal mask that zeroes out cross-sequence attention. In practice the kernel either launches one attention call per sequence and concatenates the outputs, or runs a single fused kernel that reads a per-sequence block table and a per-sequence query range. Either way the projections batch and the attention does not.</p>
+<p>At step t the scheduler holds a set of active sequences, picks a subset that fits the memory budget, runs one forward pass, samples one token per sequence, appends it, and retires anything that emitted an end-of-sequence token or hit its length budget. New requests fill the slots the retirements freed. The batch dimension changes every step. A request can join at step 40 and leave at step 41; another can hold a slot from step 41 to step 900.</p>
+<p>That requires attention to stop being one dense matrix multiply. Sequences in a batch sit at different positions and carry different masks. Orca's answer, selective batching, splits the work by operator. The linear projections are position-independent, so every row in the batch goes through one batched matmul.</p>
+<p>Attention needs per-sequence work. Each query must see only the keys and values of its own sequence, so the kernel segments the batch.</p>
+<p>It packs the token rows into one buffer, carries a per-token position id so rotary embeddings land at the right offset, and builds a block-diagonal mask that zeroes out cross-sequence attention. In practice the kernel either launches one attention call per sequence and concatenates the outputs, or runs a single fused kernel that reads a per-sequence block table and a per-sequence query range. Either way the projections batch and the attention does not.</p>
 <h3 id="chunked-prefill-and-the-roofline">Chunked prefill and the roofline</h3>
-<p>Orca left the second problem alone. A new request arrives with a long prompt, and prefill for that prompt is one lump of compute. A fully uncached 100,000-token prompt occupies the machine for as long as its prefill takes, and every decode in flight waits behind it. Sarathi-Serve, published by Amey Agrawal and colleagues in 2024, split prompts into chunks and interleaved those chunks with decode steps.</p>
-<p>A <a class="xref" href="29-roofline.html">roofline</a> argument justifies it, and the arithmetic is short. For a decode step at batch size B, the machine reads roughly the weight bytes and performs about 2NB FLOPs, where N is the parameter count. Arithmetic intensity is 16B/p FLOPs per byte for p-bit weights. For 16-bit and 8-bit weights that is B to 2B; 4-bit weights give 4B and fp32 gives 0.5B. At B = 4, the 16- and 8-bit range is 4 to 8 FLOPs per byte. For a prefill chunk of L tokens, intensity is about 2L/w, where w is bytes per weight; with fp16 weights a 2,048-token chunk is about 2,048 FLOPs per byte, and 4,096 only for one-byte weights. The machine's ridge point, where compute and bandwidth take the same time, falls between those figures: 295 FLOPs per byte on an H100.</p>
+<p>Orca left the second problem alone. A new request arrives with a long prompt, and prefill for that prompt is one lump of compute. A fully uncached 100,000-token prompt occupies the machine for as long as its prefill takes, and every decode in flight waits behind it.</p>
+<p>Sarathi-Serve, published by Amey Agrawal and colleagues in 2024, split prompts into chunks and interleaved those chunks with decode steps.</p>
+<p>A <a class="xref" href="29-roofline.html">roofline</a> argument justifies it, and the arithmetic is short. For a decode step at batch size B, the machine reads roughly the weight bytes and performs about 2NB FLOPs, where N is the parameter count. Arithmetic intensity is 16B/p FLOPs per byte for p-bit weights. For 16-bit and 8-bit weights that is B to 2B; 4-bit weights give 4B and fp32 gives 0.5B.</p>
+<p>At B = 4, the 16- and 8-bit range is 4 to 8 FLOPs per byte. For a prefill chunk of L tokens, intensity is about 2L/w, where w is bytes per weight; with fp16 weights a 2,048-token chunk is about 2,048 FLOPs per byte, and 4,096 only for one-byte weights. The machine's ridge point, where compute and bandwidth take the same time, falls between those figures: 295 FLOPs per byte on an H100.</p>
 <p>Decode at batch 4 is two orders of magnitude below the ridge; a 2,048-token prefill chunk is above it. That gap is what chunked prefill exploits. The chunk's FLOPs ride on arithmetic units that decode leaves idle, and the weights are already resident.</p>
 <p>The SMs have small SRAM caches, the HBM stack is the next level down and holds the weights and KV, and every byte that misses SRAM costs a trip to that larger pool.</p>
-<p>The trick fails when the chunk grows large enough that its compute time stops hiding under the decode step. Decode at batch 4 reads four caches instead of one, so its step is longer than the single-stream floor of 10.4 ms but nowhere near four times that, because the weight read is shared. Write f for the KV share of per-token traffic at batch one; the speedup ceiling is 4/(1+3f), and at f = 0.4 that is 1.8×. A chunk of 512 tokens at the ridge is a serious fraction of such a step, so it lengthens the step by a visible margin. A chunk of 128 tokens is a tenth of that. The scheduler's per-step prefill cap is the knob.</p>
-<p>With a cap of C tokens, a prompt of length L takes ceil(L / C) iterations to prefill, and any decode sharing those iterations waits at most C tokens of extra compute per step. For the 100,000-token prompt, C = 128 means 782 iterations and C = 512 means 196 iterations. Small chunks buy smoothness and pay in iteration count.</p>
+<p>The trick fails when the chunk grows large enough that its compute time stops hiding under the decode step. Decode at batch 4 reads four caches instead of one, so its step is longer than the single-stream floor of 10.4 ms but nowhere near four times that, because the weight read is shared.</p>
+<p>Write f for the KV share of per-token traffic at batch one; the speedup ceiling is 4/(1+3f), and at f = 0.4 that is 1.8×. A chunk of 512 tokens at the ridge is a serious fraction of such a step, so it lengthens the step by a visible margin. A chunk of 128 tokens is a tenth of that.</p>
+<p>The scheduler's per-step prefill cap is the knob. With a cap of C tokens, a prompt of length L takes ceil(L / C) iterations to prefill, and any decode sharing those iterations waits at most C tokens of extra compute per step. For the 100,000-token prompt, C = 128 means 782 iterations and C = 512 means 196 iterations. Small chunks buy smoothness and pay in iteration count.</p>
 <h3 id="the-scheduler-s-phases-and-admission-arithmetic">The scheduler's phases and admission arithmetic</h3>
-<p>Every iteration runs the same five phases. First, retirement. Sequences that emitted an end-of-sequence token or hit their budget release their KV blocks and their stream slot. Second, admission. The scheduler walks the queue in arrival order, tests each candidate against the memory budget, and admits the ones that fit. Third, preemption. If a high-priority arrival cannot fit, the scheduler picks a resident sequence, usually the newest or the one with the largest KV footprint, and either swaps its blocks out or drops them for recompute. Fourth, the prefill cap. The scheduler takes at most C uncached prompt tokens from the admitted requests. Fifth, the forward pass. Decode rows and the prefill chunk go through one batched call.</p>
+<p>Every iteration runs the same five phases. First, retirement. Sequences that emitted an end-of-sequence token or hit their budget release their KV blocks and their stream slot.</p>
 
 <figure class="chapter-figure" data-fig-id="pool-admission-split">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Each stream's share: 32,768 + 16 + 2 reserved, 32,750 usable">
@@ -607,19 +672,30 @@ Padding wastes prefill too: a batch whose longest prompt is 100,000 tokens force
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to derive the per-stream context ceiling.", "steps": [{"label": "A KV pool of 262,144 positions shared across four concurrent streams gives each stream 262,144 / 4 = 65,536 positions.", "highlight": ["span-0", "span-1"]}, {"label": "Admission reserves the default reply budget of 32,768 tokens, rounds the batch width up to the decode kernel's 16-row granularity, and adds two boundary tokens.", "highlight": ["span-0", "span-1", "span-2", "span-3"]}, {"label": "The arithmetic is 65,536 − 32,768 − 16 − 2 = 32,750 positions per stream, and every stream gets the same split whether or not it will use the budget.", "highlight": ["span-0", "span-1", "span-2", "span-3", "span-4", "span-5", "span-6", "span-7"]}, {"label": "Raise the pool to the model's full 1,048,576-position window and the cache cost multiplies by four, since 262,144 covers a quarter of it: 1,048,576 / 4 = 262,144, minus 32,768 = 229,376, minus 16 = 229,360, minus 2 = 229,358 positions per stream.", "highlight": ["span-0", "span-1", "span-2", "span-3", "span-4", "span-5", "span-6", "span-7"]}]}</script>
 </figure>
 
+<p>Second, admission. The scheduler walks the queue in arrival order, tests each candidate against the memory budget, and admits the ones that fit.</p>
+<p>Third, preemption. If a high-priority arrival cannot fit, the scheduler picks a resident sequence, usually the newest or the one with the largest KV footprint, and either swaps its blocks out or drops them for recompute.</p>
+<p>Fourth, the prefill cap. The scheduler takes at most C uncached prompt tokens from the admitted requests. Fifth, the forward pass. Decode rows and the prefill chunk go through one batched call.</p>
 <p>A KV pool of 262,144 positions shared across four concurrent streams gives each stream 65,536 positions. Admission then reserves the default reply budget of 32,768 tokens, rounds the batch width up to the decode kernel's 16-row granularity, and adds two boundary tokens. The arithmetic is 65,536 − 32,768 − 16 − 2 = 32,750 positions per stream. That is the context ceiling a request sees.</p>
 <p>The model's native window is 1,048,576 positions, so the pool is a deliberate slice of the memory that also holds weights and live streams. Raising the pool to the full window multiplies the cache cost by four, since the pool covers a quarter of the window at 262,144 positions. The ceiling arithmetic would then run 1,048,576 / 4 = 262,144, minus 32,768 = 229,376, minus 16 = 229,360, minus 2 = 229,358 positions per stream. The scheduler divides the pool equally and reserves the full default reply budget for every stream, whether or not the stream will use it.</p>
 <h3 id="eviction-and-fairness">Eviction and fairness</h3>
-<p>When the pool fills, the scheduler has three options. It can refuse the arrival and leave it queued. It can swap a resident sequence's blocks to another region of memory and read them back later. Or it can drop the blocks and recompute the prefill when the sequence returns. The costs differ by orders of magnitude. A 32,750-position sequence on Llama 2 70B, whose cache is 327,680 bytes per position, holds 32,750 × 327,680 = 10,731,520,000 bytes of KV. Copying that out and back moves twice those bytes, which at 3,350 GB/s is well under a second. Recomputing the same sequence means running every weight matrix over 32,750 rows, which is orders of magnitude more work than moving the bytes. Swap wins, which is why the allocator matters as much as the policy.</p>
-<p>vLLM's PagedAttention, published by Woosuk Kwon and colleagues in 2023, gave the allocator page-sized blocks, 16 tokens by default, so a sequence's cache can be non-contiguous and reclaimed incrementally. The fragmentation cost is bounded. A sequence wastes at most one partial block, so the waste is bounded by 16 positions × 327,680 bytes = 5,242,880 bytes per sequence, and the average is half that. A contiguous allocator that reserves the maximum length up front wastes the difference between reservation and use instead, and for a request that declares 32,768 tokens and generates 200, that difference is most of the per-stream slice.</p>
-<p>Fairness is the second decision. First-come-first-served is simple and predictable, but a long generation can occupy a batch slot for a long time and, once the batch is full, delay every arrival behind it. Shortest-remaining-first lowers mean latency, and it can starve. Suppose a long request has 200 tokens left and each decode step costs 10.4 ms of memory time, so the long request needs about 2.1 seconds of service. Now a stream of 10-token requests arrives every 50 ms. Each short request needs 10 × 10.4 ms = 104 ms of stream time, so the arrival rate exceeds the service rate and the queue never drains. The long request waits forever.</p>
+<p>When the pool fills, the scheduler has three options. It can refuse the arrival and leave it queued. It can swap a resident sequence's blocks to another region of memory and read them back later. Or it can drop the blocks and recompute the prefill when the sequence returns.</p>
+<p>The costs differ by orders of magnitude. A 32,750-position sequence on Llama 2 70B, whose cache is 327,680 bytes per position, holds 32,750 × 327,680 = 10,731,520,000 bytes of KV. Copying that out and back moves twice those bytes, which at 3,350 GB/s is well under a second. Recomputing the same sequence means running every weight matrix over 32,750 rows, which is orders of magnitude more work than moving the bytes. Swap wins, which is why the allocator matters as much as the policy.</p>
+<p>vLLM's PagedAttention, published by Woosuk Kwon and colleagues in 2023, gave the allocator page-sized blocks, 16 tokens by default, so a sequence's cache can be non-contiguous and reclaimed incrementally. The fragmentation cost is bounded. A sequence wastes at most one partial block, so the waste is bounded by 16 positions × 327,680 bytes = 5,242,880 bytes per sequence, and the average is half that.</p>
+<p>A contiguous allocator that reserves the maximum length up front wastes the difference between reservation and use instead, and for a request that declares 32,768 tokens and generates 200, that difference is most of the per-stream slice.</p>
+<p>Fairness is the second decision. First-come-first-served is simple and predictable, but a long generation can occupy a batch slot for a long time and, once the batch is full, delay every arrival behind it. Shortest-remaining-first lowers mean latency, and it can starve.</p>
+<p>Suppose a long request has 200 tokens left and each decode step costs 10.4 ms of memory time, so the long request needs about 2.1 seconds of service. Now a stream of 10-token requests arrives every 50 ms. Each short request needs 10 × 10.4 ms = 104 ms of stream time, so the arrival rate exceeds the service rate and the queue never drains. The long request waits forever.</p>
 <p>A per-step prefill cap bounds the damage in the other direction, because no single admission can add more than C tokens of prefill compute to a step, and a scheduler that also ages queued requests eventually runs the long one.</p>
 <h3 id="prefix-caching-throughput-and-the-reservation-tradeoff">Prefix caching, throughput, and the reservation tradeoff</h3>
-<p>Prefix caching changes the scheduler's workload before the scheduler sees it. The engine matches a new prompt against blocks already resident in the pool. A hit means the KV for that prefix is already computed, so the prefill job shrinks from L tokens to L minus the matched length. The projections and attention for those matched tokens are skipped, their KV blocks are reused in place, and the kernel starts at the matched length to compute only the suffix. Attention for the suffix reads the cached prefix blocks alongside the new ones. A 100,000-token prompt that matches 65,536 cached tokens prefills 100,000 − 65,536 = 34,464 tokens. The saving counts as wall-clock time only when the machine would otherwise have been busy with that work.</p>
-<p>The throughput payoff is real and bounded. Aggregate decode sums the tokens per second across all active streams. Four streams in one step emit four tokens and read four caches, while the weight read is shared, so aggregate throughput rises and the per-stream rate falls. The ceiling is 4/(1+3f) with f the KV share at batch one; at f = 0.4 it is 1.8×. The mechanism shows up per step. At batch one a step emits one token for one weight read and one cache read. At batch four the step emits four tokens for the same weight read plus four cache reads, so the weight read is amortized and the cache traffic is not.</p>
-<p>Admitting one more stream costs almost nothing until the 16-row width fills. The kernel launches in the same shape whether it holds 4 rows or 16, and the 12 padding rows at concurrency four consume registers and issue slots but no KV bytes, so the step time does not grow in proportion to the row count. Past 16 rows the kernel runs a second wave, and each wave re-reads the weights, so the step time roughly doubles. What grows before that point is KV traffic, because every step reads the cache of every resident sequence, and those reads all come out of the same memory bus. Continuous batching recovers the waste static batching creates. It does not manufacture bandwidth.</p>
+<p>Prefix caching changes the scheduler's workload before the scheduler sees it. The engine matches a new prompt against blocks already resident in the pool. A hit means the KV for that prefix is already computed, so the prefill job shrinks from L tokens to L minus the matched length.</p>
+<p>The projections and attention for those matched tokens are skipped, their KV blocks are reused in place, and the kernel starts at the matched length to compute only the suffix. Attention for the suffix reads the cached prefix blocks alongside the new ones. A 100,000-token prompt that matches 65,536 cached tokens prefills 100,000 − 65,536 = 34,464 tokens. The saving counts as wall-clock time only when the machine would otherwise have been busy with that work.</p>
+<p>The throughput payoff is real and bounded. Aggregate decode sums the tokens per second across all active streams. Four streams in one step emit four tokens and read four caches, while the weight read is shared, so aggregate throughput rises and the per-stream rate falls.</p>
+<p>The ceiling is 4/(1+3f) with f the KV share at batch one; at f = 0.4 it is 1.8×. The mechanism shows up per step.</p>
+<p>At batch one a step emits one token for one weight read and one cache read. At batch four the step emits four tokens for the same weight read plus four cache reads, so the weight read is amortized and the cache traffic is not.</p>
+<p>Admitting one more stream costs almost nothing until the 16-row width fills. The kernel launches in the same shape whether it holds 4 rows or 16, and the 12 padding rows at concurrency four consume registers and issue slots but no KV bytes, so the step time does not grow in proportion to the row count.</p>
+<p>Past 16 rows the kernel runs a second wave, and each wave re-reads the weights, so the step time roughly doubles. What grows before that point is KV traffic, because every step reads the cache of every resident sequence, and those reads all come out of the same memory bus. Continuous batching recovers the waste static batching creates. It does not manufacture bandwidth.</p>
 <p>Any throughput figure needs its definitions beside it. Time to first token runs from request arrival to the first sampled token and is dominated by prefill on long prompts. Decode duration runs from the first token to the last and scales with the reply length. Aggregate tokens per second is the sum over active streams, so it rises with concurrency while per-stream latency falls. A number quoted without its concurrency and its prompt length describes a workload, not a model.</p>
-<p>Continuous batching is the most consequential serving idea of the last several years, and it lives in the scheduler. Orca's contribution was noticing that the batch is a queue. The weak part is the equal-split reservation. Reserving 32,768 tokens of reply budget for every stream at admission is simple, and it throws away capacity when requests are short, since a typical request generates 200 tokens. A scheduler that sized each reservation to the request's declared budget and rebalanced as sequences retired would fit more streams into the same 262,144 positions. This engine chose predictability, and the cost of that choice is measurable in the gap between 32,768 reserved positions and the 200 tokens a typical request actually uses.</p>
+<p>Continuous batching is the most consequential serving idea of the last several years, and it lives in the scheduler. Orca's contribution was noticing that the batch is a queue.</p>
+<p>The weak part is the equal-split reservation. Reserving 32,768 tokens of reply budget for every stream at admission is simple, and it throws away capacity when requests are short, since a typical request generates 200 tokens. A scheduler that sized each reservation to the request's declared budget and rebalanced as sequences retired would fit more streams into the same 262,144 positions. This engine chose predictability, and the cost of that choice is measurable in the gap between 32,768 reserved positions and the 200 tokens a typical request actually uses.</p>
 </article>
 
 
@@ -637,6 +713,18 @@ Padding wastes prefill too: a batch whose longest prompt is 100,000 tokens force
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-27-batching">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-27-batching">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why static batching wastes both prefill and decode, and how iteration-level scheduling fixes it.</li><li>How chunked prefill uses the roofline to hide prompt work under decode steps.</li><li>How admission, eviction, fairness, and prefix caching shape the scheduler's throughput.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does chunked prefill help a decode stream?</summary><p>Decode at batch 4 sits far below the 295 FLOPs per byte ridge, while a 2,048-token prefill chunk is above it. The chunk's FLOPs use arithmetic units decode leaves idle, and the weights are already resident.</p></details><details class="guide-q"><summary>How many iterations does a 100,000-token prompt take to prefill with C = 128, and what is the ceiling on positions per stream?</summary><p>C = 128 gives 782 iterations for the 100,000-token prompt. Admission leaves 65,536 − 32,768 − 16 − 2 = 32,750 positions per stream.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="26-prefill-decode.html"><span class="dir">Previous</span>Two regimes in one machine</a><a class="next" href="28-parallelism.html"><span class="dir">Next</span>Splitting a model across devices</a>
 </nav>
@@ -644,7 +732,7 @@ Padding wastes prefill too: a batch whose longest prompt is 100,000 tokens force
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#what-a-decode-step-costs" title="What a decode step costs">What a decode step costs</a></li><li><a href="#iteration-level-scheduling-and-selective-batching" title="Iteration-level scheduling and selective batching">Iteration-level scheduling and selective batching</a></li><li><a href="#chunked-prefill-and-the-roofline" title="Chunked prefill and the roofline">Chunked prefill and the roofline</a></li><li><a href="#the-scheduler-s-phases-and-admission-arithmetic" title="The scheduler's phases and admission arithmetic">The scheduler's phases and admission arithmetic</a></li><li><a href="#eviction-and-fairness" title="Eviction and fairness">Eviction and fairness</a></li><li><a href="#prefix-caching-throughput-and-the-reservation-tradeoff" title="Prefix caching, throughput, and the reservation tradeoff">Prefix caching, throughput, and the reservation tradeoff</a></li></ul>
+<ul><li><a href="#what-a-decode-step-costs" title="What a decode step costs">What a decode step costs</a></li><li><a href="#iteration-level-scheduling-and-selective-batching" title="Iteration-level scheduling and selective batching">Iteration-level scheduling and selective batching</a></li><li><a href="#chunked-prefill-and-the-roofline" title="Chunked prefill and the roofline">Chunked prefill and the roofline</a></li><li><a href="#the-scheduler-s-phases-and-admission-arithmetic" title="The scheduler's phases and admission arithmetic">The scheduler's phases and admission arithmetic</a></li><li><a href="#eviction-and-fairness" title="Eviction and fairness">Eviction and fairness</a></li><li><a href="#prefix-caching-throughput-and-the-reservation-tradeoff" title="Prefix caching, throughput, and the reservation tradeoff">Prefix caching, throughput, and the reservation tradeoff</a></li><li><a href="#guide-title-27-batching" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

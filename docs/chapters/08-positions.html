@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">08 &middot; Attention has no idea where it is</span></a>
 <span class="spacer"></span>
 <span class="folio">08 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,17 +601,21 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="05-scaled-dot-product.html">05 &middot; The 2017 move: drop the recurrence</a>. Terms: <a href="../glossary.html#permutation-equivariant">permutation equivariant</a> &middot; <a href="../glossary.html#attention">attention</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#temperature">temperature</a> &middot; <a href="../glossary.html#logits">logits</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#unmasked-attention-is-permutation-equivariant">Unmasked attention is permutation-equivariant</a></li><li><a href="#the-causal-mask-makes-a-decoder-order-sensitive">The causal mask makes a decoder order-sensitive</a></li><li><a href="#sinusoidal-encodings-and-the-offset-property">Sinusoidal encodings and the offset property</a></li><li><a href="#learned-tables-and-relative-position-biases">Learned tables and relative position biases</a></li><li><a href="#rotary-position-embedding-and-the-scaling-knob">Rotary position embedding and the scaling knob</a></li><li><a href="#kv-cache-memory-and-admission">KV cache memory and admission</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#unmasked-attention-is-permutation-equivariant" title="Unmasked attention is permutation-equivariant">Unmasked attention is permutation-equivariant</a></li><li><a href="#the-causal-mask-makes-a-decoder-order-sensitive" title="The causal mask makes a decoder order-sensitive">The causal mask makes a decoder order-sensitive</a></li><li><a href="#sinusoidal-encodings-and-the-offset-property" title="Sinusoidal encodings and the offset property">Sinusoidal encodings and the offset property</a></li><li><a href="#learned-tables-and-relative-position-biases" title="Learned tables and relative position biases">Learned tables and relative position biases</a></li><li><a href="#rotary-position-embedding-and-the-scaling-knob" title="Rotary position embedding and the scaling knob">Rotary position embedding and the scaling knob</a></li><li><a href="#kv-cache-memory-and-admission" title="KV cache memory and admission">KV cache memory and admission</a></li><li><a href="#guide-title-08-positions" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
 <h3 id="unmasked-attention-is-permutation-equivariant">Unmasked attention is permutation-equivariant</h3>
 <p>"The dog bit the man", run through one bidirectional self-attention layer, and "man the dog the bit", run through the same layer, produce the same set of output vectors. Every vector from the first run appears in the second, and only the ordering changed.</p>
-<p>That follows from the arithmetic for a layer with no mask. For token i the layer produces a weighted average of value vectors, where the weight on token j is the softmax over q_i · k_j / √d_k across all j. Permute the input by some π and every query, key and value travels with its token. The collection of dot products is the same collection, so the softmax normalises over the same numbers and assigns the same weights, so the output that used to sit at position i now sits at position π(i). Unmasked self-attention is equivariant to permutation. No index is read in the score.</p>
+<p>That follows from the arithmetic for a layer with no mask. For token i the layer produces a weighted average of value vectors, where the weight on token j is the softmax over q_i · k_j / √d_k across all j.</p>
+<p>Permute the input by some π and every query, key and value travels with its token. The collection of dot products is the same collection, so the softmax normalises over the same numbers and assigns the same weights, so the output that used to sit at position i now sits at position π(i). Unmasked self-attention is equivariant to permutation. No index is read in the score.</p>
+<p>A bag of tokens ignores order because the layer reads only the token vectors.</p>
 <h3 id="the-causal-mask-makes-a-decoder-order-sensitive">The causal mask makes a decoder order-sensitive</h3>
-<p>Decoder self-attention is different. A causal mask adds negative infinity to score i,j when j is greater than i, so token i can attend only to j less than or equal to i. The mask depends on i and j, so permuting tokens changes which pairs are allowed. A three-token example makes the break visible. Use scalar queries q=(1,2,3), keys k=(1,0,1), and values v=(10,20,30). Without a mask, token 2 scores against all keys as (2,0,2); softmax gives (0.468,0.063,0.468) and output 19.98. With a causal mask, token 2 sees only keys 1 and 2, scores (2,0); softmax gives (0.881,0.119) and output 11.19. Move token 2 to first position and the allowed set changes again. The bag-of-tokens claim holds only for unmasked attention. A decoder is order-sensitive by construction.</p>
+<p>Decoder self-attention is different. A causal mask adds negative infinity to score i,j when j is greater than i, so token i can attend only to j less than or equal to i. The mask depends on i and j, so permuting tokens changes which pairs are allowed.</p>
+<p>A three-token example makes the break visible. Use scalar queries q=(1,2,3), keys k=(1,0,1), and values v=(10,20,30). Without a mask, token 2 scores against all keys as (2,0,2); softmax gives (0.468,0.063,0.468) and output 19.98. With a causal mask, token 2 sees only keys 1 and 2, scores (2,0); softmax gives (0.881,0.119) and output 11.19.</p>
+<p>Move token 2 to first position and the allowed set changes again. The bag-of-tokens claim holds only for unmasked attention. A decoder is order-sensitive by construction.</p>
 <p>A transformer with no positional signal and no mask sees a bag of tokens. "Dog bites man" and "man bites dog" are the same input to it. Word order has to be inserted deliberately, and the four generations of that insertion are most of the story of how modern models behave at long context.</p>
 <h3 id="sinusoidal-encodings-and-the-offset-property">Sinusoidal encodings and the offset property</h3>
-<p>The first generation is the sinusoidal encoding of Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin, published as "Attention Is All You Need" in 2017. For dimension pair i and position p they set one slot to sin(p / 10000^(2i/d)) and the next to cos of the same argument. The wavelengths form a geometric ladder. The fastest pair completes a full cycle every 2π positions; the slowest takes roughly 10000·2π. The design has one property that matters for attention. Because sin(a+k) equals sin a cos k plus cos a sin k, and cos(a+k) equals cos a cos k minus sin a sin k, the pair at position p+k is the pair at p multiplied by the matrix [[cos k, sin k], [-sin k, cos k]]. For k=1 and p=1, the pair (sin 1, cos 1) is (0.841,0.540); the matrix [[0.540,0.841],[-0.841,0.540]] gives (0.908,-0.415), which is (sin 2, cos 2).</p>
+<p>The first generation is the sinusoidal encoding of Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser and Polosukhin, published as "Attention Is All You Need" in 2017. For dimension pair i and position p they set one slot to sin(p / 10000^(2i/d)) and the next to cos of the same argument.</p>
 
 <figure class="chapter-figure" data-fig-id="sinusoidal-ladder">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="The sinusoidal ladder: angle per position and frequency">
@@ -577,14 +637,20 @@ Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 51
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to walk the frequency ladder, then the p = 1 to p = 2 rotation.", "steps": [{"label": "Pair i = 0 advances θ_0 = 1 radian per position and wraps every 2π.", "highlight": ["pair-0"]}, {"label": "Pair i = 1 advances θ_1 = 0.9647 radians per position.", "highlight": ["pair-0", "pair-1"]}, {"label": "Pair i = 2 advances θ_2 = 0.9306.", "highlight": ["pair-0", "pair-1", "pair-2"]}, {"label": "Pair i = 3 advances θ_3 = 0.8977; the slowest pair needs about 10000·2π positions per turn.", "highlight": ["pair-0", "pair-1", "pair-2", "pair-3"]}, {"label": "p = 1: the pair (sin 1, cos 1) is (0.841, 0.540).", "highlight": ["cell-p1"]}, {"label": "p = 2: rotate by k = 1 with [[0.540, 0.841], [−0.841, 0.540]] to get (0.908, −0.415) = (sin 2, cos 2).", "highlight": ["cell-p1", "cell-p2"]}]}</script>
 </figure>
 
-<p>The map depends only on k. A linear projection inside the attention layer can therefore learn to compare tokens by offset rather than by absolute address. The property gives a route, not a guarantee. The projections are fit on a finite range; at longer positions the phase pattern enters combinations not present in training, and high-frequency pairs wrap many times. The original paper trained and tested within a fixed range, so the property was a hope rather than a demonstrated long-context result.</p>
+<p>The wavelengths form a geometric ladder. The fastest pair completes a full cycle every 2π positions; the slowest takes roughly 10000·2π. The design has one property that matters for attention.</p>
+<p>Because sin(a+k) equals sin a cos k plus cos a sin k, and cos(a+k) equals cos a cos k minus sin a sin k, the pair at position p+k is the pair at p multiplied by the matrix [[cos k, sin k], [-sin k, cos k]].</p>
+<p>For k=1 and p=1, the pair (sin 1, cos 1) is (0.841,0.540); the matrix [[0.540,0.841],[-0.841,0.540]] gives (0.908,-0.415), which is (sin 2, cos 2). The map depends only on k.</p>
+<p>A linear projection inside the attention layer can therefore learn to compare tokens by offset rather than by absolute address. That is the bet: inject a signal that makes offset computable.</p>
+<p>The property gives a route, not a guarantee. The projections are fit on a finite range; at longer positions the phase pattern enters combinations not present in training, and high-frequency pairs wrap many times. The original paper trained and tested within a fixed range, so the property was a hope rather than a demonstrated long-context result.</p>
 <h3 id="learned-tables-and-relative-position-biases">Learned tables and relative position biases</h3>
-<p>The second generation dropped the sinusoids for a lookup table. BERT (Devlin, Chang, Lee and Toutanova, 2018) and GPT-2 (Radford, Wu, Child, Luan, Amodei and Sutskever, 2019) learned one vector per position and added it to the token embedding. This works well inside the training length. At position 1025 in a table built for 1024 positions there is no row. Clamping reuses a trained row, typically the last one, at an untrained position; inventing a row feeds a vector the model never trained on. Either way, the model sees a position encoding outside its training distribution. A learned table also entangles where a token is with what it is. The same word at position 5 and position 500 arrives at the first layer wearing different vectors.</p>
-<p>Because the position vector occupies the same dimensions as the token embedding, downstream layers that need position-invariant content must disentangle it from position; layers can also use the entangled signal, so this is a capacity trade-off rather than a hard requirement.</p>
-<p>The third generation made position relative. Shaw, Uszkoreit and Vaswani proposed relative position representations in 2018, adding a learned vector indexed by the clipped offset i−j to each key before the dot product. The score becomes q_i · (k_j + a_clip(i−j,−k,k)), which equals q_i · k_j plus q_i · a_clip(i−j,−k,k). Offsets beyond the maximum distance k share the same vector. Transformer-XL (Dai, Yang, Yang, Carbonell, Le and Salakhutdinov, 2019) built a similar bias out of sinusoids. The extra term is computable. It is not a plain q·k product, so you cannot fold the whole thing into one matmul over cached keys. A cached key vector no longer suffices because the same key needs a different added term for every query position. For a new query i, the q_i·k_j scores are one matmul over cached keys, but the relative term needs q_i·a_{i−j} for each j.</p>
-<p>Naively that is O(nd) multiply-adds; with clipped offsets there are at most 2k+1 distinct a_r, so you can compute q_i·a_r for all r in O(kd) as a separate matmul against the relative-embedding table, then add the appropriate scalar bias to each of the n scores in O(n). So the whole score is not one matmul over cached keys alone.</p>
+<p>The second generation dropped the sinusoids for a lookup table. BERT (Devlin, Chang, Lee and Toutanova, 2018) and GPT-2 (Radford, Wu, Child, Luan, Amodei and Sutskever, 2019) learned one vector per position and added it to the token embedding.</p>
+<p>This works well inside the training length. At position 1025 in a table built for 1024 positions there is no row. Clamping reuses a trained row, typically the last one, at an untrained position; inventing a row feeds a vector the model never trained on. Either way, the model sees a position encoding outside its training distribution.</p>
+<p>A learned table also entangles where a token is with what it is. The same word at position 5 and position 500 arrives at the first layer wearing different vectors. Because the position vector occupies the same dimensions as the token embedding, downstream layers that need position-invariant content must disentangle it from position; layers can also use the entangled signal, so this is a capacity trade-off rather than a hard requirement.</p>
+<p>The third generation made position relative. Shaw, Uszkoreit and Vaswani proposed relative position representations in 2018, adding a learned vector indexed by the clipped offset i−j to each key before the dot product. The score becomes q_i · (k_j + a_clip(i−j,−k,k)), which equals q_i · k_j plus q_i · a_clip(i−j,−k,k). Offsets beyond the maximum distance k share the same vector.</p>
+<p>Transformer-XL (Dai, Yang, Yang, Carbonell, Le and Salakhutdinov, 2019) built a similar bias out of sinusoids. The extra term is computable. It is not a plain q·k product, so you cannot fold the whole thing into one matmul over cached keys. A cached key vector no longer suffices because the same key needs a different added term for every query position.</p>
+<p>For a new query i, the q_i·k_j scores are one matmul over cached keys, but the relative term needs q_i·a_{i−j} for each j. Naively that is O(nd) multiply-adds; with clipped offsets there are at most 2k+1 distinct a_r, so you can compute q_i·a_r for all r in O(kd) as a separate matmul against the relative-embedding table, then add the appropriate scalar bias to each of the n scores in O(n). So the whole score is not one matmul over cached keys alone.</p>
 <h3 id="rotary-position-embedding-and-the-scaling-knob">Rotary position embedding and the scaling knob</h3>
-<p>Rotary position embedding arrived in April 2021 from Jianlin Su and colleagues, in "RoFormer: Enhanced Transformer with Rotary Position Embedding". It applies a rotation instead of an addition. Take the query and key vectors, split them into pairs of dimensions, and for pair m rotate the two components by an angle proportional to position, with frequency θ_m = 10000^(−2m/d). Do the same to the key at its own position. Consider one pair with frequency θ. A query whose unrotated value is (1,0), sitting at position i, becomes (cos iθ, sin iθ). A key with the same unrotated value at position j becomes (cos jθ, sin jθ). Their dot product is cos iθ cos jθ plus sin iθ sin jθ, which is cos((i−j)θ). The absolute positions vanished. For general q and k the pair dot is a linear combination of cos and sin of (i−j)θ, still a function of offset alone.</p>
+<p>Rotary position embedding arrived in April 2021 from Jianlin Su and colleagues, in "RoFormer: Enhanced Transformer with Rotary Position Embedding". It applies a rotation instead of an addition.</p>
 
 <figure class="chapter-figure" data-fig-id="rope-vs-alibi">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="RoPE rotates q and k so the score depends on i − j; ALiBi only adds a bias">
@@ -602,16 +668,23 @@ Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 51
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to compare a rotation with an additive bias.", "steps": [{"label": "RoPE acts on the vectors: q at position i is rotated by iθ, k at position j by jθ.", "highlight": ["rope", "rope-q", "rope-k"]}, {"label": "The rotation makes their dot product cos((i − j)θ), so the score depends on the offset and not on either absolute position.", "highlight": ["rope", "rope-score"]}, {"label": "To reach further, raise the base from 10,000 to 20,220: that stretches positions by 2x without retraining.", "highlight": ["rope", "rope-ext"]}, {"label": "ALiBi touches no vector. Each head gets a fixed slope m_h = 2^(−8h/n): with 8 heads they run 1/2 down to 1/256.", "highlight": ["alibi", "alibi-q", "alibi-k"]}, {"label": "The score is the plain dot product minus m_h|i − j|. At 50 tokens apart that is 25 at m = 1/2 and 0.39 at m = 1/256.", "highlight": ["alibi", "alibi-score"]}, {"label": "There is no base to tune and nothing to retrain, but the bias is a fixed prior: RoPE changes the vectors, ALiBi only shifts the logits.", "highlight": ["rope", "alibi", "rope-score", "alibi-score", "alibi-ext"]}]}</script>
 </figure>
 
-<p>The full dot product is a sum over pairs of linear combinations of cosines and sines of the offset at a spread of frequencies. Position enters the score as a function of distance and nothing else.</p>
-<p>Press, Smith and Lewis published ALiBi in 2021, in "Train Short, Test Long". ALiBi adds no positional vector at all. It subtracts a penalty proportional to distance from the attention score, m_h·|i−j|, with a different slope m_h for each head. For n heads, m_h = 2^(−8h/n) for h from 1 to n. For 8 heads the slopes are 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128 and 1/256. The sequence is geometric because each head's penalty slope sets its effective range, and multiplicative spacing covers a log scale. A head with m=1/2 drops a score by 0.5 per token of distance; at 100 tokens the penalty is 50. A head with m=1/256 drops 0.39 at 100 tokens. Softmax turns that into near-zero weight for far tokens in fast-decay heads. Because the penalty grows linearly, far scores go to negative infinity; there is no periodic ambiguity.</p>
-<p>That is why ALiBi avoids RoPE's unscaled long-range failure.</p>
-<p>RoPE became the default for mechanical reasons. The rotation is applied to the query and key once, at the moment they are produced, so the cached key is already rotated and the cache stays an ordinary matrix. It adds no parameters. And it exposes a knob, the base 10000, which turns out to be tunable at inference time. ALiBi is simpler and extrapolates more gracefully out of the box; its fixed linear decay does not blow up past the training length the way an unscaled rotation does. But ALiBi offers no equivalent knob. By early 2023 LLaMA (Touvron, Lavril, Izacard and colleagues) had adopted RoPE, many derivative models followed, and kernel libraries standardised around it. Adoption is evidence about tooling and pretrained weights, not proof RoPE is better at every length.</p>
-<p>If you want a model trained on a shorter window to handle a longer one, the naive fix is position interpolation, published by Chen, Wong, Chen and Tian in 2023. Divide every position by a scale factor s so the extended sequence occupies the same angular range the model was trained on. It works, but with a cost. Take a training length L=1024 and a token at p=2048, with s=2. The interpolated position is 1024. For θ=0.01, the angle goes from 20.48 radians to 10.24 radians. Adjacent long-range tokens p=2048 and p=2049 become 1024 and 1024.5, so the angle gap is 0.005 instead of 0.01. Low-frequency dimensions lose the resolution that distinguishes them.</p>
-<p>NTK-aware scaling, circulated by bloc97 in 2023 as a community post rather than a paper, fixes that by changing the base instead of the positions. Raise the base and the frequency ladder stretches unevenly. The formula is b' = b·s^(d/(d−2)). For d=128 and s=2, the exponent is 128/126=1.016, so b'=10000·2^1.016=20220. The per-frequency effect is θ_m' = b^(−2m/d)·s^(−2m/(d−2)). The fastest dimension m=0 stays at θ=1. The slowest pair m=63 goes from 10000^(−126/128)≈1/8660 to about 1/17320. Fast dimensions barely move; slow ones stretch a great deal.</p>
-<p>YaRN (Peng, Quesnelle, Fan and Shao, 2023) refined this into a per-dimension ramp between interpolated and extrapolated behaviour. Let λ_m=2π/θ_m and r_m=L/λ_m. With α=1 and β=32, the ramp is γ_m=clamp((r_m−α)/(β−α),0,1). When γ_m=0 the dimension is interpolated; when γ_m=1 it is extrapolated; values between blend the two angles. YaRN also adds a temperature correction on the attention logits because stretching changes the entropy of the softmax. The correction is t=0.1·ln(s)+1, and the logits are multiplied by 1/sqrt(t). For s=2, t=1.069 and the scale is 0.967. For s=8, t=1.208 and the scale is 0.910.</p>
+<p>Take the query and key vectors, split them into pairs of dimensions, and for pair m rotate the two components by an angle proportional to position, with frequency θ_m = 10000^(−2m/d). Do the same to the key at its own position.</p>
+<p>Consider one pair with frequency θ. A query whose unrotated value is (1,0), sitting at position i, becomes (cos iθ, sin iθ). A key with the same unrotated value at position j becomes (cos jθ, sin jθ). Their dot product is cos iθ cos jθ plus sin iθ sin jθ, which is cos((i−j)θ). The absolute positions vanished.</p>
+<p>For general q and k the pair dot is a linear combination of cos and sin of (i−j)θ, still a function of offset alone. The full dot product is a sum over pairs of linear combinations of cosines and sines of the offset at a spread of frequencies. Position enters the score as a function of distance and nothing else. It turns absolute positions into a function of distance.</p>
+<p>Press, Smith and Lewis published ALiBi in 2021, in "Train Short, Test Long". ALiBi adds no positional vector at all. It subtracts a penalty proportional to distance from the attention score, m_h·|i−j|, with a different slope m_h for each head.</p>
+<p>For n heads, m_h = 2^(−8h/n) for h from 1 to n. For 8 heads the slopes are 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128 and 1/256. The sequence is geometric because each head's penalty slope sets its effective range, and multiplicative spacing covers a log scale.</p>
+<p>A head with m=1/2 drops a score by 0.5 per token of distance; at 100 tokens the penalty is 50. A head with m=1/256 drops 0.39 at 100 tokens. Softmax turns that into near-zero weight for far tokens in fast-decay heads. Because the penalty grows linearly, far scores go to negative infinity; there is no periodic ambiguity. That is why ALiBi avoids RoPE's unscaled long-range failure.</p>
+<p>RoPE became the default for mechanical reasons. The rotation is applied to the query and key once, at the moment they are produced, so the cached key is already rotated and the cache stays an ordinary matrix. It adds no parameters. And it exposes a knob, the base 10000, which turns out to be tunable at inference time.</p>
+<p>ALiBi is simpler and extrapolates more gracefully out of the box; its fixed linear decay does not blow up past the training length the way an unscaled rotation does. But ALiBi offers no equivalent knob. By early 2023 LLaMA (Touvron, Lavril, Izacard and colleagues) had adopted RoPE, many derivative models followed, and kernel libraries standardised around it. Adoption is evidence about tooling and pretrained weights, not proof RoPE is better at every length.</p>
+<p>If you want a model trained on a shorter window to handle a longer one, the naive fix is position interpolation, published by Chen, Wong, Chen and Tian in 2023. Divide every position by a scale factor s so the extended sequence occupies the same angular range the model was trained on. It works, but with a cost.</p>
+<p>Take a training length L=1024 and a token at p=2048, with s=2. The interpolated position is 1024. For θ=0.01, the angle goes from 20.48 radians to 10.24 radians. Adjacent long-range tokens p=2048 and p=2049 become 1024 and 1024.5, so the angle gap is 0.005 instead of 0.01. Low-frequency dimensions lose the resolution that distinguishes them.</p>
+<p>NTK-aware scaling, circulated by bloc97 in 2023 as a community post rather than a paper, fixes that by changing the base instead of the positions. Raise the base and the frequency ladder stretches unevenly.</p>
+<p>The formula is b' = b·s^(d/(d−2)). For d=128 and s=2, the exponent is 128/126=1.016, so b'=10000·2^1.016=20220. The per-frequency effect is θ_m' = b^(−2m/d)·s^(−2m/(d−2)). The fastest dimension m=0 stays at θ=1. The slowest pair m=63 goes from 10000^(−126/128)≈1/8660 to about 1/17320. Fast dimensions barely move; slow ones stretch a great deal.</p>
+<p>YaRN (Peng, Quesnelle, Fan and Shao, 2023) refined this into a per-dimension ramp between interpolated and extrapolated behaviour. Let λ_m=2π/θ_m and r_m=L/λ_m. With α=1 and β=32, the ramp is γ_m=clamp((r_m−α)/(β−α),0,1). When γ_m=0 the dimension is interpolated; when γ_m=1 it is extrapolated; values between blend the two angles.</p>
+<p>YaRN also adds a temperature correction on the attention logits because stretching changes the entropy of the softmax. The correction is t=0.1·ln(s)+1, and the logits are multiplied by 1/sqrt(t). For s=2, t=1.069 and the scale is 0.967. For s=8, t=1.208 and the scale is 0.910.</p>
 <p>The breakage shows up first in the slowest dimensions. Those pairs complete less than one full rotation across the training window. Push past it and two positions far apart map to nearly the same angle, so the model cannot separate them in that subspace. The fast dimensions keep working, which is why extended models still produce fluent local text while quietly losing the ability to track a fact from the beginning of a long document. No amount of rescaling creates information the model never learned.</p>
 <h3 id="kv-cache-memory-and-admission">KV cache memory and admission</h3>
-<p>Positional encoding sets what the model can distinguish. The KV cache sets what you can afford to store. A KV cache stores key and value vectors for past tokens so decode does not recompute them. Memory scales with positions. In general, KV bytes equal 2 × layers × kv_heads × head_dim × dtype_bytes × positions divided by tensor_parallel. The factor 2 is K and V; layers, kv_heads, head_dim and dtype set bytes per position; tensor parallel divides the cache across ranks. A serving pool rarely reserves the full window. Suppose a pool holds 262,144 positions against a native window of 1,048,576, a quarter of what the model can address. Raising it to the full window adds 1,048,576−262,144=786,432 positions, which is 786,432/1,048,576=0.75 of the window, so the cache grows by three quarters of its full-window size.</p>
+<p>Positional encoding sets what the model can distinguish. The KV cache sets what you can afford to store. A KV cache stores key and value vectors for past tokens so decode does not recompute them. Memory scales with positions.</p>
 
 <figure class="chapter-figure" data-fig-id="kv-admission-ceiling">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="One reservation, two pool sizes">
@@ -633,8 +706,10 @@ Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 51
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to split the quarter pool, then watch the same reservation leave a far larger ceiling at the full window.", "steps": [{"label": "262,144 positions across 4 streams gives each stream 65,536.", "highlight": ["g-262k", "share-262k"]}, {"label": "Admission reserves 32,768 + 16 + 2 = 32,786 positions.", "highlight": ["g-262k", "share-262k", "res-262k"]}, {"label": "The ceiling a prompt sees is 65,536 − 32,786 = 32,750.", "highlight": ["g-262k", "share-262k", "res-262k", "ceil-262k"]}, {"label": "Raise the pool to 1,048,576 and the share becomes 262,144.", "highlight": ["g-1m", "share-1m"]}, {"label": "The reservation is unchanged at 32,786.", "highlight": ["g-1m", "share-1m", "res-1m"]}, {"label": "The ceiling becomes 262,144 − 32,786 = 229,358, seven times 32,750.", "highlight": ["g-1m", "share-1m", "res-1m", "ceil-1m"]}]}</script>
 </figure>
 
-<p>Context is a knob you pay for in cache bytes, linearly, and the price per position is set by layers, KV heads and head width.</p>
-<p>Admission reserves space before a request runs. With 4 streams, the equal share of the pool is 262,144/4=65,536 positions. The default reply budget is 32,768 tokens, the decode round batch width is 16 rows, and two rows are reserved, so the reservation is 32,768+16+2=32,786 positions. The per-stream ceiling is 65,536−32,786=32,750 tokens. If the pool were raised to 1,048,576, the share would be 1,048,576/4=262,144 positions per stream. The ceiling would then be 262,144−32,786=229,358 tokens, seven times the original.</p>
+<p>In general, KV bytes equal 2 × layers × kv_heads × head_dim × dtype_bytes × positions divided by tensor_parallel. The factor 2 is K and V; layers, kv_heads, head_dim and dtype set bytes per position; tensor parallel divides the cache across ranks.</p>
+<p>A serving pool rarely reserves the full window. Suppose a pool holds 262,144 positions against a native window of 1,048,576, a quarter of what the model can address. Raising it to the full window adds 1,048,576−262,144=786,432 positions, which is 786,432/1,048,576=0.75 of the window, so the cache grows by three quarters of its full-window size. Context is a knob you pay for in cache bytes, linearly, and the price per position is set by layers, KV heads and head width.</p>
+<p>Admission reserves space before a request runs. With 4 streams, the equal share of the pool is 262,144/4=65,536 positions. The default reply budget is 32,768 tokens, the decode round batch width is 16 rows, and two rows are reserved, so the reservation is 32,768+16+2=32,786 positions. The per-stream ceiling is 65,536−32,786=32,750 tokens.</p>
+<p>If the pool were raised to 1,048,576, the share would be 1,048,576/4=262,144 positions per stream. The ceiling would then be 262,144−32,786=229,358 tokens, seven times the original.</p>
 <p>Context length is where the two costs meet. Longer positions raise the cache linearly and the attention arithmetic quadratically. The window a model was trained on is not the same as the window a server can afford to reserve for every concurrent request, and admission control exists to manage the gap.</p>
 </article>
 
@@ -653,6 +728,18 @@ Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 51
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-08-positions">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-08-positions">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why unmasked attention is permutation-equivariant and how a causal mask introduces order.</li><li>How sinusoidal encodings, learned tables, relative biases, RoPE, and ALiBi inject position.</li><li>How RoPE scaling methods stretch context, and how KV-cache memory and admission subtract from the same pool.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does RoPE's dot product depend only on the distance between two positions?</summary><p>It rotates each query and key pair by an angle proportional to position. The dot product of two rotated pairs is a linear combination of cosines and sines of the offset, so absolute positions cancel and only the distance remains.</p></details><details class="guide-q"><summary>Why can a pool at a quarter of the model's native window not serve one full-length stream?</summary><p>Admission divides the pool across streams, then subtracts the reply budget and round-batch overhead from each share. The resulting per-stream ceiling is far below the native window, so a full-length request must be rejected or chunked.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="07-softmax.html"><span class="dir">Previous</span>The function that turns scores into shares</a><a class="next" href="09-quadratic-wall.html"><span class="dir">Next</span>The cost that defines the field</a>
 </nav>
@@ -660,7 +747,7 @@ Angles in radians, pθ_i mod 2π with θ_i = 10000^(−2i/512), for d_model = 51
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#unmasked-attention-is-permutation-equivariant" title="Unmasked attention is permutation-equivariant">Unmasked attention is permutation-equivariant</a></li><li><a href="#the-causal-mask-makes-a-decoder-order-sensitive" title="The causal mask makes a decoder order-sensitive">The causal mask makes a decoder order-sensitive</a></li><li><a href="#sinusoidal-encodings-and-the-offset-property" title="Sinusoidal encodings and the offset property">Sinusoidal encodings and the offset property</a></li><li><a href="#learned-tables-and-relative-position-biases" title="Learned tables and relative position biases">Learned tables and relative position biases</a></li><li><a href="#rotary-position-embedding-and-the-scaling-knob" title="Rotary position embedding and the scaling knob">Rotary position embedding and the scaling knob</a></li><li><a href="#kv-cache-memory-and-admission" title="KV cache memory and admission">KV cache memory and admission</a></li></ul>
+<ul><li><a href="#unmasked-attention-is-permutation-equivariant" title="Unmasked attention is permutation-equivariant">Unmasked attention is permutation-equivariant</a></li><li><a href="#the-causal-mask-makes-a-decoder-order-sensitive" title="The causal mask makes a decoder order-sensitive">The causal mask makes a decoder order-sensitive</a></li><li><a href="#sinusoidal-encodings-and-the-offset-property" title="Sinusoidal encodings and the offset property">Sinusoidal encodings and the offset property</a></li><li><a href="#learned-tables-and-relative-position-biases" title="Learned tables and relative position biases">Learned tables and relative position biases</a></li><li><a href="#rotary-position-embedding-and-the-scaling-knob" title="Rotary position embedding and the scaling knob">Rotary position embedding and the scaling knob</a></li><li><a href="#kv-cache-memory-and-admission" title="KV cache memory and admission">KV cache memory and admission</a></li><li><a href="#guide-title-08-positions" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

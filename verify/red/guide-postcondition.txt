@@ -1,0 +1,7 @@
+# seeded defect: removed the 01-tokens guide link so the interactive link is missing (must fail: postcondition)
+# command: python3 verify/check_guides.py --kind postcondition
+# run in a throwaway copy: /tmp/revamp/final-red-def2-HjaSqa
+== postcondition ==
+LEVEL: exhaustive
+  - 01-tokens: got guide links [], expected ['#token-forest-host']
+FAIL postcondition: verify_site exit 0, 31 pages, 31 guide sections, 93 items, 62 disclosures, 3 interactive links, 62 TOC guide links

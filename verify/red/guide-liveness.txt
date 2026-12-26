@@ -1,0 +1,7 @@
+# seeded defect: inserted time.sleep(5.5) at build.py import time to push the build over five seconds (must fail: liveness)
+# command: python3 verify/check_guides.py --kind liveness
+# run in a throwaway copy: /tmp/revamp/final-red-def2-6D35An
+== liveness ==
+LEVEL: sampled
+  - build took 7.91s, over the 5.0s bound
+FAIL liveness: build.py wrote 31 chapter pages in 7.91s (< 5.0s)
