@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">21 &middot; Four bits and the outlier problem</span></a>
 <span class="spacer"></span>
 <span class="folio">21 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,15 +601,17 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="20-precision.html">20 &middot; From fp32 to bf16 to fp8</a>. Terms: <a href="../glossary.html#outlier">outlier</a> &middot; <a href="../glossary.html#bf16">bf16</a> &middot; <a href="../glossary.html#fp32">fp32</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#decode">decode</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#swiglu">SwiGLU</a> &middot; <a href="../glossary.html#quantization">quantization</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-arithmetic-behind-four-bits">The arithmetic behind four bits</a></li><li><a href="#how-a-linear-layer-is-laid-out-and-quantized">How a linear layer is laid out and quantized</a></li><li><a href="#why-groups-run-along-the-input-dimension">Why groups run along the input dimension</a></li><li><a href="#gptq-and-awq-reconstruction-versus-salience">GPTQ and AWQ: reconstruction versus salience</a></li><li><a href="#gguf-k-quants-and-the-evaluation-protocol">GGUF k-quants and the evaluation protocol</a></li><li><a href="#activation-outliers-and-why-weight-only-won">Activation outliers and why weight-only won</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-arithmetic-behind-four-bits" title="The arithmetic behind four bits">The arithmetic behind four bits</a></li><li><a href="#how-a-linear-layer-is-laid-out-and-quantized" title="How a linear layer is laid out and quantized">How a linear layer is laid out and quantized</a></li><li><a href="#why-groups-run-along-the-input-dimension" title="Why groups run along the input dimension">Why groups run along the input dimension</a></li><li><a href="#gptq-and-awq-reconstruction-versus-salience" title="GPTQ and AWQ: reconstruction versus salience">GPTQ and AWQ: reconstruction versus salience</a></li><li><a href="#gguf-k-quants-and-the-evaluation-protocol" title="GGUF k-quants and the evaluation protocol">GGUF k-quants and the evaluation protocol</a></li><li><a href="#activation-outliers-and-why-weight-only-won" title="Activation outliers and why weight-only won">Activation outliers and why weight-only won</a></li><li><a href="#guide-title-21-quantization" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A transformer layer is mostly matrix multiplication, and the matrices are where the parameters live. Training commonly uses 16-bit compute, and many checkpoints store weights in FP16 or BF16, though FP32 master weights and FP32 checkpoints are also common. Serving does not need sixteen bits. A 70-billion-parameter model at sixteen bits needs 140 GB for weights alone, which fits on an H100 with 192 GB of HBM but leaves little room for anything else. At four bits the same weights take 35 GB, and the rest of the budget goes to the KV cache and the live streams. That is why four bits per parameter is the working default rather than a compression trick.</p>
+<p>A transformer layer is mostly matrix multiplication, and the matrices are where the parameters live. Training commonly uses 16-bit compute, and many checkpoints store weights in FP16 or BF16, though FP32 master weights and FP32 checkpoints are also common.</p>
+<p>Serving does not need sixteen bits. A 70-billion-parameter model at sixteen bits needs 140 GB for weights alone, which fits on an H100 with 192 GB of HBM but leaves little room for anything else. At four bits the same weights take 35 GB, and the rest of the budget goes to the KV cache and the live streams. That is why four bits per parameter is the working default rather than a compression trick.</p>
 <h3 id="the-arithmetic-behind-four-bits">The arithmetic behind four bits</h3>
-<p>With P parameters, the weight set at four bits is P/2 bytes; at sixteen bits it is 2P bytes, four times as large. Decode reads the weight set once per token, so at the 3,350 GB/s of an H100 the floor on time per token is (P/2)/(3,350×10⁹) seconds at four bits, and four times that at sixteen. Take P = 70 billion. At four bits the weights are 35 GB, and 35 GB / 3,350 GB/s = 10.4 ms per token. At sixteen bits they are 140 GB, and 140 GB / 3,350 GB/s = 41.8 ms per token. The KV cache is not where the budget goes at any context the model supports: it grows with tokens stored, while the weight set is fixed and read in full on every step. The budget is weights.</p>
+<p>With P parameters, the weight set at four bits is P/2 bytes; at sixteen bits it is 2P bytes, four times as large. Decode reads the weight set once per token, so at the 3,350 GB/s of an H100 the floor on time per token is (P/2)/(3,350×10⁹) seconds at four bits, and four times that at sixteen.</p>
+<p>Take P = 70 billion. At four bits the weights are 35 GB, and 35 GB / 3,350 GB/s = 10.4 ms per token. At sixteen bits they are 140 GB, and 140 GB / 3,350 GB/s = 41.8 ms per token. The KV cache is not where the budget goes at any context the model supports: it grows with tokens stored, while the weight set is fixed and read in full on every step. The budget is weights.</p>
 <p>The problem is how to turn a float into four bits without breaking the layer.</p>
 <h3 id="how-a-linear-layer-is-laid-out-and-quantized">How a linear layer is laid out and quantized</h3>
-<p>A linear layer computes y = Wx. W has one row per output feature and one column per input feature, so its shape is d_out × d_in. A transformer block holds six or seven of these: four in attention, plus two in a plain feed-forward sub-block or three in a gated one such as SwiGLU. Checkpoints store W row-major, so the entries of one row sit next to each other, and a contiguous run of 128 entries is 128 consecutive input features of a single output channel. Every design choice below depends on that layout.</p>
+<p>A linear layer computes y = Wx. W has one row per output feature and one column per input feature, so its shape is d_out × d_in. A transformer block holds six or seven of these: four in attention, plus two in a plain feed-forward sub-block or three in a gated one such as SwiGLU.</p>
 
 <figure class="chapter-figure" data-fig-id="affine-quantization-map">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Affine quantization: encode to a code, decode back, read the error">
@@ -571,12 +629,18 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to encode two weights into four bits and decode them back.", "steps": [{"label": "Fix the group interval at [−1, 1]. Four unsigned bits give sixteen levels, 0 through 15, and two numbers define the map: s = (max − min)/15 and z = round(−min/s).", "highlight": ["map", "map-range"]}, {"label": "That interval gives s = 2/15 ≈ 0.1333 and z = 8, so encoding is q = clamp(round(w/s) + z, 0, 15).", "highlight": ["map", "map-range", "map-clamp"]}, {"label": "Encode 0.05: round(0.375) + 8 = 8.", "highlight": ["w005", "w005-in", "w005-code"]}, {"label": "Decode it: (8 − 8)·s = 0, so the 0.05 weight pays 0.05.", "highlight": ["w005", "w005-out", "w005-err"]}, {"label": "Encode 0.2: round(1.5) + 8 = 10, and decode (10 − 8)·s = 0.2667.", "highlight": ["w02", "w02-in", "w02-code", "w02-out"]}, {"label": "The 0.2 weight pays 0.2667 − 0.2 = 0.0667, which is exactly half a step: every weight in the group pays at most that, and the bound is set locally rather than by the loudest number in the matrix.", "highlight": ["map", "map-bound", "w02", "w02-err"]}]}</script>
 </figure>
 
+<p>Checkpoints store W row-major, so the entries of one row sit next to each other, and a contiguous run of 128 entries is 128 consecutive input features of a single output channel. Every design choice below depends on that layout.</p>
 <p>Affine quantization maps a real interval onto a fixed set of integers. Jacob, Kligys, Chen, Zhu and Tang published the formulation in 2017 as "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", at CVPR in 2018. Later formats differ in how they pick scales and which tensors they protect, but they all start here.</p>
 <p>Four bits unsigned gives sixteen levels, 0 through 15. Two numbers define the map, a scale s and a zero point z. For a group running from min to max, s = (max − min)/15 and z = round(−min/s). Encoding is q = clamp(round(w/s) + z, 0, 15); decoding is ŵ = (q − z)·s.</p>
-<p>A group running from −1 to 1 has a scale of 2/15 ≈ 0.1333 and a zero point of 8. A weight of 0.05 encodes as round(0.375) + 8 = 8 and decodes as 0. A weight of 0.2 encodes as round(1.5) + 8 = 10 and decodes as 0.2667, an error of 0.0667. Every weight in the group pays at most half a step, and the bound is set locally rather than by the loudest number in the whole matrix.</p>
-<p>The zero point exists so the interval need not be symmetric about zero. A one-sided distribution wastes levels if the map is forced to straddle zero, and the zero point spends them where the values are. For weights, whose distribution is roughly symmetric, the zero point often sits at 8 and the scale does the work. For activations after a ReLU the zero point is what keeps zero exactly representable, and that is an activation-side property. A weight-only format does not preserve activation sparsity, and it does not need to, because it never quantizes an activation.</p>
+<p>A group running from −1 to 1 has a scale of 2/15 ≈ 0.1333 and a zero point of 8.</p>
+<ul><li>A weight of 0.05 encodes as round(0.375) + 8 = 8 and decodes as 0.</li><li>A weight of 0.2 encodes as round(1.5) + 8 = 10 and decodes as 0.2667, an error of 0.0667.</li></ul>
+<p>Every weight in the group pays at most half a step, and the bound is set locally rather than by the loudest number in the whole matrix.</p>
+<p>The zero point exists so the interval need not be symmetric about zero. A one-sided distribution wastes levels if the map is forced to straddle zero, and the zero point spends them where the values are. For weights, whose distribution is roughly symmetric, the zero point often sits at 8 and the scale does the work.</p>
+<p>For activations after a ReLU the zero point is what keeps zero exactly representable, and that is an activation-side property. A weight-only format does not preserve activation sparsity, and it does not need to, because it never quantizes an activation.</p>
 <p>Storage is where the format becomes concrete. Two four-bit codes fit in one byte, low nibble first, so a group of 128 weights is 64 bytes of payload. The matrix-multiply kernel loads a 32-bit word, extracts eight codes with shifts and masks, subtracts the zero point, multiplies by the scale, and converts to fp16 for the tensor-core multiply. Only storage is four bits; the arithmetic runs at sixteen.</p>
-<p>A common layout puts one fp16 scale (2 bytes) and one 8-bit zero point (1 byte) per group of 128. That is 3 bytes of metadata against 64 bytes of payload, an overhead of 3/64 = 4.7 percent, or 4.19 bits per weight. Halve the group to 64 and the payload falls to 32 bytes while the metadata stays at 3, so overhead rises to 9.4 percent. Double it to 256 and overhead falls to 2.3 percent, but one outlier now contaminates 255 neighbours instead of 127. A group of 128 sits where the tax is small enough to ignore and the group is small enough to isolate a bad channel.</p>
+<p>A common layout puts one fp16 scale (2 bytes) and one 8-bit zero point (1 byte) per group of 128. That is 3 bytes of metadata against 64 bytes of payload, an overhead of 3/64 = 4.7 percent, or 4.19 bits per weight.</p>
+<p>Halve the group to 64 and the payload falls to 32 bytes while the metadata stays at 3, so overhead rises to 9.4 percent. Double it to 256 and overhead falls to 2.3 percent, but one outlier now contaminates 255 neighbours instead of 127.</p>
+<p>A group of 128 sits where the tax is small enough to ignore and the group is small enough to isolate a bad channel.</p>
 <h3 id="why-groups-run-along-the-input-dimension">Why groups run along the input dimension</h3>
 <p>Groups run along the input dimension. Picture W as a grid, d_out rows down and d_in columns across. A group is 128 consecutive entries of one row, a contiguous 64-byte read in row-major storage. Cutting along the output dimension instead would stride through memory by d_in elements per entry, which costs a transpose or a gather before the kernel can use it.</p>
 
@@ -600,28 +664,37 @@ Each cell is a group of 128 consecutive input features in one row of W; the ink 
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to see one outlier set the scale for a whole group of 128 weights.", "steps": [{"label": "Groups run along d_in: 128 consecutive entries of one row, a contiguous 64-byte read, with 3 bytes of metadata against 64 bytes of payload.", "highlight": ["g0", "g1", "g2"]}, {"label": "The 4.0 in g3 sets that group's range to [-4, 4], so the scale is 4/7 ≈ 0.571 and every ordinary weight of 0.1 rounds to level 0. All 127 neighbours in that group lose their resolution.", "highlight": ["g0", "g1", "g2", "g3"]}, {"label": "Move the outlier into its own group and the remaining 127 entries get a scale of 0.4/15 ≈ 0.0267, which resolves 0.1 to within 0.013. Groups of 128 confine the damage to 127/d_in of the matrix, about 3 percent at d_in = 4096.", "highlight": ["g0", "g1", "g2", "g3", "g4", "g5", "g6", "g7"]}]}</script>
 </figure>
 
-<p>An outlier in input feature j enters the output through column j of W, and every error in that column is multiplied by x_j. Suppose the weights in column j are ten times larger than their neighbours (the activation outlier does not itself enlarge them; it only multiplies the output error from that column). With one scale per row, that column sets the step size for all d_in entries of the row, and the other d_in − 1 entries lose about log₂(10) ≈ 3.3 bits of resolution. With groups of 128 along the input dimension, the damage is confined to the 127 entries sharing a group with column j in each row. The affected fraction falls from nearly the whole matrix to 127/d_in, about 3 percent at d_in = 4096.</p>
-<p>Take a group of 128 weights with magnitudes around 0.1 and one entry at 4.0. The range is [−4, 4], so for symmetric 4-bit quantization with qmax = 7, the scale is 4/7 ≈ 0.571 and the levels are integer multiples of 0.571, including 0. A weight of 0.1 encodes as round(0.1/0.533) = 0, and so does 0.2, and 0.26. Every ordinary weight lands on level 0, so the group has effectively zero bits of resolution for 127 of its 128 entries. Move the outlier into its own group and the remaining 127 entries get a scale of 0.4/15 ≈ 0.0267, which resolves 0.1 to within 0.013.</p>
+<p>An outlier in input feature j enters the output through column j of W, and every error in that column is multiplied by x_j. Suppose the weights in column j are ten times larger than their neighbours (the activation outlier does not itself enlarge them; it only multiplies the output error from that column).</p>
+<p>With one scale per row, that column sets the step size for all d_in entries of the row, and the other d_in − 1 entries lose about log₂(10) ≈ 3.3 bits of resolution. With groups of 128 along the input dimension, the damage is confined to the 127 entries sharing a group with column j in each row. The affected fraction falls from nearly the whole matrix to 127/d_in, about 3 percent at d_in = 4096.</p>
+<p>Take a group of 128 weights with magnitudes around 0.1 and one entry at 4.0. The range is [−4, 4], so for symmetric 4-bit quantization with qmax = 7, the scale is 4/7 ≈ 0.571 and the levels are integer multiples of 0.571, including 0.</p>
+<p>A weight of 0.1 encodes as round(0.1/0.533) = 0, and so does 0.2, and 0.26. Every ordinary weight lands on level 0, so the group has effectively zero bits of resolution for 127 of its 128 entries.</p>
+<p>Move the outlier into its own group and the remaining 127 entries get a scale of 0.4/15 ≈ 0.0267, which resolves 0.1 to within 0.013.</p>
 <h3 id="gptq-and-awq-reconstruction-versus-salience">GPTQ and AWQ: reconstruction versus salience</h3>
 <p>GPTQ, from Frantar, Ashkboos, Hoefler and Alistarh in October 2022, is the reconstruction answer. It descends from their own Optimal Brain Quantization earlier that year, and further back from LeCun's Optimal Brain Damage in 1989 and Hassibi and Stork's Optimal Brain Surgeon in 1993.</p>
-<p>The objective is least squares on the layer's output. For one row w, the output over a calibration set is wX, where X is d_in × n and column i of X is the input vector for calibration example i. Quantization introduces the error (w − ŵ)X, and minimizing its squared norm over ŵ gives a quadratic form governed by H = 2XXᵀ, the Hessian of that objective with respect to w. H is d_in × d_in and is estimated once per layer. The GPTQ paper draws 128 sequences of 2048 tokens from C4 and adds a damping term to the diagonal so H stays invertible.</p>
+<p>The objective is least squares on the layer's output. For one row w, the output over a calibration set is wX, where X is d_in × n and column i of X is the input vector for calibration example i.</p>
+<p>Quantization introduces the error (w − ŵ)X, and minimizing its squared norm over ŵ gives a quadratic form governed by H = 2XXᵀ, the Hessian of that objective with respect to w. H is d_in × d_in and is estimated once per layer. The GPTQ paper draws 128 sequences of 2048 tokens from C4 and adds a damping term to the diagonal so H stays invertible.</p>
 <p>GPTQ works one column at a time. Quantize column j, compute the error, then adjust the columns not yet quantized to absorb it. The optimal compensation, derived by minimizing (w − ŵ)H(w − ŵ)ᵀ with ŵ_j held at its rounded value, sets the remaining entries to ŵ_k = w_k − (w_j − ŵ_j)·[H⁻¹]_{kj}/[H⁻¹]_{jj}.</p>
-<p>A two-column row is w = [1.2, 0.4] with H = [[4, 2], [2, 4]], so H⁻¹ = (1/12)[[4, −2], [−2, 4]]. Quantize column 0 with a step of 0.5 and it rounds to 1.0, an error of 0.2. For k = 1 the update gives ŵ₁ = 0.4 − 0.2 × (−1/6)/(1/3) = 0.4 + 0.1 = 0.5. Column 1 moves up by 0.1 to absorb column 0's error, and 0.5 lands on a level. Without compensation the error vector is [0.2, 0] and its weighted norm is 4 × 0.04 = 0.16. With compensation it is [0.2, −0.1], and the weighted norm is 0.16 − 0.04 − 0.04 + 0.04 = 0.12. A quarter of the error is gone.</p>
-<p>Done naively, each column update costs a full inverse-vector product. What made GPTQ practical on models with tens of billions of parameters was the blocking. Compute H⁻¹ via a Cholesky factorization of H once per layer (O(d_in²) memory), then process columns in blocks of 128 and update the trailing block with a single matrix multiply. The inverse is never formed again after the factorization. Error from a column is distributed across the remaining columns according to H⁻¹; in practice this often lands in less salient columns, but GPTQ does not guarantee that later columns have spare dynamic range.</p>
+<p>A two-column row is w = [1.2, 0.4] with H = [[4, 2], [2, 4]], so H⁻¹ = (1/12)[[4, −2], [−2, 4]]. Quantize column 0 with a step of 0.5 and it rounds to 1.0, an error of 0.2. For k = 1 the update gives ŵ₁ = 0.4 − 0.2 × (−1/6)/(1/3) = 0.4 + 0.1 = 0.5. Column 1 moves up by 0.1 to absorb column 0's error, and 0.5 lands on a level.</p>
+<p>Without compensation the error vector is [0.2, 0] and its weighted norm is 4 × 0.04 = 0.16. With compensation it is [0.2, −0.1], and the weighted norm is 0.16 − 0.04 − 0.04 + 0.04 = 0.12. A quarter of the error is gone.</p>
+<p>Done naively, each column update costs a full inverse-vector product. What made GPTQ practical on models with tens of billions of parameters was the blocking. Compute H⁻¹ via a Cholesky factorization of H once per layer (O(d_in²) memory), then process columns in blocks of 128 and update the trailing block with a single matrix multiply. The inverse is never formed again after the factorization.</p>
+<p>Error from a column is distributed across the remaining columns according to H⁻¹; in practice this often lands in less salient columns, but GPTQ does not guarantee that later columns have spare dynamic range.</p>
 <p>AWQ, from Lin, Tang, Tang, Yang, Dang, Gan and Han in June 2023, is the salience answer. The channels that matter are the ones multiplied by large activations, and that is a property of the input statistics rather than of the weight magnitudes. Lin and colleagues report that keeping about one percent of channels at higher precision, chosen by activation magnitude, recovers most of the gap to fp16 on the models they tested.</p>
 <p>The mechanism is a per-channel scale. For channel j, multiply W[:, j] by s_j and divide x_j by s_j. The product Wx is unchanged, so the layer computes the same function. What changes is where the channel's weights sit inside their quantization group.</p>
-<p>A group whose largest entry is 1.0 has a scale of 0.1333 and levels 0, 0.1333, 0.2667, and so on. A salient channel carries a weight of 0.05 and is multiplied by an activation of 40. At s = 1 the weight encodes as round(0.05/0.1333) = 0, so it dequantizes to zero and the full 0.05 error is multiplied by 40 into 2.0 at the output. Set s = 5 and the weight becomes 0.25 before quantization, which encodes to level 2 and dequantizes to 0.2667. Divide by 5 and the error is 0.0033, or 0.133 at the output. The group's range did not grow, because 0.25 is still below 1.0, so the other 127 entries pay nothing. Push s to 40 and the weight becomes 2.0, the range doubles to [−2, 2], the scale doubles to 0.2667, and every ordinary entry loses a bit of resolution.</p>
-<p>That trade is what the search balances.</p>
-<p>AWQ sets s_j = (mean |x_j|)^α and searches α over a small grid on each layer, scoring each candidate by the layer's output error on the calibration set. α = 0 recovers no scaling; α = 1 scales each channel by its average activation magnitude. The paper reports that a single exponent near the middle of the range works well across the models it tests, and the search is cheap because it is one scalar per layer. AWQ consumes a calibration set and inherits whatever that set gets wrong about deployment traffic; GGUF k-quants are data-free and depend only on the weights.</p>
+<p>A group whose largest entry is 1.0 has a scale of 0.1333 and levels 0, 0.1333, 0.2667, and so on. A salient channel carries a weight of 0.05 and is multiplied by an activation of 40.</p>
+<ul><li>At s = 1 the weight encodes as round(0.05/0.1333) = 0, so it dequantizes to zero and the full 0.05 error is multiplied by 40 into 2.0 at the output.</li><li>Set s = 5 and the weight becomes 0.25 before quantization, which encodes to level 2 and dequantizes to 0.2667. Divide by 5 and the error is 0.0033, or 0.133 at the output.</li><li>The group's range did not grow, because 0.25 is still below 1.0, so the other 127 entries pay nothing.</li><li>Push s to 40 and the weight becomes 2.0, the range doubles to [−2, 2], the scale doubles to 0.2667, and every ordinary entry loses a bit of resolution. That trade is what the search balances.</li></ul>
+<p>AWQ sets s_j = (mean |x_j|)^α and searches α over a small grid on each layer, scoring each candidate by the layer's output error on the calibration set. α = 0 recovers no scaling; α = 1 scales each channel by its average activation magnitude. The paper reports that a single exponent near the middle of the range works well across the models it tests, and the search is cheap because it is one scalar per layer.</p>
+<p>AWQ consumes a calibration set and inherits whatever that set gets wrong about deployment traffic; GGUF k-quants are data-free and depend only on the weights.</p>
 <h3 id="gguf-k-quants-and-the-evaluation-protocol">GGUF k-quants and the evaluation protocol</h3>
-<p>GGUF is the file format llama.cpp reads, and its k-quants, contributed by Kawrakow in 2023, take the mixed-precision route. Q4_K is the four-bit member. The unit is a super-block of 256 weights, split into 8 sub-blocks of 32. The super-block carries an fp16 scale d and an fp16 minimum m, 4 bytes together. The 8 sub-block scales and 8 sub-block minimums are stored at 6 bits each, packed into 12 bytes. The weights are 256 four-bit codes, 128 bytes. Total 144 bytes for 256 weights, which is 4.5 bits per weight.</p>
+<p>GGUF is the file format llama.cpp reads, and its k-quants, contributed by Kawrakow in 2023, take the mixed-precision route. Q4_K is the four-bit member. The unit is a super-block of 256 weights, split into 8 sub-blocks of 32. The super-block carries an fp16 scale d and an fp16 minimum m, 4 bytes together.</p>
+<p>The 8 sub-block scales and 8 sub-block minimums are stored at 6 bits each, packed into 12 bytes. The weights are 256 four-bit codes, 128 bytes. Total 144 bytes for 256 weights, which is 4.5 bits per weight.</p>
 <p>Dequantization is w = d·s_k·q − m·m_k, where q is the 4-bit code and s_k and m_k are the 6-bit sub-block values for the sub-block containing it. A single large weight raises d for the whole super-block; its own sub-block then needs a smaller s_k, and the other seven sub-blocks lose resolution along with it.</p>
 <p>The M in Q4_K_M is a mixture. The recipe promotes a short list of tensors to six bits, and that list is written into llama.cpp's quantize.cpp rather than inferred at runtime. Among the promoted tensors are the value projection and the feed-forward down projection. Everything else stays at Q4_K. A six-bit tensor costs 50 percent more storage than a four-bit one, so the mixture lands between four and five bits per weight overall, depending on how many parameters sit in the promoted tensors.</p>
-<p>The threshold where quantization starts to hurt is an empirical question, answered by a protocol rather than a rule of thumb. Fix the calibration set and the group size. Quantize the same checkpoint at 8, 4, 3 and 2 bits. Measure perplexity on a held-out corpus such as WikiText-2, and measure task accuracy on benchmarks that stress reasoning and long context, because perplexity is a poor proxy for both. Run each configuration at several model sizes. The published tables from GPTQ and AWQ do roughly this, and they show 4-bit staying close to fp16 on perplexity across the OPT, BLOOM and Llama families they test, with 3-bit visibly worse and 2-bit worse again. Eight-bit weight quantization is usually reported as lossless on perplexity, since 256 levels with a group scale put the rounding error below the noise in the evaluation.</p>
-<p>The exact crossover differs by model and by benchmark, so a single number for the cliff is not something the published results support.</p>
+<p>The threshold where quantization starts to hurt is an empirical question, answered by a protocol rather than a rule of thumb. Fix the calibration set and the group size. Quantize the same checkpoint at 8, 4, 3 and 2 bits. Measure perplexity on a held-out corpus such as WikiText-2, and measure task accuracy on benchmarks that stress reasoning and long context, because perplexity is a poor proxy for both. Run each configuration at several model sizes.</p>
+<p>The published tables from GPTQ and AWQ do roughly this, and they show 4-bit staying close to fp16 on perplexity across the OPT, BLOOM and Llama families they test, with 3-bit visibly worse and 2-bit worse again. Eight-bit weight quantization is usually reported as lossless on perplexity, since 256 levels with a group scale put the rounding error below the noise in the evaluation. The exact crossover differs by model and by benchmark, so a single number for the cliff is not something the published results support.</p>
 <h3 id="activation-outliers-and-why-weight-only-won">Activation outliers and why weight-only won</h3>
-<p>Everything above concerns weights, which are fixed at export and converted back to floats inside the kernel on the fly. Activations are computed at runtime, and their distribution depends on the input. The outlier structure Dettmers, Lewis, Belkada and Zettlemoyer reported in LLM.int8() in 2022 is an activation phenomenon, and it breaks per-tensor activation quantization outright. Suppose one feature dimension carries a magnitude of 1000 while the rest sit near 1. An 8-bit symmetric scale is set by 1000, so the step is about 1000/127 ≈ 7.9, and activations near 1 round to 0; only values around 4 or above map to the first nonzero level, ≈7.9. The output for those channels is destroyed. Even with a good scale, an error of 0.01 in a weight multiplied by that 1000-magnitude activation contributes 10 to the output, which can be larger than the output itself.</p>
-<p>That is why activation quantization needs per-channel/feature-wise scales, or mixed-precision decomposition that keeps outlier dimensions in higher precision; per-token scales alone do not fix a persistent outlier feature because that feature still sets each token’s scale, and why weight-only four-bit formats became the default.</p>
+<p>Everything above concerns weights, which are fixed at export and converted back to floats inside the kernel on the fly. Activations are computed at runtime, and their distribution depends on the input. The outlier structure Dettmers, Lewis, Belkada and Zettlemoyer reported in LLM.int8() in 2022 is an activation phenomenon, and it breaks per-tensor activation quantization outright.</p>
+<p>Suppose one feature dimension carries a magnitude of 1000 while the rest sit near 1. An 8-bit symmetric scale is set by 1000, so the step is about 1000/127 ≈ 7.9, and activations near 1 round to 0; only values around 4 or above map to the first nonzero level, ≈7.9. The output for those channels is destroyed.</p>
+<p>Even with a good scale, an error of 0.01 in a weight multiplied by that 1000-magnitude activation contributes 10 to the output, which can be larger than the output itself. That is why activation quantization needs per-channel/feature-wise scales, or mixed-precision decomposition that keeps outlier dimensions in higher precision; per-token scales alone do not fix a persistent outlier feature because that feature still sets each token’s scale, and why weight-only four-bit formats became the default.</p>
 <p>Prefill moves the whole prompt through the weights at once; decode moves one token. At P = 70 billion and four bits, prefill reads 35 GB of weights once and reuses them across every prompt token, so a 1,000-token prompt costs one weight read and 1,000 tokens of arithmetic. Decode reads that same 35 GB for every single token, which is why the decode floor is 10.4 ms and the prefill floor for the whole prompt is the same 10.4 ms.</p>
 </article>
 
@@ -640,6 +713,18 @@ Each cell is a group of 128 consecutive input features in one row of W; the ink 
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-21-quantization">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-21-quantization">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why four-bit weights are the serving default and where quantization error enters a linear layer.</li><li>How group size, zero points, GPTQ, AWQ, and GGUF k-quants trade error against overhead.</li><li>Why activation outliers make weight-only quantization the practical choice.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does GPTQ adjust columns after rounding one column?</summary><p>Rounding column j leaves an error that can be absorbed by changing the columns not yet quantized. The optimal compensation uses H⁻¹ to reduce (w − ŵ)H(w − ŵ)ᵀ, and in the chapter's two-column example the weighted error falls from 0.16 to 0.12.</p></details><details class="guide-q"><summary>Why does a larger group size reduce metadata overhead but hurt outlier handling?</summary><p>One fp16 scale and one 8-bit zero point cover the group, so amortizing them over 256 weights lowers overhead to 2.3 percent. The cost is that one outlier contaminates 255 neighbours instead of 127.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="20-precision.html"><span class="dir">Previous</span>From fp32 to bf16 to fp8</a><a class="next" href="22-why-4bit-works.html"><span class="dir">Next</span>Why four bits is enough</a>
 </nav>
@@ -647,7 +732,7 @@ Each cell is a group of 128 consecutive input features in one row of W; the ink 
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-arithmetic-behind-four-bits" title="The arithmetic behind four bits">The arithmetic behind four bits</a></li><li><a href="#how-a-linear-layer-is-laid-out-and-quantized" title="How a linear layer is laid out and quantized">How a linear layer is laid out and quantized</a></li><li><a href="#why-groups-run-along-the-input-dimension" title="Why groups run along the input dimension">Why groups run along the input dimension</a></li><li><a href="#gptq-and-awq-reconstruction-versus-salience" title="GPTQ and AWQ: reconstruction versus salience">GPTQ and AWQ: reconstruction versus salience</a></li><li><a href="#gguf-k-quants-and-the-evaluation-protocol" title="GGUF k-quants and the evaluation protocol">GGUF k-quants and the evaluation protocol</a></li><li><a href="#activation-outliers-and-why-weight-only-won" title="Activation outliers and why weight-only won">Activation outliers and why weight-only won</a></li></ul>
+<ul><li><a href="#the-arithmetic-behind-four-bits" title="The arithmetic behind four bits">The arithmetic behind four bits</a></li><li><a href="#how-a-linear-layer-is-laid-out-and-quantized" title="How a linear layer is laid out and quantized">How a linear layer is laid out and quantized</a></li><li><a href="#why-groups-run-along-the-input-dimension" title="Why groups run along the input dimension">Why groups run along the input dimension</a></li><li><a href="#gptq-and-awq-reconstruction-versus-salience" title="GPTQ and AWQ: reconstruction versus salience">GPTQ and AWQ: reconstruction versus salience</a></li><li><a href="#gguf-k-quants-and-the-evaluation-protocol" title="GGUF k-quants and the evaluation protocol">GGUF k-quants and the evaluation protocol</a></li><li><a href="#activation-outliers-and-why-weight-only-won" title="Activation outliers and why weight-only won">Activation outliers and why weight-only won</a></li><li><a href="#guide-title-21-quantization" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

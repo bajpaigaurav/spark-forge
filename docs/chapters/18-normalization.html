@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">18 &middot; Keeping the residual stream in range</span></a>
 <span class="spacer"></span>
 <span class="folio">18 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,10 +601,12 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="03-residual-stream.html">03 &middot; The one lane everything writes into</a>. Terms: <a href="../glossary.html#residual-stream">residual stream</a> &middot; <a href="../glossary.html#layernorm">LayerNorm</a> &middot; <a href="../glossary.html#rmsnorm">RMSNorm</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#logits">logits</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#bf16">bf16</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-identity-path-through-residual-additions">The identity path through residual additions</a></li><li><a href="#how-the-residual-stream-s-norm-recurses">How the residual stream's norm recurses</a></li><li><a href="#layernorm-rmsnorm-and-the-invariances-that-matter">LayerNorm, RMSNorm, and the invariances that matter</a></li><li><a href="#pre-norm-post-norm-and-the-jacobian-on-the-residual-path">Pre-norm, post-norm, and the Jacobian on the residual path</a></li><li><a href="#attention-logits-softmax-saturation-and-qk-norm">Attention logits, softmax saturation, and QK-norm</a></li><li><a href="#exponent-range-and-the-compute-format">Exponent range and the compute format</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-identity-path-through-residual-additions" title="The identity path through residual additions">The identity path through residual additions</a></li><li><a href="#how-the-residual-stream-s-norm-recurses" title="How the residual stream's norm recurses">How the residual stream's norm recurses</a></li><li><a href="#layernorm-rmsnorm-and-the-invariances-that-matter" title="LayerNorm, RMSNorm, and the invariances that matter">LayerNorm, RMSNorm, and the invariances that matter</a></li><li><a href="#pre-norm-post-norm-and-the-jacobian-on-the-residual-path" title="Pre-norm, post-norm, and the Jacobian on the residual path">Pre-norm, post-norm, and the Jacobian on the residual path</a></li><li><a href="#attention-logits-softmax-saturation-and-qk-norm" title="Attention logits, softmax saturation, and QK-norm">Attention logits, softmax saturation, and QK-norm</a></li><li><a href="#exponent-range-and-the-compute-format" title="Exponent range and the compute format">Exponent range and the compute format</a></li><li><a href="#guide-title-18-normalization" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A transformer block has two sublayers. The first is attention, the second is a feed-forward MLP. Each sublayer reads the residual stream, computes a function, and adds its output back onto the stream. For block l with input x_l, the pre-norm form is</p>
+<p>Deep transformers are many additions to the same vector.</p>
+<p>A transformer block has two sublayers. The first is attention, the second is a feed-forward MLP. Each sublayer reads the residual stream, computes a function, and adds its output back onto the stream.</p>
+<p>For block l with input x_l, the pre-norm form is</p>
 <p>a_l = x_l + Attn(LN(x_l))</p>
 <p>x_{l+1} = a_l + MLP(LN(a_l))</p>
 <p>The post-norm form is</p>
@@ -558,14 +616,18 @@ button, input, select, textarea { font: inherit; }
 <h3 id="the-identity-path-through-residual-additions">The identity path through residual additions</h3>
 <p>The residual addition gives backpropagation an identity path. For a vector function f, write J_f for its Jacobian, the matrix of partial derivatives. A pre-norm block has output y = x + f(LN(x)), so</p>
 <p>∂y/∂x = I + J_f(LN(x)) J_LN(x).</p>
-<p>The identity matrix I is the direct path. Through N blocks, the chain rule multiplies these Jacobians. Expanding the product gives the identity term plus terms with one or more J_f factors. The identity term carries a gradient component through every addition without multiplying it by a sublayer Jacobian. It is one reason deep stacks can train, though it does not guarantee that the gradient at the first block is at least as large as the gradient at the last. The total Jacobian is a sum, and the other terms can cancel the identity term.</p>
-<p>Let LN have derivative s and the sublayer function have derivative a. For one pre-norm block, ∂y/∂x = 1 + a s. For two blocks with derivatives a and b, the gradient at the input is (1 + b s)(1 + a s) times the upstream gradient. Set s = 1, a = -1, b = 0. The product is zero. The identity term in the first block is present, but the sublayer derivative cancels it. A depth comparison therefore has to look at the whole product, not just at the presence of I.</p>
+<p>The identity matrix I is the direct path. Through N blocks, the chain rule multiplies these Jacobians. Expanding the product gives the identity term plus terms with one or more J_f factors. The identity term carries a gradient component through every addition without multiplying it by a sublayer Jacobian.</p>
+<p>It is one reason deep stacks can train, though it does not guarantee that the gradient at the first block is at least as large as the gradient at the last. The total Jacobian is a sum, and the other terms can cancel the identity term.</p>
+<p>Let LN have derivative s and the sublayer function have derivative a. For one pre-norm block, ∂y/∂x = 1 + a s. For two blocks with derivatives a and b, the gradient at the input is (1 + b s)(1 + a s) times the upstream gradient. Set s = 1, a = -1, b = 0. The product is zero.</p>
+<p>The identity term in the first block is present, but the sublayer derivative cancels it. A depth comparison therefore has to look at the whole product, not just at the presence of I.</p>
 <h3 id="how-the-residual-stream-s-norm-recurses">How the residual stream's norm recurses</h3>
 <p>With x_{l+1} = x_l + f_l(x_l),</p>
 <p>||x_{l+1}||^2 = ||x_l||^2 + 2 x_l·f_l(x_l) + ||f_l(x_l)||^2.</p>
-<p>If f_l points along x_l, the norm grows. If it points against x_l, the norm can shrink. If it is orthogonal, the squared norm grows by ||f_l||^2: ||x_{l+1}||^2 = ||x_l||^2 + ||f_l||^2. Over N blocks with a constant additive f_l = a, x_N = x_0 + N a, so the vector grows linearly; its norm is ||x_0 + Na|| = sqrt(||x_0||^2 + 2N⟨x_0,a⟩ + N^2||a||^2), which grows asymptotically linearly in N (exactly linear only in special cases such as x_0 parallel to a). With f_l = -x_l/2, x_{l+1} = x_l/2, so the norm halves each block. A model can have either behavior; the initialization and the learned functions decide which.</p>
+<p>If f_l points along x_l, the norm grows. If it points against x_l, the norm can shrink. If it is orthogonal, the squared norm grows by ||f_l||^2: ||x_{l+1}||^2 = ||x_l||^2 + ||f_l||^2.</p>
+<p>Over N blocks with a constant additive f_l = a, x_N = x_0 + N a, so the vector grows linearly; its norm is ||x_0 + Na|| = sqrt(||x_0||^2 + 2N⟨x_0,a⟩ + N^2||a||^2), which grows asymptotically linearly in N (exactly linear only in special cases such as x_0 parallel to a).</p>
+<p>With f_l = -x_l/2, x_{l+1} = x_l/2, so the norm halves each block. A model can have either behavior; the initialization and the learned functions decide which.</p>
 <h3 id="layernorm-rmsnorm-and-the-invariances-that-matter">LayerNorm, RMSNorm, and the invariances that matter</h3>
-<p>LayerNorm arrived in July 2016 from Jimmy Lei Ba, Jamie Ryan Kiros and Geoffrey Hinton. Their problem was recurrent networks. Batch normalization computes statistics across the batch for each feature separately, which is awkward when every timestep has a different effective batch and sequences have different lengths. Ba and colleagues normalized per token and across the feature dimension. For a vector x with d components,</p>
+<p>LayerNorm arrived in July 2016 from Jimmy Lei Ba, Jamie Ryan Kiros and Geoffrey Hinton. Their problem was recurrent networks. Batch normalization computes statistics across the batch for each feature separately, which is awkward when every timestep has a different effective batch and sequences have different lengths. Ba and colleagues normalized per token and across the feature dimension.</p>
 
 <figure class="chapter-figure" data-fig-id="layernorm-rmsnorm">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="LayerNorm centers; RMSNorm only scales">
@@ -583,15 +645,20 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to run LayerNorm and RMSNorm on the same vector.", "steps": [{"label": "Both start from x = 2, 4, 6, 8, one token's own vector.", "highlight": ["ln", "ln-x"]}, {"label": "LayerNorm centers: the mean is (2 + 4 + 6 + 8)/4 = 5, so x − μ = −3, −1, 1, 3.", "highlight": ["ln", "ln-x", "ln-mean", "ln-center"]}, {"label": "The variance of the centered vector is (9 + 1 + 1 + 9)/4 = 5, so σ ≈ 2.236.", "highlight": ["ln", "ln-center", "ln-scale"]}, {"label": "Divide: y = −1.342, −0.447, 0.447, 1.342, with mean 0 and standard deviation 1. With γ = 1 and β = 0 that is the output.", "highlight": ["ln", "ln-scale", "ln-out"]}, {"label": "RMSNorm keeps the same x and skips centering entirely: there is no mean step.", "highlight": ["rms", "rms-x", "rms-skip", "rms-skip2"]}, {"label": "It divides by the root mean square of squares (4 + 16 + 36 + 64)/4 = 30, so r ≈ 5.477.", "highlight": ["rms", "rms-skip", "rms-scale"]}, {"label": "Divide: y = 0.365, 0.730, 1.095, 1.461. Its mean is 0.913, so RMSNorm scales without centering.", "highlight": ["rms", "rms-scale", "rms-out"]}, {"label": "With γ = 1 the layer is invariant to scaling but not to shifting; dropping μ, β, and one reduction is the whole saving.", "highlight": ["ln", "rms", "rms-skip", "rms-skip2", "ln-out", "rms-out"]}]}</script>
 </figure>
 
+<p>For a vector x with d components,</p>
 <p>μ = (1/d) Σ x_i</p>
 <p>σ = sqrt((1/d) Σ (x_i - μ)^2 + ε)</p>
 <p>y_i = γ_i (x_i - μ)/σ + β_i.</p>
 <p>The mean and variance come from one token's own vector, so the result does not depend on what else is in the batch. That is a batch-invariance property. It does not make the KV cache safe. The KV cache stores, for each layer and each past token, the key and value vectors produced by that layer. Future tokens attend to those stored vectors under a causal mask. Cache safety comes from causal masking and from treating past entries as read-only, not from the normalization's per-token statistics.</p>
-<p>Without gamma and beta the layer would emit zero-mean, unit-variance output and throw away a deliberate offset that a later layer might detect. With them, normalization becomes a reparameterization. Take x = [2, 4, 6, 8]. The mean is 5, so the centered vector is [-3, -1, 1, 3]. The variance is (9 + 1 + 1 + 9)/4 = 5, the standard deviation is about 2.236, and the normalized vector is [-1.342, -0.447, 0.447, 1.342]. Set gamma to all ones and beta to all zeros and that is the output. Ignoring ε (or in the limit ε→0), multiplying the input by 10 leaves the output unchanged; with ε&gt;0, scale invariance is only approximate. Adding 100 to every component still leaves the output unchanged exactly. LayerNorm makes a layer's input invariant to scale and to shift.</p>
+<p>Without gamma and beta the layer would emit zero-mean, unit-variance output and throw away a deliberate offset that a later layer might detect. With them, normalization becomes a reparameterization.</p>
+<p>Take x = [2, 4, 6, 8]. The mean is 5, so the centered vector is [-3, -1, 1, 3].</p>
+<ul><li>The variance is (9 + 1 + 1 + 9)/4 = 5.</li><li>The standard deviation is about 2.236.</li><li>The normalized vector is [-1.342, -0.447, 0.447, 1.342].</li><li>With gamma set to all ones and beta to all zeros, that is the output.</li></ul>
+<p>Ignoring ε (or in the limit ε→0), multiplying the input by 10 leaves the output unchanged; with ε&gt;0, scale invariance is only approximate. Adding 100 to every component still leaves the output unchanged exactly. LayerNorm makes a layer's input invariant to scale and to shift.</p>
 <p>Zhang and Sennrich asked in 2019 which half of that invariance was doing the work. Their paper, "Root Mean Square Layer Normalization", dropped the mean subtraction and kept the scaling. RMSNorm divides x by the root mean square of its components,</p>
 <p>r = sqrt((1/d) Σ x_i^2 + ε)</p>
 <p>y_i = γ_i x_i / r.</p>
-<p>On the same vector, the mean of squares is (4 + 16 + 36 + 64)/4 = 30, the root mean square is about 5.477, and the output is [0.365, 0.730, 1.095, 1.461]. That output has mean 0.913, so RMSNorm does not center anything. It is invariant to scaling and not to shifting. Zhang and Sennrich argued from their experiments that re-centering contributed little and re-scaling did the work. Dropping the mean removes one reduction, one elementwise subtraction and the beta parameters at every normalization site. LLaMA used RMSNorm in 2023. The operation count falls; whether that shows up as wall-clock time depends on the kernel and the model.</p>
+<p>On the same vector, the mean of squares is (4 + 16 + 36 + 64)/4 = 30, the root mean square is about 5.477, and the output is [0.365, 0.730, 1.095, 1.461].</p>
+<p>That output has mean 0.913, so RMSNorm does not center anything. It is invariant to scaling and not to shifting. Zhang and Sennrich argued from their experiments that re-centering contributed little and re-scaling did the work. Dropping the mean removes one reduction, one elementwise subtraction and the beta parameters at every normalization site. LLaMA used RMSNorm in 2023. The operation count falls; whether that shows up as wall-clock time depends on the kernel and the model.</p>
 <h3 id="pre-norm-post-norm-and-the-jacobian-on-the-residual-path">Pre-norm, post-norm, and the Jacobian on the residual path</h3>
 <p>Pre-norm puts normalization inside the sublayer input, so the residual addition is outside the norm. Post-norm puts normalization after the addition, so the residual path passes through the norm. In post-norm, a block has output y = LN(x + f(x)), so</p>
 
@@ -618,21 +685,30 @@ Pre-norm: a = x + Attn(LN(x)); x' = a + MLP(LN(a)). The addition is outside the 
 <p>∂y/∂x = J_LN(x + f(x)) (I + J_f(x)).</p>
 <p>The identity path is still there, but it is multiplied by the LayerNorm Jacobian. For a vector x with d components, the exact LayerNorm Jacobian is</p>
 <p>∂y_i/∂x_j = (γ_i/σ)[δ_ij - 1/d - z_i z_j/d],</p>
-<p>where z_i = (x_i - μ)/σ. This is not a single scalar inverse standard deviation. It has a centering term, a per-coordinate term, and a cross term z_i z_j. Take x = [2, 4, 6], γ = 1, β = 0. Then μ = 4, σ = sqrt(8/3) ≈ 1.633, and z = [-1.225, 0, 1.225]. The Jacobian is approximately</p>
+<p>where z_i = (x_i - μ)/σ. This is not a single scalar inverse standard deviation. It has a centering term, a per-coordinate term, and a cross term z_i z_j.</p>
+<p>Take x = [2, 4, 6], γ = 1, β = 0. Then μ = 4, σ = sqrt(8/3) ≈ 1.633, and z = [-1.225, 0, 1.225]. The Jacobian is approximately</p>
 <p>[[0.102, -0.204, 0.102],</p>
 <p>[-0.204, 0.408, -0.204],</p>
 <p>[0.102, -0.204, 0.102]].</p>
 <p>The diagonal entries differ by a factor of four, and the matrix maps a constant vector to zero. The gradient through the residual path therefore depends on the activation pattern, not only on the standard deviation.</p>
-<p>Xiong and colleagues at Microsoft Research Asia and Peking University analyzed post-norm gradients in February 2020. They showed that post-norm transformers need learning-rate warmup because gradient norms at initialization can be large and unstable, and that pre-norm transformers avoid that particular instability. In post-norm, the residual path is multiplied by J_LN, and at initialization the activation scale can make that factor large. Warmup keeps the early updates small enough to survive it. Pre-norm bypasses that multiplication on the identity path. GPT-3 used pre-norm in 2020. Pre-norm trades stream-scale control for gradient-path control.</p>
-<p>Because the stream is never normalized inside a pre-norm block, its norm can drift. The recurrence above shows the drift can go up or down, but nothing in the block pulls the stream back to a fixed scale. A final normalization after the last block and before the unembedding gives the unembedding a controlled input scale. The final norm computes h = LN(x_L) and the unembedding computes logits = W_U h. It does not bound the stream inside the blocks. The last block's output and the first block's output can have different norms, and the final norm handles that difference at the model's exit.</p>
+<p>Xiong and colleagues at Microsoft Research Asia and Peking University analyzed post-norm gradients in February 2020. They showed that post-norm transformers need learning-rate warmup because gradient norms at initialization can be large and unstable, and that pre-norm transformers avoid that particular instability.</p>
+<p>In post-norm, the residual path is multiplied by J_LN, and at initialization the activation scale can make that factor large. Warmup keeps the early updates small enough to survive it. Pre-norm bypasses that multiplication on the identity path. GPT-3 used pre-norm in 2020. Pre-norm trades stream-scale control for gradient-path control.</p>
+<p>Because the stream is never normalized inside a pre-norm block, its norm can drift. The recurrence above shows the drift can go up or down, but nothing in the block pulls the stream back to a fixed scale. A final normalization after the last block and before the unembedding gives the unembedding a controlled input scale.</p>
+<p>The final norm computes h = LN(x_L) and the unembedding computes logits = W_U h. It does not bound the stream inside the blocks. The last block's output and the first block's output can have different norms, and the final norm handles that difference at the model's exit.</p>
 <h3 id="attention-logits-softmax-saturation-and-qk-norm">Attention logits, softmax saturation, and QK-norm</h3>
-<p>Attention has its own magnitude problem. For a query q and a key k, the logit is q·k, which equals ||q|| ||k|| cos θ. If training pushes the norms upward, the logits grow. Softmax over large logits saturates. Two logits, 0 and 12, give softmax probabilities of about 6.14 × 10^-6 and 0.99999386. The softmax Jacobian has entries p_i(δ_ij - p_j). Its largest entry is about 6.14 × 10^-6. With logits 0 and 1, the probabilities are 0.269 and 0.731, and the Jacobian entries are about 0.197. The saturated case passes almost no gradient back to the logits.</p>
+<p>Attention has its own magnitude problem. For a query q and a key k, the logit is q·k, which equals ||q|| ||k|| cos θ. If training pushes the norms upward, the logits grow. Softmax over large logits saturates.</p>
+<p>Two logits, 0 and 12, give softmax probabilities of about 6.14 × 10^-6 and 0.99999386. The softmax Jacobian has entries p_i(δ_ij - p_j). Its largest entry is about 6.14 × 10^-6. With logits 0 and 1, the probabilities are 0.269 and 0.731, and the Jacobian entries are about 0.197. The saturated case passes almost no gradient back to the logits.</p>
 <p>Let d_head = 2, q = [10, 0], k1 = [10, 0], k2 = [0, 10]. The scaled logits are 100/√2 ≈ 70.7 and 0. Softmax gives a weight of nearly 1 to k1 and nearly 0 to k2. With q = [1, 0], k1 = [1, 0], k2 = [0, 1], the scaled logits are 0.707 and 0, and the softmax weights are 0.669 and 0.331. The first case has a collapsed gradient; the second does not.</p>
-<p>Alex Henry and colleagues proposed normalizing queries and keys in October 2020. Mostafa Dehghani and colleagues applied LayerNorm to q and k in ViT-22B in 2023. QK-norm normalizes q and k after the linear projection and before the dot product; with a learned gamma it controls the pre-gamma normalized scale, but gamma can rescale q and k, so it does not impose a hard bound on q/k or logits. It can use LayerNorm or RMSNorm. The choice changes whether mean subtraction happens. Apply it after W_Q and W_K and after reshaping into heads, and normalize over the head dimension d_head. Use a learned gamma vector of length d_head, initialized to ones. Gamma can be shared across heads or separate per head. The logits become</p>
+<p>Alex Henry and colleagues proposed normalizing queries and keys in October 2020. Mostafa Dehghani and colleagues applied LayerNorm to q and k in ViT-22B in 2023. QK-norm normalizes q and k after the linear projection and before the dot product; with a learned gamma it controls the pre-gamma normalized scale, but gamma can rescale q and k, so it does not impose a hard bound on q/k or logits.</p>
+<p>It can use LayerNorm or RMSNorm. The choice changes whether mean subtraction happens. Apply it after W_Q and W_K and after reshaping into heads, and normalize over the head dimension d_head. Use a learned gamma vector of length d_head, initialized to ones. Gamma can be shared across heads or separate per head.</p>
+<p>The logits become</p>
 <p>logits_{h,i,j} = (q̃_{h,i} · k̃_{h,j}) / sqrt(d_head),</p>
 <p>with q̃_h = Norm(W_Q^h x; γ_Q^h) and k̃_h = Norm(W_K^h x; γ_K^h). QK-norm does not bound the residual stream. It targets a different site where magnitude can grow. Each normalization site has its own failure mode, and a norm at one site does not fix another.</p>
 <h3 id="exponent-range-and-the-compute-format">Exponent range and the compute format</h3>
-<p>bf16 has eight exponent bits and seven fraction bits. It has a wide exponent range, similar to fp32, but only about three decimal digits of precision. fp16 has five exponent bits and ten fraction bits. It has more precision but a much smaller range; its largest finite value is 65504. A dot product of two vectors with components near 100 over 64 dimensions can reach 640,000, which overflows fp16. Normalizing q and k before the dot product keeps the product inside the representable range. Softmax saturation is a separate loss. Even when the logits are representable, a probability near 1 gives a Jacobian near zero. Mixed precision keeps master weights in fp32 and runs matrix multiplies in bf16 or fp16; fp16 training also uses loss scaling to keep small gradients representable.</p>
+<p>bf16 has eight exponent bits and seven fraction bits. It has a wide exponent range, similar to fp32, but only about three decimal digits of precision. fp16 has five exponent bits and ten fraction bits. It has more precision but a much smaller range; its largest finite value is 65504.</p>
+<p>A dot product of two vectors with components near 100 over 64 dimensions can reach 640,000, which overflows fp16. Normalizing q and k before the dot product keeps the product inside the representable range.</p>
+<p>Softmax saturation is a separate loss. Even when the logits are representable, a probability near 1 gives a Jacobian near zero.</p>
+<p>Mixed precision keeps master weights in fp32 and runs matrix multiplies in bf16 or fp16; fp16 training also uses loss scaling to keep small gradients representable.</p>
 <p>A model that keeps its residual stream and attention logits inside the exponent range of its compute format can use the narrower format without overflow. A model that fails to do so will lose gradients at the softmax or produce infinities at the dot product.</p>
 </article>
 
@@ -651,6 +727,18 @@ Pre-norm: a = x + Attn(LN(x)); x' = a + MLP(LN(a)). The addition is outside the 
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-18-normalization">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-18-normalization">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why residual additions create an identity path for gradients, and why that path alone does not guarantee trainability.</li><li>How LayerNorm and RMSNorm differ in invariance and what QK-norm does to attention logits.</li><li>How pre-norm and post-norm change the Jacobian on the residual path, and why fp16 range matters.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>What changes when you move from post-norm to pre-norm?</summary><p>Pre-norm leaves the residual addition outside the normalization, so the identity path is not multiplied by the LayerNorm Jacobian. Post-norm puts LN after the addition, and the residual gradient picks up J_LN, which can make early training unstable without warmup.</p></details><details class="guide-q"><summary>Why is RMSNorm scale-invariant but not shift-invariant?</summary><p>RMSNorm divides by the root mean square of the components and never subtracts the mean. Scaling the input cancels in the ratio, while adding a constant changes the root mean square without shifting the numerator the same way.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="17-activations.html"><span class="dir">Previous</span>ReLU, GELU, and the gated turn</a><a class="next" href="19-moe.html"><span class="dir">Next</span>More parameters without more arithmetic</a>
 </nav>
@@ -658,7 +746,7 @@ Pre-norm: a = x + Attn(LN(x)); x' = a + MLP(LN(a)). The addition is outside the 
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-identity-path-through-residual-additions" title="The identity path through residual additions">The identity path through residual additions</a></li><li><a href="#how-the-residual-stream-s-norm-recurses" title="How the residual stream's norm recurses">How the residual stream's norm recurses</a></li><li><a href="#layernorm-rmsnorm-and-the-invariances-that-matter" title="LayerNorm, RMSNorm, and the invariances that matter">LayerNorm, RMSNorm, and the invariances that matter</a></li><li><a href="#pre-norm-post-norm-and-the-jacobian-on-the-residual-path" title="Pre-norm, post-norm, and the Jacobian on the residual path">Pre-norm, post-norm, and the Jacobian on the residual path</a></li><li><a href="#attention-logits-softmax-saturation-and-qk-norm" title="Attention logits, softmax saturation, and QK-norm">Attention logits, softmax saturation, and QK-norm</a></li><li><a href="#exponent-range-and-the-compute-format" title="Exponent range and the compute format">Exponent range and the compute format</a></li></ul>
+<ul><li><a href="#the-identity-path-through-residual-additions" title="The identity path through residual additions">The identity path through residual additions</a></li><li><a href="#how-the-residual-stream-s-norm-recurses" title="How the residual stream's norm recurses">How the residual stream's norm recurses</a></li><li><a href="#layernorm-rmsnorm-and-the-invariances-that-matter" title="LayerNorm, RMSNorm, and the invariances that matter">LayerNorm, RMSNorm, and the invariances that matter</a></li><li><a href="#pre-norm-post-norm-and-the-jacobian-on-the-residual-path" title="Pre-norm, post-norm, and the Jacobian on the residual path">Pre-norm, post-norm, and the Jacobian on the residual path</a></li><li><a href="#attention-logits-softmax-saturation-and-qk-norm" title="Attention logits, softmax saturation, and QK-norm">Attention logits, softmax saturation, and QK-norm</a></li><li><a href="#exponent-range-and-the-compute-format" title="Exponent range and the compute format">Exponent range and the compute format</a></li><li><a href="#guide-title-18-normalization" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

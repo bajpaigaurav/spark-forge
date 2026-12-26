@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">01 &middot; Text is not numbers yet</span></a>
 <span class="spacer"></span>
 <span class="folio">01 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,16 +601,20 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Terms: <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#bpe">BPE</a> &middot; <a href="../glossary.html#softmax">softmax</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#byte-pair-encoding-began-as-a-compressor">Byte-pair encoding began as a compressor</a></li><li><a href="#the-merge-loop-and-rank-order">The merge loop and rank order</a></li><li><a href="#byte-level-bpe-and-sentencepiece">Byte-level BPE and SentencePiece</a></li><li><a href="#the-vocabulary-size-trade">The vocabulary-size trade</a></li><li><a href="#fertility-and-digit-composition">Fertility and digit composition</a></li><li><a href="#glitch-tokens-and-trailing-spaces">Glitch tokens and trailing spaces</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#a-compressor-becomes-a-tokenizer" title="A compressor becomes a tokenizer">A compressor becomes a tokenizer</a></li><li><a href="#the-merge-loop-and-rank-order" title="The merge loop and rank order">The merge loop and rank order</a></li><li><a href="#byte-level-bpe-and-sentencepiece" title="Byte-level BPE and SentencePiece">Byte-level BPE and SentencePiece</a></li><li><a href="#the-vocabulary-size-trade" title="The vocabulary-size trade">The vocabulary-size trade</a></li><li><a href="#fertility-and-digit-composition" title="Fertility and digit composition">Fertility and digit composition</a></li><li><a href="#glitch-tokens-and-trailing-spaces" title="Glitch tokens and trailing spaces">Glitch tokens and trailing spaces</a></li><li><a href="#training-the-tokenizer-is-a-data-decision" title="Training the tokenizer is a data decision">Training the tokenizer is a data decision</a></li><li><a href="#guide-title-01-tokens" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>Ask a language model to add 1234 and 5678 and it will often get the answer wrong, in a way that looks less like a reasoning failure and more like a transcription error. The cause sits upstream of every weight in the network. A model never sees the string you typed. It sees a sequence of integer token IDs. Each ID indexes a row in an embedding matrix whose shape is vocabulary size by model width, and at the other end an output projection maps the final hidden vector back to a score for every vocabulary entry. Those weights are often stored in fp16, two bytes per parameter. Before any matrix multiply happens, a tokenizer converts text into those IDs. Byte-level tokenizers first encode the text as UTF-8 bytes; character-level BPE, as in Sennrich et al., operates on Unicode characters. UTF-8 is a variable-width encoding.</p>
-<p>ASCII characters take one byte, many accented and Cyrillic characters take two, and emoji can take four. The tokenizer turns that byte stream into pieces that trade sequence length against vocabulary size, and the model inherits every choice in that trade.</p>
-<h3 id="byte-pair-encoding-began-as-a-compressor">Byte-pair encoding began as a compressor</h3>
-<p>That scheme is byte-pair encoding, and it was not invented for language models. Philip Gage published it in the <em>C Users Journal</em> in 1994 as "A New Algorithm for Data Compression." Take a stream of symbols. Count every adjacent pair. Find the pair that occurs most often. Replace every instance of that pair with a new symbol that did not previously exist. Repeat. Each round replaces every occurrence of that pair with the new symbol, shrinking the stream by one symbol per occurrence, and adds exactly one entry to the dictionary. After enough rounds the stream is much shorter than what you started with. The procedure is a compressor, and it knows nothing about grammar, morphology, or meaning.</p>
-<p>For twenty-one years it stayed a compressor. Then in 2015, Rico Sennrich, Barry Haddow, and Alexandra Birch were preparing a neural machine translation system and hit a wall. Their model produced output one word at a time from a fixed vocabulary, and any word outside that vocabulary was unmappable. Rare names, compounds, inflections, and loanwords all collapsed into a single unknown token. Their fix was to borrow Gage's algorithm, run it on the training corpus, and let the model operate on subword units instead of words. Frequent words stay whole. Rare words get split into pieces that the model has seen before. The paper was called "Neural Machine Translation of Rare Words with Subword Units," it ran its experiments on the WMT 2015 shared translation task, and it appeared at ACL 2016. It made subword tokenization a standard part of neural translation and later language-model pipelines.</p>
+<p>Ask a language model to add 1234 and 5678. It often gets the answer wrong in a way that looks less like faulty reasoning and more like a transcription error.</p>
+<p>The cause sits upstream of every weight in the network. A model never sees the string you typed. It sees a sequence of integer token IDs. Each ID indexes a row in an embedding matrix whose shape is vocabulary size by model width. At the other end, an output projection maps the final hidden vector back to a score for every vocabulary entry. Those weights are often stored in fp16, two bytes per parameter.</p>
+<p>Before any matrix multiply happens, a tokenizer turns text into those IDs. Byte-level tokenizers first encode the text as UTF-8 bytes; character-level BPE, as in Sennrich et al., works on Unicode characters. UTF-8 is a variable-width encoding. ASCII characters take one byte, many accented and Cyrillic characters take two, and emoji can take four. The tokenizer turns that byte stream into pieces that trade sequence length against vocabulary size, and the model inherits every choice in that trade.</p>
+<p>None of those choices is linguistic. A tokenizer built for compression has no idea what a digit or a word means, and its choices surface later as arithmetic failures, expensive non-English text, and glitch tokens. This chapter follows them from a 1994 compression paper to the vocabulary a model indexes today.</p>
+<h3 id="a-compressor-becomes-a-tokenizer">A compressor becomes a tokenizer</h3>
+<p>Byte-pair encoding was not invented for language models. Philip Gage published it in the <em>C Users Journal</em> in 1994 as "A New Algorithm for Data Compression."</p>
+<p>Take a stream of symbols. Count every adjacent pair. Find the pair that occurs most often. Replace every instance of that pair with a new symbol that did not previously exist. Repeat. Each round replaces every occurrence of that pair with the new symbol, shrinking the stream by one symbol per occurrence, and adds exactly one entry to the dictionary. After enough rounds the stream is much shorter than what you started with. The procedure knows nothing about grammar, morphology, or meaning.</p>
+<p>For twenty-one years it stayed a compressor. In 2015 Rico Sennrich, Barry Haddow, and Alexandra Birch were building a neural machine translation system and hit a wall. Their model produced output one word at a time from a fixed vocabulary, and any word outside it became a single unknown token. Rare names, compounds, inflections, and loanwords all collapsed into that symbol. They borrowed Gage's algorithm, ran it on the training corpus, and let the model work on subword units instead of words. Frequent words stayed whole, and rare words split into pieces the model had already seen.</p>
+<p>The paper was called "Neural Machine Translation of Rare Words with Subword Units," and it ran its experiments on the WMT 2015 shared translation task. It appeared at ACL 2016. Subword tokenization became a standard part of neural translation and later language-model pipelines.</p>
 <h3 id="the-merge-loop-and-rank-order">The merge loop and rank order</h3>
-<p>Almost every strange behavior downstream traces back to this merge procedure. You start with a corpus and a base alphabet. In the original formulation the alphabet was characters; in the byte-level variant that came later it is the 256 possible byte values. You count adjacent pairs across the whole corpus. Suppose the pair consisting of <code>e</code> followed by <code>r</code> is the most frequent. You write a merge rule, "e r → er," assign it rank zero, and rewrite the corpus so every <code>er</code> is now a single symbol. Then you recount, find the new most frequent pair, and write rank one. You do this tens of thousands of times. The output is an ordered list of merge rules, and that list is the tokenizer.</p>
+<p>Almost every strange behavior downstream traces back to this merge procedure. Start with a corpus and a base alphabet. The original formulation used characters; the byte-level variant uses the 256 possible byte values.</p>
 
 <figure class="chapter-figure" data-fig-id="merge-forest">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="One merge forest, three words">
@@ -574,11 +634,15 @@ Read bottom to top. Each node is one merge and its two children are the pieces i
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1400, "intro": "Press Play or Next to grow the forest one rank at a time.", "steps": [{"label": "rank 0: l + o -> lo", "highlight": ["base", "lo"]}, {"label": "rank 1: lo + w -> low", "highlight": ["base", "lo", "low"]}, {"label": "rank 2: low + <\/w> -> low<\/w>", "highlight": ["base", "lo", "low", "low-end"]}, {"label": "rank 3: low + e -> lowe", "highlight": ["base", "lo", "low", "low-e"]}, {"label": "rank 4: lowe + r -> lower", "highlight": ["base", "lo", "low", "low-e", "lower"]}, {"label": "rank 5: lower + <\/w> -> lower<\/w>", "highlight": ["base", "lo", "low", "low-e", "lower", "lower-end"]}]}</script>
 </figure>
 
-<p>At inference time, production byte-level tokenizers first split the input into chunks via pre-tokenization and handle special tokens, then apply the merge rules in rank order, greedily, left to right, within each chunk; merges are not applied across chunk boundaries. Nothing about the process consults meaning.</p>
-<p>A small corpus makes the mechanics concrete. Take the words <code>low</code> five times, <code>lower</code> twice, and <code>lowest</code> once, with an end-of-word marker <code>&lt;/w&gt;</code> appended to each word. The initial symbols are <code>l o w &lt;/w&gt;</code>, <code>l o w e r &lt;/w&gt;</code>, and <code>l o w e s t &lt;/w&gt;</code>. The pair <code>l o</code> occurs eight times, and so does <code>o w</code>. A deterministic tie-break, say lexicographic order, picks <code>l o</code>, assigns it rank 0, and rewrites every <code>l o</code> as <code>lo</code>. The corpus becomes <code>lo w &lt;/w&gt;</code>, <code>lo w e r &lt;/w&gt;</code>, and <code>lo w e s t &lt;/w&gt;</code>. Now <code>lo w</code> occurs eight times, so rank 1 is <code>lo w → low</code>. The corpus becomes <code>low &lt;/w&gt;</code>, <code>low e r &lt;/w&gt;</code>, and <code>low e s t &lt;/w&gt;</code>. The pair <code>low &lt;/w&gt;</code> occurs five times, so rank 2 is <code>low &lt;/w&gt; → low&lt;/w&gt;</code>.</p>
-<p>Next <code>low e</code> occurs three times, so rank 3 is <code>low e → lowe</code>. The pairs <code>lowe r</code> and <code>r &lt;/w&gt;</code> both occur twice; lexicographic order picks <code>lowe r</code>, rank 4. Then <code>lower &lt;/w&gt;</code> occurs twice, rank 5. The ordered list is the tokenizer.</p>
-<p>At inference time the loop is short. For rank r from 0 to N-1, scan the current symbol sequence left to right, and whenever the current pair equals the pair for rank r, replace it with the merged symbol. Continue until no rule applies. Rank order matters because merges can conflict. Suppose rank 0 is <code>a b → ab</code> and rank 1 is <code>b c → bc</code>. On the unseen string <code>abc</code>, rank order gives <code>ab c</code>. A left-to-right pass that applied the longest match first could give <code>a bc</code>. The ranks decide which merge wins. On an unseen string such as <code>lowest</code>, the same loop applies rank 0 to get <code>lo w e s t &lt;/w&gt;</code>, rank 1 to get <code>low e s t &lt;/w&gt;</code>, rank 3 to get <code>lowe s t &lt;/w&gt;</code>, and then stops when no later rule matches.</p>
-<p>The final pieces are <code>lowe</code>, <code>s</code>, <code>t</code>, and <code>&lt;/w&gt;</code>. The model has never seen <code>lowest</code> as a whole word, but it has seen the pieces.</p>
+<p>Count adjacent pairs across the whole corpus. Suppose the pair <code>e</code> followed by <code>r</code> is the most frequent. Write a merge rule, "e r → er," give it rank zero, and rewrite the corpus so every <code>er</code> is a single symbol. Recount the pairs, find the next most frequent one, and write rank one. Do this tens of thousands of times. The ordered list of merges is the tokenizer. Nothing in the process consults meaning.</p>
+<p>A small corpus makes the mechanics concrete. Take <code>low</code> five times, <code>lower</code> twice, and <code>lowest</code> once, with an end-of-word marker <code>&lt;/w&gt;</code> on each word. The initial symbols are:</p>
+<ul><li><code>l o w &lt;/w&gt;</code> five times</li><li><code>l o w e r &lt;/w&gt;</code> twice</li><li><code>l o w e s t &lt;/w&gt;</code> once</li></ul>
+<p>The pair <code>l o</code> occurs eight times, and so does <code>o w</code>. A deterministic tie-break such as lexicographic order picks <code>l o</code> for rank 0 and rewrites every <code>l o</code> as <code>lo</code>. The corpus becomes <code>lo w &lt;/w&gt;</code>, <code>lo w e r &lt;/w&gt;</code>, and <code>lo w e s t &lt;/w&gt;</code>.</p>
+<p>Now <code>lo w</code> occurs eight times, so rank 1 is <code>lo w → low</code>. The corpus becomes <code>low &lt;/w&gt;</code>, <code>low e r &lt;/w&gt;</code>, and <code>low e s t &lt;/w&gt;</code>.</p>
+<p>The pair <code>low &lt;/w&gt;</code> occurs five times, so rank 2 is <code>low &lt;/w&gt; → low&lt;/w&gt;</code>. Next <code>low e</code> occurs three times, so rank 3 is <code>low e → lowe</code>. Both <code>lowe r</code> and <code>r &lt;/w&gt;</code> occur twice; lexicographic order picks <code>lowe r</code> for rank 4. Then <code>lower &lt;/w&gt;</code> occurs twice for rank 5. That ordered list is the tokenizer.</p>
+<p>At inference time the loop is short. For rank r from 0 to N-1, scan the current symbols left to right. Whenever the current pair matches that rank's pair, replace it with the merged symbol. Continue until no rule applies.</p>
+<p>Rank order matters because merges can conflict. Suppose rank 0 is <code>a b → ab</code> and rank 1 is <code>b c → bc</code>. On the unseen string <code>abc</code>, rank order produces <code>ab c</code>. A longest-match-first pass could produce <code>a bc</code>. The ranks decide which merge wins.</p>
+<p>On the unseen word <code>lowest</code>, the same loop applies rank 0 to get <code>lo w e s t &lt;/w&gt;</code>, rank 1 to get <code>low e s t &lt;/w&gt;</code>, rank 3 to get <code>lowe s t &lt;/w&gt;</code>, and then stops when no later rule matches. The final pieces are <code>lowe</code>, <code>s</code>, <code>t</code>, and <code>&lt;/w&gt;</code>. The model has never seen <code>lowest</code> as a whole word, but it knows every piece in it.</p>
 <h3 id="byte-level-bpe-and-sentencepiece">Byte-level BPE and SentencePiece</h3>
 <p>Byte-level BPE, introduced with GPT-2 in 2019 by Radford and colleagues, changed the base alphabet from characters to bytes. That matters because 256 byte values cover every string that can exist, including emoji, Cyrillic, and broken UTF-8. There is no unknown token, ever. GPT-2's vocabulary of 50,257 decomposes exactly into 256 base byte tokens, 50,000 learned merges, and one end-of-text marker.</p>
 
@@ -598,22 +662,30 @@ Read bottom to top. Each node is one merge and its two children are the pieces i
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to decompose the vocabulary.", "steps": [{"label": "The base alphabet is bytes, not characters: 256 byte values cover every string that can exist, including emoji, Cyrillic and broken UTF-8.", "highlight": ["r-bytes"]}, {"label": "Byte-level BPE then learns 50,000 merges on top of those bytes, each one a pair of adjacent symbols collapsed into a new token.", "highlight": ["r-bytes", "r-merges"]}, {"label": "One end-of-text marker closes the set, and 256 + 50,000 + 1 = 50,257. There is no unknown token, ever.", "highlight": ["r-bytes", "r-merges", "r-eot", "total"]}]}</script>
 </figure>
 
-<p>Before BPE runs, a pre-tokenization regex splits text into chunks. GPT-2's regex groups contractions, letter runs with an optional leading space, number runs, punctuation, and whitespace. Llama 3's regex, described by Dubey and colleagues in 2024, differs in the number branch. It groups digits in runs of up to three, so <code>1234</code> is offered to BPE as <code>123</code> and <code>4</code>. GPT-2's regex groups all consecutive digits into one chunk, so <code>1234</code> is offered as a single unit. Whether that unit becomes one token depends on the learned merges, but the regex decides what the merge model is allowed to see. Special tokens such as beginning-of-sequence, end-of-sequence, padding, and unknown markers are reserved before pre-tokenization and are never split by merges.</p>
-<p>SentencePiece, published by Taku Kudo and John Richardson at Google in 2018, attacked a different annoyance. Character-based and byte-based tokenizers still required a pre-tokenization step that split on whitespace, and whitespace splitting is a language-specific decision that breaks for Chinese and Thai and is awkward for anything with unusual spacing. SentencePiece treats the raw input as a stream of characters after normalization, and it represents a space with a visible marker, conventionally <code>▁</code>. Whitespace becomes an ordinary symbol the algorithm can merge across, and decoding replaces <code>▁</code> with a space. Normalization can change the string before tokenization, for example by applying Unicode compatibility rules, so round-tripping is not always byte-identical. SentencePiece supports byte fallback, which encodes any character outside the vocabulary as a sequence of UTF-8 byte tokens such as <code>&lt;0xE4&gt;</code>, so the tokenizer remains reversible even for rare scripts. It also supports two training algorithms.</p>
-<p>BPE learns an ordered merge list. Unigram starts with a large candidate vocabulary, assigns each piece a probability, and prunes pieces that contribute little likelihood until the vocabulary reaches the target size; segmentation then chooses the most probable sequence of pieces. T5 and many open-weight families, including Llama 1 and 2, use SentencePiece or a descendant; Llama 3 switched to a tiktoken-style byte-level BPE tokenizer.</p>
+<p>Before BPE runs, a pre-tokenization regex splits text into chunks. GPT-2's regex groups contractions, letter runs with an optional leading space, number runs, punctuation, and whitespace. Llama 3's regex, described by Dubey and colleagues in 2024, differs in the number branch. It groups digits in runs of up to three, so <code>1234</code> is offered to BPE as <code>123</code> and <code>4</code>. GPT-2's regex groups all consecutive digits into one chunk, so <code>1234</code> is offered as a single unit. The regex decides what the merge model is allowed to see. The learned merges decide whether that unit becomes one token.</p>
+<p>Special tokens such as beginning-of-sequence, end-of-sequence, padding, and unknown markers are reserved before pre-tokenization and are never split by merges. At inference time, production byte-level tokenizers first split the input into chunks via pre-tokenization and handle special tokens. They then apply the merge rules in rank order, greedily and left to right, within each chunk. Merges are not applied across chunk boundaries.</p>
+<p>SentencePiece, published by Taku Kudo and John Richardson at Google in 2018, attacked a different annoyance. Character-based and byte-based tokenizers still needed a pre-tokenization step that split on whitespace. Whitespace splitting is a language-specific decision. It breaks for Chinese and Thai and is awkward for anything with unusual spacing. SentencePiece treats the raw input as a stream of characters after normalization and represents a space with a visible marker, conventionally <code>▁</code>. Whitespace becomes an ordinary symbol the algorithm can merge across, and decoding replaces <code>▁</code> with a space.</p>
+<p>Normalization can change the string before tokenization, for example by applying Unicode compatibility rules, so round-tripping is not always byte-identical. SentencePiece supports byte fallback, which encodes any character outside the vocabulary as a sequence of UTF-8 byte tokens such as <code>&lt;0xE4&gt;</code>. That keeps the tokenizer reversible even for rare scripts.</p>
+<p>It also supports two training algorithms. BPE learns an ordered merge list. Unigram starts with a large candidate vocabulary, assigns each piece a probability, and prunes pieces that contribute little likelihood until the vocabulary reaches the target size. Segmentation then chooses the most probable sequence of pieces. T5 and many open-weight families, including Llama 1 and 2, use SentencePiece or a descendant. Llama 3 switched to a tiktoken-style byte-level BPE tokenizer.</p>
 <h3 id="the-vocabulary-size-trade">The vocabulary-size trade</h3>
-<p>Vocabulary size buys shorter sequences and costs parameters. A larger vocabulary compresses text into fewer tokens, which shrinks the attention matrix, since attention cost grows with the square of sequence length, and shortens generation, since every token produced requires a full forward pass. The price is paid at the two ends of the network. The input embedding table has one row per vocabulary entry, and the output projection has one column per entry. Llama 3 uses 128,256 tokens. At a model width of 4,096 and two bytes per weight, the embedding table alone is 128,256 × 4,096 × 2 = 1,050,673,152 bytes, just under a gibibyte, and the untied output projection is the same size again. GPT-2's 50,257 entries at the same width would cost 411,705,344 bytes each.</p>
-<p>Meta accepted roughly two and a half times the embedding cost in exchange for shorter sequences and better compression of non-English text, which had been a weakness of Llama 2.</p>
-<p>The attention saving follows from a stated workload rather than a measured one. Take a prompt of 131,072 tokens, the context length the book uses elsewhere. Attention work over a prompt scales with the square of that length. Halving the token count cuts attention work to a quarter. Generation savings are different: with KV caching, each new token attends to the current context, so attention cost per generated token grows with context length; the main saving from fewer output tokens is fewer forward passes. Take a reply of 600 generated tokens, where each generated token needs a forward pass. A 10% reduction removes about 60 forward passes per request. Those savings are real, but they are paid for with embedding parameters and with a vocabulary that must be trained on a corpus broad enough to cover the languages you care about.</p>
+<p>Vocabulary size buys shorter sequences and costs parameters. A larger vocabulary compresses text into fewer tokens. That shrinks the attention matrix, since attention cost grows with the square of sequence length, and it shortens generation, since every token produced needs a full forward pass. The price is paid at the two ends of the network. The input embedding table has one row per vocabulary entry, and the output projection has one column per entry.</p>
+<p>Llama 3 uses 128,256 tokens. At a model width of 4,096 and two bytes per weight, the embedding table alone is 128,256 × 4,096 × 2 = 1,050,673,152 bytes, just under a gibibyte. The untied output projection is the same size again. GPT-2's 50,257 entries at the same width would cost 411,705,344 bytes each. Meta accepted roughly two and a half times the embedding cost in exchange for shorter sequences and better compression of non-English text, which had been a weakness of Llama 2.</p>
+<p>The attention saving follows from a stated workload rather than a measured one. Take a prompt of 131,072 tokens, the context length the book uses elsewhere. Attention work over a prompt scales with the square of that length. Halving the token count cuts attention work to a quarter.</p>
+<p>Generation savings are different. With KV caching, each new token attends to the current context, so attention cost per generated token grows with context length. The main saving from fewer output tokens is fewer forward passes. Take a reply of 600 generated tokens, where each generated token needs a forward pass. A 10% reduction removes about 60 forward passes per request. Those savings are real, but they are paid for with embedding parameters and with a vocabulary that must be trained on a corpus broad enough to cover the languages you care about.</p>
 <h3 id="fertility-and-digit-composition">Fertility and digit composition</h3>
-<p>Fertility is the average number of tokens a tokenizer spends per word, and it is not constant across languages. English sits comfortably; a language with rich inflection, or one written in a script that the merge process rarely encountered during tokenizer training, can cost more tokens for the same content. A byte-level example shows the worst case. The English sentence "The quick brown fox jumps over the lazy dog." is 44 UTF-8 bytes. With no merges, byte-level BPE spends 44 tokens on it. A 44-character Cyrillic sentence starts at 88 bytes, because Cyrillic characters take two bytes in UTF-8, so before merges it costs twice as many tokens. Merges trained mostly on English may not cover those Cyrillic pairs, so the gap can persist. The same context window then holds less text, the same request costs more, and the model's effective capacity in that language is lower.</p>
-<p>Arithmetic fails for a related structural reason. If <code>1234</code> is a single token, the model has no access to the digits <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> as separate objects. Gradient updates touch the embedding row for that whole numeral, and the model has no explicit digit-level token positions to compose over. Its embedding can still encode digit-related features internally, but without separate digit subpieces, learning digit-wise procedures and generalizing to unseen numerals is substantially harder. Llama 3's regex groups digits in runs of up to three, so <code>1234</code> is offered as <code>123</code> and <code>4</code>; <code>5678</code> is offered as <code>567</code> and <code>8</code>. That gives the model repeated digit subpieces across many numbers and a chance to learn position-dependent digit operations. The tokenizer change does not guarantee arithmetic, but it changes what the model can learn compositionally.</p>
+<p>Fertility is the average number of tokens a tokenizer spends per word, and it is not constant across languages. English sits comfortably. A language with rich inflection, or one written in a script that the merge process rarely encountered during tokenizer training, can cost more tokens for the same content.</p>
+<p>A byte-level example shows the worst case. The English sentence "The quick brown fox jumps over the lazy dog." is 44 UTF-8 bytes. With no merges, byte-level BPE spends 44 tokens on it. A 44-character Cyrillic sentence starts at 88 bytes, because Cyrillic characters take two bytes in UTF-8, so before merges it costs twice as many tokens. Merges trained mostly on English may not cover those Cyrillic pairs, so the gap can persist. The same context window then holds less text, the same request costs more, and the model's effective capacity in that language is lower.</p>
+<p>Arithmetic fails for a related structural reason. If <code>1234</code> is a single token, the model has no access to the digits <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> as separate objects. Gradient updates touch the embedding row for that whole numeral, and the model has no explicit digit-level token positions to compose over. Its embedding can still encode digit-related features internally, but without separate digit subpieces, learning digit-wise procedures and generalizing to unseen numerals is substantially harder.</p>
+<p>Llama 3's regex groups digits in runs of up to three, so <code>1234</code> is offered as <code>123</code> and <code>4</code>; <code>5678</code> is offered as <code>567</code> and <code>8</code>. That gives the model repeated digit subpieces across many numbers and a chance to learn position-dependent digit operations. The tokenizer change does not guarantee arithmetic, but it changes what the model can learn compositionally.</p>
 <h3 id="glitch-tokens-and-trailing-spaces">Glitch tokens and trailing spaces</h3>
-<p>There are also glitch tokens. In 2023, Jessica Rumbelow and Matthew Watkins cataloged tokens in GPT-3's vocabulary that produced bizarre behavior when prompted, with <code>SolidGoldMagikarp</code> becoming the famous example. The tokenizer is trained on one corpus, the model on another. A token can survive into the final vocabulary because it was frequent in the tokenizer's data, then never appear in the model's training data at all. If input and output embeddings are untied, the input-embedding row for a token that never appears in the context receives no input-side gradient. But the softmax denominator still gives every output row a small nonzero gradient, and with tied embeddings the shared row is updated. So such a row is typically under-trained rather than frozen at initialization.</p>
-<p>In practice the boundary is blurrier than that: Rumbelow and Watkins reported only that these tokens had very little involvement in training, and later work by Land and Bartolo in 2024 characterized glitch tokens as under-trained rather than untouched, using embedding norms as the indicator. Either way the row is a slot in the table pointing at noise, and the model has no idea what to do when you hand it one.</p>
+<p>There are also glitch tokens. In 2023 Jessica Rumbelow and Matthew Watkins cataloged tokens in GPT-3's vocabulary that produced bizarre behavior when prompted. <code>SolidGoldMagikarp</code> became the famous example. The tokenizer is trained on one corpus, and the model on another. A token can survive into the final vocabulary because it was frequent in the tokenizer's data, then never appear in the model's training data at all.</p>
+<p>If input and output embeddings are untied, the input-embedding row for a token that never appears in the context receives no input-side gradient. But the softmax denominator still gives every output row a small nonzero gradient, and with tied embeddings the shared row is updated. So such a row is typically under-trained rather than frozen at initialization.</p>
+<p>In practice the boundary is blurrier than that. Rumbelow and Watkins reported only that these tokens had very little involvement in training. Later work by Land and Bartolo in 2024 characterized glitch tokens as under-trained rather than untouched, using embedding norms as the indicator. Either way, the row is a slot in the table pointing at noise, and the model has no idea what to do when you hand it one.</p>
 <p>GPT-2-style byte-level BPE tokenizers attach an optional leading space to the following word chunk, so <code>hello</code> and <code> hello</code> are different token strings with different embeddings. A prompt that ends in a trailing space is asking the model to predict a continuation from a token boundary it did not expect. If an API normalizes trailing whitespace before tokenization, the final token changes before the model sees it, and the continuation shifts.</p>
-<p>Tokenizer training corpus selection is its own design decision. The corpus should sample the distribution the model will serve, with enough balance across languages and scripts that common pairs get merges. Deduplication matters because repeated text inflates pair counts. Normalization matters because it decides which strings are equivalent. Evaluation should go beyond fertility. Bits-per-byte on held-out text normalizes cross-entropy by UTF-8 bytes and lets you compare tokenizers with different vocabularies. Round-trip decoding checks reversibility. Downstream task accuracy checks whether the pieces preserve the distinctions the model needs.</p>
-<p>A common recipe is byte-level BPE or SentencePiece, vocabulary in the tens of thousands to low hundreds of thousands, digit grouping chosen deliberately, and tokenizer training data balanced across languages. A tokenizer is a compression scheme with a vocabulary-construction procedure (a BPE merge list or unigram probabilities) and a normalization policy, and every model built on top of it inherits the choices made by whoever ran the merge loop. The embedding table the next chapter opens is indexed by these arbitrary pieces, not by words.</p>
+<h3 id="training-the-tokenizer-is-a-data-decision">Training the tokenizer is a data decision</h3>
+<p>Tokenizer training corpus selection is its own design decision. The corpus should sample the distribution the model will serve, with enough balance across languages and scripts that common pairs get merges. Deduplication matters because repeated text inflates pair counts. Normalization matters because it decides which strings are equivalent.</p>
+<p>Evaluation should go beyond fertility. Bits-per-byte on held-out text normalizes cross-entropy by UTF-8 bytes and lets you compare tokenizers with different vocabularies. Round-trip decoding checks reversibility. Downstream task accuracy checks whether the pieces preserve the distinctions the model needs.</p>
+<p>A common recipe is byte-level BPE or SentencePiece, vocabulary in the tens of thousands to low hundreds of thousands, digit grouping chosen deliberately, and tokenizer training data balanced across languages. A tokenizer is a compression scheme with a vocabulary-construction procedure (a BPE merge list or unigram probabilities) and a normalization policy. Every model built on top of it inherits the choices made by whoever ran the merge loop. The embedding table the next chapter opens is indexed by these arbitrary pieces, not by words.</p>
 </article>
 
 
@@ -655,6 +727,18 @@ Read bottom to top. Each node is one merge and its two children are the pieces i
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-01-tokens">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-01-tokens">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>How byte-pair encoding compresses a corpus into an ordered merge list that becomes a tokenizer.</li><li>Why rank order decides which merge wins, and why lowest splits into pieces the model has seen.</li><li>Why vocabulary size buys shorter sequences at the cost of embedding parameters, and why tokenization shapes arithmetic, non-English cost, and glitch tokens.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>In the small corpus, l o and o w both occur eight times. What is rank 0, and what decides the tie?</summary><p>Rank 0 is l o to lo. A deterministic tie-break such as lexicographic order picks it from the tied pairs, and the corpus is rewritten before the next count.</p><a class="guide-link" href="#token-forest-host">Open the interactive<svg class="guide-link-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></details><details class="guide-q"><summary>Why can a model get 1234 + 5678 wrong even when it can follow a sentence easily?</summary><p>If 1234 is one token, the model never gets separate digit positions to compose over. Grouping digits in runs of up to three gives it reusable digit pieces such as 123 and 4.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="../index.html"><span class="dir">Previous</span>Contents</a><a class="next" href="02-embeddings.html"><span class="dir">Next</span>A vector is a coordinate, not a meaning</a>
 </nav>
@@ -662,7 +746,7 @@ Read bottom to top. Each node is one merge and its two children are the pieces i
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#byte-pair-encoding-began-as-a-compressor" title="Byte-pair encoding began as a compressor">Byte-pair encoding began as a compressor</a></li><li><a href="#the-merge-loop-and-rank-order" title="The merge loop and rank order">The merge loop and rank order</a></li><li><a href="#byte-level-bpe-and-sentencepiece" title="Byte-level BPE and SentencePiece">Byte-level BPE and SentencePiece</a></li><li><a href="#the-vocabulary-size-trade" title="The vocabulary-size trade">The vocabulary-size trade</a></li><li><a href="#fertility-and-digit-composition" title="Fertility and digit composition">Fertility and digit composition</a></li><li><a href="#glitch-tokens-and-trailing-spaces" title="Glitch tokens and trailing spaces">Glitch tokens and trailing spaces</a></li></ul>
+<ul><li><a href="#a-compressor-becomes-a-tokenizer" title="A compressor becomes a tokenizer">A compressor becomes a tokenizer</a></li><li><a href="#the-merge-loop-and-rank-order" title="The merge loop and rank order">The merge loop and rank order</a></li><li><a href="#byte-level-bpe-and-sentencepiece" title="Byte-level BPE and SentencePiece">Byte-level BPE and SentencePiece</a></li><li><a href="#the-vocabulary-size-trade" title="The vocabulary-size trade">The vocabulary-size trade</a></li><li><a href="#fertility-and-digit-composition" title="Fertility and digit composition">Fertility and digit composition</a></li><li><a href="#glitch-tokens-and-trailing-spaces" title="Glitch tokens and trailing spaces">Glitch tokens and trailing spaces</a></li><li><a href="#training-the-tokenizer-is-a-data-decision" title="Training the tokenizer is a data decision">Training the tokenizer is a data decision</a></li><li><a href="#guide-title-01-tokens" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

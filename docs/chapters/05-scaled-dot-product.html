@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">05 &middot; The 2017 move: drop the recurrence</span></a>
 <span class="spacer"></span>
 <span class="folio">05 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,17 +601,25 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="04-before-attention.html">04 &middot; The bottleneck attention was invented to fix</a>. Terms: <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#residual-stream">residual stream</a> &middot; <a href="../glossary.html#layernorm">LayerNorm</a> &middot; <a href="../glossary.html#permutation-equivariant">permutation equivariant</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#multi-head-attention">multi-head attention</a> &middot; <a href="../glossary.html#quadratic-wall">quadratic wall</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#four-facts-the-rest-of-the-chapter-leans-on">Four facts the rest of the chapter leans on</a></li><li><a href="#one-token-three-projections">One token, three projections</a></li><li><a href="#what-a-block-adds-and-why-position-must-be-injected">What a block adds and why position must be injected</a></li><li><a href="#scores-softmax-and-the-lookup-table-view">Scores, softmax, and the lookup-table view</a></li><li><a href="#multi-head-attention-and-the-scaling-factor">Multi-head attention and the scaling factor</a></li><li><a href="#the-quadratic-cost-and-the-shift-to-inference">The quadratic cost and the shift to inference</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#four-facts-the-rest-of-the-chapter-leans-on" title="Four facts the rest of the chapter leans on">Four facts the rest of the chapter leans on</a></li><li><a href="#one-token-three-projections" title="One token, three projections">One token, three projections</a></li><li><a href="#what-a-block-adds-and-why-position-must-be-injected" title="What a block adds and why position must be injected">What a block adds and why position must be injected</a></li><li><a href="#scores-softmax-and-the-lookup-table-view" title="Scores, softmax, and the lookup-table view">Scores, softmax, and the lookup-table view</a></li><li><a href="#multi-head-attention-and-the-scaling-factor" title="Multi-head attention and the scaling factor">Multi-head attention and the scaling factor</a></li><li><a href="#the-quadratic-cost-and-the-shift-to-inference" title="The quadratic cost and the shift to inference">The quadratic cost and the shift to inference</a></li><li><a href="#guide-title-05-scaled-dot-product" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>In 2017, Vaswani et al. published "Attention Is All You Need." The paper was about machine translation, but its argument was larger. A sequence model does not need recurrence. Recurrent networks process tokens one at a time. To compute the hidden state at position t, you need the hidden state at t-1. That sequential dependency makes training on long sequences slow, and it forces gradients to travel through every step. The 2017 paper replaced the recurrence with attention, and attention has no such dependency. Every position can be computed at once.</p>
+<p>In 2017, Vaswani et al. published "Attention Is All You Need." The paper was about machine translation, but its argument was larger: a sequence model does not need recurrence.</p>
+<p>Recurrent networks process tokens one at a time. To compute the hidden state at position t, you need the hidden state at t-1. That sequential dependency makes training on long sequences slow, and it forces gradients to travel through every step. The 2017 paper replaced the recurrence with attention, and attention has no such dependency. Every position can be computed at once.</p>
 <h3 id="four-facts-the-rest-of-the-chapter-leans-on">Four facts the rest of the chapter leans on</h3>
-<p>Four facts carry the rest of the chapter. A matrix multiply is a sum over an index, so an n-by-d matrix times a d-by-m matrix costs n m d multiply-adds. A multiply-add counts as two floating-point operations, which is the convention behind every FLOP figure below. The derivative of a softmax share a_ij with respect to a score s_ik is a_ij times (1 if j equals k, else 0, minus a_ik). A GPU wants thousands of independent arithmetic operations in flight at once, and an operation that must wait on its own previous step leaves most of those cores idle.</p>
+<p>Four facts carry the rest of the chapter.</p>
+<ul><li>A matrix multiply is a sum over an index, so an n-by-d matrix times a d-by-m matrix costs n m d multiply-adds.</li><li>A multiply-add counts as two floating-point operations. That is the convention behind every FLOP figure below.</li><li>The derivative of a softmax share a_ij with respect to a score s_ik is a_ij times (1 if j equals k, else 0, minus a_ik).</li><li>A GPU wants thousands of independent arithmetic operations in flight at once. An operation that must wait on its own previous step leaves most of those cores idle.</li></ul>
+<p>Everything that follows is bookkeeping on top of those facts.</p>
 <h3 id="one-token-three-projections">One token, three projections</h3>
-<p>In a transformer layer each token is represented by a vector x of length d_model. That vector is the residual stream. It runs the length of the network, and every sublayer reads from it and writes an addition back into it. The layer learns three weight matrices, W_Q, W_K and W_V, each of shape d_model by d_k. It multiplies x by each, giving q = x W_Q, k = x W_K and v = x W_V. These are the query, key and value for that token. The same three matrices apply to every token, so a sequence of n tokens yields n queries, n keys and n values.</p>
+<p>In a transformer layer each token is represented by a vector x of length d_model. That vector is the residual stream. It runs the length of the network, and every sublayer reads from it and writes an addition back into it.</p>
+<p>The layer learns three weight matrices, W_Q, W_K and W_V, each of shape d_model by d_k. It multiplies x by each, giving q = x W_Q, k = x W_K and v = x W_V. These are the query, key and value for that token.</p>
+<p>Think of q as the question this token asks of the context, k as the label other tokens match against, and v as the content it hands over if matched. The same three matrices apply to every token, so a sequence of n tokens yields n queries, n keys and n values.</p>
 <h3 id="what-a-block-adds-and-why-position-must-be-injected">What a block adds and why position must be injected</h3>
-<p>A block wraps attention in two pieces: a residual connection and a layer norm. The residual connection adds the sublayer's output to x rather than replacing it, so the gradient has a direct path back through the addition and information from earlier layers survives. The layer norm rescales the vector to zero mean and unit variance across its d_model components, then applies a learned scale and shift. The original 2017 paper placed the norm after the residual addition, computing LayerNorm(x + Sublayer(x)); most later models moved it before the sublayer. After attention comes a feed-forward network, two linear layers with a nonlinearity between them and an inner width typically four times d_model. It is applied to each position independently. Attention mixes information across positions; the feed-forward layer transforms each position on its own.</p>
-<p>Attention itself is permutation equivariant. Shuffle the tokens and the set of dot products is unchanged, so the output is the same set of vectors in a different order. Order has to be injected. The 2017 paper added a fixed sinusoidal vector to each token embedding, with component 2i set to sin(pos / 10000^(2i/d_model)) and component 2i+1 set to cos(pos / 10000^(2i/d_model)). Different positions get different vectors, and the pair at any position is a fixed rotation of the pair at any other, so the model can learn to read relative offsets from the dot products. Later models learned the position vectors instead, and rotary position embedding (Su et al. 2021) rotates q and k by a position-dependent angle before the dot product.</p>
+<p>A block wraps attention in two pieces, a residual connection and a layer norm. The residual connection adds the sublayer's output to x rather than replacing it, so the gradient has a direct path back through the addition and information from earlier layers survives.</p>
+<p>The layer norm rescales the vector to zero mean and unit variance across its d_model components, then applies a learned scale and shift. The original 2017 paper placed the norm after the residual addition, computing LayerNorm(x + Sublayer(x)); most later models moved it before the sublayer.</p>
+<p>After attention comes a feed-forward network of two linear layers with a nonlinearity between them and an inner width typically four times d_model. It is applied to each position independently. Attention mixes information across positions; the feed-forward layer transforms each position on its own.</p>
+<p>Attention itself is permutation equivariant. Shuffle the tokens and the set of dot products is unchanged, so the output is the same set of vectors in a different order. Order has to be injected.</p>
+<p>The 2017 paper added a fixed sinusoidal vector to each token embedding, with component 2i set to sin(pos / 10000^(2i/d_model)) and component 2i+1 set to cos(pos / 10000^(2i/d_model)). Different positions get different vectors, and the pair at any position is a fixed rotation of the pair at any other, so the model can learn to read relative offsets from the dot products. Later models learned the position vectors instead, and rotary position embedding (Su et al. 2021) rotates q and k by a position-dependent angle before the dot product.</p>
 <h3 id="scores-softmax-and-the-lookup-table-view">Scores, softmax, and the lookup-table view</h3>
 <p>Compare every query to every key. For tokens i and j the score is s_ij = q_i · k_j, a dot product that multiplies corresponding components and adds. The score is large when the query and key point in similar directions. Collect all n^2 scores into S = Q K^T. Row i holds the scores of token i against every token j.</p>
 
@@ -579,10 +643,12 @@ exp(2), exp(1), exp(0) = 7.389, 2.718, 1.000, sum 11.107, so the shares are 0.66
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to score one query and mix the values.", "steps": [{"label": "The top score takes share 0.665, so v_1 = (1, 0) contributes 0.665 along x.", "highlight": ["mix-v1"]}, {"label": "Share 0.245 scales v_2 = (0, 1) to 0.245 up the y axis, added head to tail.", "highlight": ["mix-v1", "mix-v2"]}, {"label": "Share 0.090 scales v_3 = (1, 1) to 0.090 on both axes.", "highlight": ["mix-v1", "mix-v2", "mix-v3"]}, {"label": "The path ends at (0.755, 0.335). The dashed chord is that sum; the rows beside it are its coordinates.", "highlight": ["mix-v1", "mix-v2", "mix-v3", "mix-sum"]}]}</script>
 </figure>
 
-<p>Softmax turns a row into shares. For row i, a_ij = exp(s_ij) divided by the sum over j' of exp(s_ij'). Take scores 2, 1 and 0. The exponentials are 7.389, 2.718 and 1.000, summing to 11.107, so the shares are 0.665, 0.245 and 0.090. With values v_1 = (1, 0), v_2 = (0, 1) and v_3 = (1, 1), the output is 0.665 v_1 + 0.245 v_2 + 0.090 v_3 = (0.755, 0.335). That is a weighted average of the values, and the weights are the softmax shares. Written out, attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V.</p>
+<p>Softmax turns a row into shares. For row i, a_ij = exp(s_ij) divided by the sum over j' of exp(s_ij').</p>
+<p>Take scores 2, 1 and 0. The exponentials are 7.389, 2.718 and 1.000, summing to 11.107, so the shares are 0.665, 0.245 and 0.090. With values v_1 = (1, 0), v_2 = (0, 1) and v_3 = (1, 1), the output is 0.665 v_1 + 0.245 v_2 + 0.090 v_3 = (0.755, 0.335). That is a weighted average of the values, and the weights are the softmax shares. Written out, attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V.</p>
 <p>The operation behaves like a differentiable lookup table. The query is a lookup key, the keys are the table's indices, the values are the table's contents. A hard table returns the value for an exact match. Attention returns a soft mixture of all values weighted by similarity. Because softmax and the dot product are differentiable, gradients reach the shares and the projections, and the table is learned end to end.</p>
+<p>The mental model to keep is a lookup table where every row gets a little weight.</p>
 <h3 id="multi-head-attention-and-the-scaling-factor">Multi-head attention and the scaling factor</h3>
-<p>Multi-head attention runs several of these in parallel. Split d_model into h heads of width d_k = d_model / h. Each head gets its own W_Q, W_K and W_V, computes attention in its d_k-dimensional subspace, and produces an output of width d_k. Concatenate the h outputs to width d_model and multiply by an output projection W_O. The total arithmetic matches a single full-width head, but the model can run h different attention patterns at once instead of one.</p>
+<p>Multi-head attention runs several of these in parallel. Split d_model into h heads of width d_k = d_model / h. Each head gets its own W_Q, W_K and W_V, computes attention in its d_k-dimensional subspace, and produces an output of width d_k.</p>
 
 <figure class="chapter-figure" data-fig-id="scaling-variance">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Why divide by sqrt(d_k)">
@@ -604,11 +670,15 @@ Under the assumption each product q_a k_a has variance 1, and the sum of d_k pro
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to follow the score spread down to a gradient.", "steps": [{"label": "Each score sums d_k products of unit variance, so its standard deviation is sqrt(d_k).", "highlight": ["std-curve"]}, {"label": "At d_k = 64 the spread is 8. A two-sigma gap is e^16 ≈ 8.9 million to one.", "highlight": ["std-curve", "dk-64"]}, {"label": "That saturates softmax: the top share is about 1 − e^−16 and its gradient about 1e−7.", "highlight": ["std-curve", "dk-64"]}, {"label": "Dividing by sqrt(d_k) puts the spread back at 1 and shrinks the gap by 8.", "highlight": ["std-curve", "dk-64", "std-one"]}]}</script>
 </figure>
 
-<p>The scaling factor comes from the variance of a dot product. The 2017 paper assumes the components of q and k are independent with mean zero and variance one. That is an assumption about initialization rather than a theorem. For the diagonal query-key pair, q and k come from the same token representation through different learned matrices, so they are correlated in general; for off-diagonal pairs they come from different token representations, and independence is still only an assumption. In either case the argument describes the scale at the start of training. Under the assumption, each product q_a k_a has variance 1, and the sum of d_k such products has variance d_k. The score standard deviation is sqrt(d_k).</p>
-<p>Take d_k = 64, so the standard deviation is 8. A gap of two standard deviations between the top score and the next gives an exponential ratio of e^16, about 8.9 million. Softmax hands nearly all of the mass to the top score: if that top score sits 16 above every other, with n keys and all others 16 below, its share is 1/(1+(n−1)e^−16); for a single competitor this is approximately 1 − e^−16, and its gradient a(1 − a) is about 1e−7. Even a milder concentration is enough to stall learning. At a = 0.999 the gradient is 0.000999, while in the unsaturated example above the top share was 0.665 and its gradient was 0.665 × 0.335 = 0.223, more than two hundred times larger. Once one key wins by a wide margin, the gradient it receives collapses toward zero and the layer stops adjusting.</p>
-<p>Dividing the scores by sqrt(d_k) rescales the standard deviation to 1. The gap between top and next scores shrinks by a factor of 8, the exponential ratio falls from millions to single digits, and the shares stay spread out. There is a second reason to care about magnitude. In 16-bit floating point the largest representable value is 65,504, and exp overflows above about 11.1. Scores with standard deviation 8 cross that threshold routinely. Standard stable softmax implementations subtract the row maximum before exponentiating, which makes the largest exponent zero and everything else at most one, so the computation never overflows. Subtracting a constant from every score in a row leaves the shares unchanged, since the same factor cancels from numerator and denominator.</p>
+<p>Concatenate the h outputs to width d_model and multiply by an output projection W_O. The total arithmetic matches a single full-width head, but the model can run h different attention patterns at once instead of one. One head might track the previous token while another tracks the subject of the sentence; W_O lets the model combine what each head found.</p>
+<p>The scaling factor comes from the variance of a dot product. The 2017 paper assumes the components of q and k are independent with mean zero and variance one. That is an assumption about initialization rather than a theorem. For the diagonal query-key pair, q and k come from the same token representation through different learned matrices, so they are correlated in general; for off-diagonal pairs they come from different token representations, and independence is still only an assumption. In either case the argument describes the scale at the start of training.</p>
+<p>Under the assumption, each product q_a k_a has variance 1, and the sum of d_k such products has variance d_k. The score standard deviation is sqrt(d_k).</p>
+<p>Take d_k = 64, so the standard deviation is 8. A gap of two standard deviations between the top score and the next gives an exponential ratio of e^16, about 8.9 million. Softmax hands nearly all of the mass to the top score: if that top score sits 16 above every other, with n keys and all others 16 below, its share is 1/(1+(n−1)e^−16); for a single competitor this is approximately 1 − e^−16, and its gradient a(1 − a) is about 1e−7.</p>
+<p>Even a milder concentration is enough to stall learning. At a = 0.999 the gradient is 0.000999, while in the unsaturated example above the top share was 0.665 and its gradient was 0.665 × 0.335 = 0.223, more than two hundred times larger. Once one key wins by a wide margin, the gradient it receives collapses toward zero and the layer stops adjusting.</p>
+<p>Dividing the scores by sqrt(d_k) rescales the standard deviation to 1. The gap between top and next scores shrinks by a factor of 8, the exponential ratio falls from millions to single digits, and the shares stay spread out.</p>
+<p>There is a second reason to care about magnitude. In 16-bit floating point the largest representable value is 65,504, and exp overflows above about 11.1. Scores with standard deviation 8 cross that threshold routinely. Standard stable softmax implementations subtract the row maximum before exponentiating, which makes the largest exponent zero and everything else at most one, so the computation never overflows. Subtracting a constant from every score in a row leaves the shares unchanged, since the same factor cancels from numerator and denominator.</p>
 <h3 id="the-quadratic-cost-and-the-shift-to-inference">The quadratic cost and the shift to inference</h3>
-<p>Attention costs quadratic time in sequence length. For each pair, the score takes d_k multiply-adds, or 2 d_k FLOPs, and the weighted sum takes another 2 d_k. Per head that is about 4 n^2 d_k FLOPs, and with d_model = h d_k it is 4 n^2 d_model per layer. Take d_model = 4096 and h = 32, so d_k = 128. At the long-document length of 100,000 tokens, squaring gives 10^10 pairs. Per layer the attention arithmetic is 4 × 10^10 × 4096, roughly 1.6 × 10^14 FLOPs, or 160 trillion. The score matrix for one head at that length holds 10^10 entries; in 16-bit precision that is 20 GB. Materializing all 32 heads at once would need 640 GB, more than three times the 192 GB an H100 holds, so real implementations tile the computation and never hold the full matrix.</p>
+<p>Attention costs quadratic time in sequence length. For each pair, the score takes d_k multiply-adds, or 2 d_k FLOPs, and the weighted sum takes another 2 d_k. Per head that is about 4 n^2 d_k FLOPs, and with d_model = h d_k it is 4 n^2 d_model per layer.</p>
 
 <figure class="chapter-figure" data-fig-id="score-matrix-footprint">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="One layer's score matrix at 100,000 tokens">
@@ -630,12 +700,14 @@ At n = 100,000 the score matrix holds n^2 = 10^10 pairs. Per layer the attention
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1700, "intro": "Press Play or Next to build the matrix that never fits.", "steps": [{"label": "One head at 100,000 tokens: 10^10 entries, 20 GB in fp16.", "highlight": ["span-one-head"]}, {"label": "An H100 holds 192 GB. One head's scores already take a tenth of it.", "highlight": ["span-one-head", "span-h100"]}, {"label": "All 32 heads at once would be 640 GB: more than three times the card.", "highlight": ["span-one-head", "span-h100", "span-heads"]}, {"label": "So the matrix is tiled. The arithmetic is real; the array never is.", "highlight": ["span-one-head", "span-h100", "span-heads"]}]}</script>
 </figure>
 
-<p>A recurrent network is linear in sequence length. Each step costs O(d^2) and there are n steps, so O(n d^2). At n = 100,000 and d = 4096 that is about 1.7 × 10^12 multiply-adds per layer, against attention's 8.2 × 10^13, so roughly 49 times less arithmetic. (The 2n/d ratio is 2 × 100,000 / 4096 ≈ 48.8, which is the same answer from a shorter route.) But recurrence is sequential. Step t cannot start until step t-1 finishes. Attention hands the GPU a matrix multiply, and Q K^T is one wide operation with n^2 independent dot products. Softmax is row-wise. The weighted sum is another matrix multiply. The dependency chain is short even though the total work is large. Softmax and the weighted sum still reduce over n terms, so the graph depth grows with n, but those reductions are tree-shaped and the work inside them is parallel.</p>
-<p>The trade is more arithmetic in exchange for arithmetic the hardware can actually run at once.</p>
+<p>Take d_model = 4096 and h = 32, so d_k = 128. At the long-document length of 100,000 tokens, squaring gives 10^10 pairs. Per layer the attention arithmetic is 4 × 10^10 × 4096, roughly 1.6 × 10^14 FLOPs, or 160 trillion. The score matrix for one head at that length holds 10^10 entries; in 16-bit precision that is 20 GB. Materializing all 32 heads at once would need 640 GB, more than three times the 192 GB an H100 holds, so real implementations tile the computation and never hold the full matrix.</p>
+<p>A recurrent network is linear in sequence length. Each step costs O(d^2) and there are n steps, so O(n d^2). At n = 100,000 and d = 4096 that is about 1.7 × 10^12 multiply-adds per layer, against attention's 8.2 × 10^13, so roughly 49 times less arithmetic. (The 2n/d ratio is 2 × 100,000 / 4096 ≈ 48.8, which is the same answer from a shorter route.)</p>
+<p>But recurrence is sequential. Step t cannot start until step t-1 finishes. Attention hands the GPU a matrix multiply, and Q K^T is one wide operation with n^2 independent dot products. Softmax is row-wise. The weighted sum is another matrix multiply. The dependency chain is short even though the total work is large.</p>
+<p>Softmax and the weighted sum still reduce over n terms, so the graph depth grows with n, but those reductions are tree-shaped and the work inside them is parallel. The trade is more arithmetic in exchange for arithmetic the hardware can actually run at once.</p>
 <p>The 2017 paper chose the dot-product form over additive attention, which Bahdanau, Cho and Bengio introduced in 2014 for translation. Additive attention scores a pair with v^T tanh(W_1 h_j + W_2 s_i). The term W_1 h_j can be precomputed for all j, but the tanh and the final projection must be evaluated for every one of the n^2 pairs, as n^2 small matrix-vector products rather than one large matrix multiply. Dot-product attention collapses the whole score matrix into a single Q K^T. That is what makes the computation map onto hardware with thousands of cores.</p>
 <p>Generation changes the picture. A decoder cannot let token i see tokens after it, so before softmax every score s_ij with j &gt; i is set to negative infinity, exp becomes zero, and the row sums only over the past. The mask is a triangular array, and applying it costs almost nothing. It also means the decoder's attention is masked self-attention, distinct from the encoder's bidirectional self-attention and from cross-attention, where the decoder's queries attend to keys and values produced by the encoder.</p>
-<p>At inference the model generates one token at a time. Recomputing keys and values for the whole prefix at every step would repeat work that has not changed, so the keys and values for positions already processed are stored in a KV cache and reused. At each decode step the model computes q_t, k_t, and v_t for the new token, appends k_t and v_t to the KV cache, and q_t attends over the cached keys and values through the current position, so t+1 entries if t tokens were already cached. The cache is what makes decoding affordable, and it is also what limits concurrency. A serving engine runs several streams against a shared pool of positions, and each request reserves a reply budget out of that pool before generation starts. Decode at batch one reads the whole weight set once per token.</p>
-<p>Adding a stream lets one read of the weights serve every row in the batch, so aggregate throughput rises with concurrency, but the gain is never linear: every stream re-reads its own KV cache and they all contend for the same bandwidth ceiling.</p>
+<p>At inference the model generates one token at a time. Recomputing keys and values for the whole prefix at every step would repeat work that has not changed, so the keys and values for positions already processed are stored in a KV cache and reused. At each decode step the model computes q_t, k_t, and v_t for the new token, appends k_t and v_t to the KV cache, and q_t attends over the cached keys and values through the current position, so t+1 entries if t tokens were already cached.</p>
+<p>The cache is what makes decoding affordable, and it is also what limits concurrency. A serving engine runs several streams against a shared pool of positions, and each request reserves a reply budget out of that pool before generation starts. Decode at batch one reads the whole weight set once per token. Adding a stream lets one read of the weights serve every row in the batch, so aggregate throughput rises with concurrency, but the gain is never linear: every stream re-reads its own KV cache and they all contend for the same bandwidth ceiling.</p>
 <p>The binding constraint differs by phase. Prefill is compute-bound, because each weight is read once and reused across every prompt token, so the arithmetic per byte stays high. Decode is memory-bound. Each generated token reads the cache and the weights, and the streams share one bandwidth ceiling.</p>
 </article>
 
@@ -668,6 +740,18 @@ At n = 100,000 the score matrix holds n^2 = 10^10 pairs. Per layer the attention
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-05-scaled-dot-product">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-05-scaled-dot-product">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>What queries, keys, and values are and how a whole sequence is computed in parallel without recurrence.</li><li>How scaled dot-product attention goes from scores through softmax to a weighted sum of values.</li><li>Why the scaling factor exists and why attention costs quadratic time and memory.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why does dividing query-key scores by the square root of the key width help training?</summary><p>Under unit-variance components, a dot product of width d_k has variance d_k, so scores spread out like the square root of d_k. Dividing by that square root restores unit variance and keeps softmax from saturating into a flat gradient.</p><a class="guide-link" href="#attn-host">Open the interactive<svg class="guide-link-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></details><details class="guide-q"><summary>Why does attention need a position signal if it already compares every query to every key?</summary><p>Attention is permutation equivariant: shuffling tokens only shuffles the outputs. Without a position signal it cannot tell word order, so the model injects sinusoidal, learned, or rotary position information.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="04-before-attention.html"><span class="dir">Previous</span>The bottleneck attention was invented to fix</a><a class="next" href="06-multi-head.html"><span class="dir">Next</span>Why many small heads beat one large one</a>
 </nav>
@@ -675,7 +759,7 @@ At n = 100,000 the score matrix holds n^2 = 10^10 pairs. Per layer the attention
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#four-facts-the-rest-of-the-chapter-leans-on" title="Four facts the rest of the chapter leans on">Four facts the rest of the chapter leans on</a></li><li><a href="#one-token-three-projections" title="One token, three projections">One token, three projections</a></li><li><a href="#what-a-block-adds-and-why-position-must-be-injected" title="What a block adds and why position must be injected">What a block adds and why position must be injected</a></li><li><a href="#scores-softmax-and-the-lookup-table-view" title="Scores, softmax, and the lookup-table view">Scores, softmax, and the lookup-table view</a></li><li><a href="#multi-head-attention-and-the-scaling-factor" title="Multi-head attention and the scaling factor">Multi-head attention and the scaling factor</a></li><li><a href="#the-quadratic-cost-and-the-shift-to-inference" title="The quadratic cost and the shift to inference">The quadratic cost and the shift to inference</a></li></ul>
+<ul><li><a href="#four-facts-the-rest-of-the-chapter-leans-on" title="Four facts the rest of the chapter leans on">Four facts the rest of the chapter leans on</a></li><li><a href="#one-token-three-projections" title="One token, three projections">One token, three projections</a></li><li><a href="#what-a-block-adds-and-why-position-must-be-injected" title="What a block adds and why position must be injected">What a block adds and why position must be injected</a></li><li><a href="#scores-softmax-and-the-lookup-table-view" title="Scores, softmax, and the lookup-table view">Scores, softmax, and the lookup-table view</a></li><li><a href="#multi-head-attention-and-the-scaling-factor" title="Multi-head attention and the scaling factor">Multi-head attention and the scaling factor</a></li><li><a href="#the-quadratic-cost-and-the-shift-to-inference" title="The quadratic cost and the shift to inference">The quadratic cost and the shift to inference</a></li><li><a href="#guide-title-05-scaled-dot-product" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

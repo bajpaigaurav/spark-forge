@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">15 &middot; Not every token needs to see every token</span></a>
 <span class="spacer"></span>
 <span class="folio">15 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,9 +601,10 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="09-quadratic-wall.html">09 &middot; The cost that defines the field</a>. Terms: <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#quadratic-wall">quadratic wall</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#sliding-window">sliding window</a> &middot; <a href="../glossary.html#residual-stream">residual stream</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-quadratic-cost-of-full-attention">The quadratic cost of full attention</a></li><li><a href="#local-dilated-and-global-sparse-patterns">Local, dilated, and global sparse patterns</a></li><li><a href="#attention-sinks-and-the-softmax-denominator">Attention sinks and the softmax denominator</a></li><li><a href="#rolling-kv-cache-and-position-ids">Rolling KV cache and position IDs</a></li><li><a href="#pool-arithmetic-and-hybrid-attention">Pool arithmetic and hybrid attention</a></li><li><a href="#block-sparse-kernels-and-retrieval-evaluation">Block-sparse kernels and retrieval evaluation</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-quadratic-cost-of-full-attention" title="The quadratic cost of full attention">The quadratic cost of full attention</a></li><li><a href="#local-dilated-and-global-sparse-patterns" title="Local, dilated, and global sparse patterns">Local, dilated, and global sparse patterns</a></li><li><a href="#attention-sinks-and-the-softmax-denominator" title="Attention sinks and the softmax denominator">Attention sinks and the softmax denominator</a></li><li><a href="#rolling-kv-cache-and-position-ids" title="Rolling KV cache and position IDs">Rolling KV cache and position IDs</a></li><li><a href="#pool-arithmetic-and-hybrid-attention" title="Pool arithmetic and hybrid attention">Pool arithmetic and hybrid attention</a></li><li><a href="#block-sparse-kernels-and-retrieval-evaluation" title="Block-sparse kernels and retrieval evaluation">Block-sparse kernels and retrieval evaluation</a></li><li><a href="#guide-title-15-sparse-sliding" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
+<p>A long prompt makes the cost of attention a square. Every new token adds comparisons with every token before it. The way out is to skip pairs that rarely need to be read.</p>
 <h3 id="the-quadratic-cost-of-full-attention">The quadratic cost of full attention</h3>
 <p>A request lands with a long prompt. Somewhere near the beginning is a clause the user cares about. The model generates an answer one token at a time. For each generated token, full attention compares it against every prompt token and every token generated so far.</p>
 
@@ -571,7 +628,9 @@ Schematic 10 x 10 grid with W = 4. In the deployment W = 4,096; the band has 4,0
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to slide the W = 4,096 band down the causal triangle.", "steps": [{"label": "Each token attends only to the W = 4,096 positions ending at itself, so the first rows score every key they have.", "highlight": ["early"]}, {"label": "The band slides down one row per token: row i keeps keys i - W + 1 through i and masks everything older.", "highlight": ["early", "band-a"]}, {"label": "Every row still scores at most W keys, so at n = 131,072 the window costs 131,072 x 4,096 = 536,870,912 pairs against 131,072 x 131,073 / 2 = 8,589,869,056 for full causal: about 16x fewer, and linear in n.", "highlight": ["early", "band-a", "band-b"]}]}</script>
 </figure>
 
-<p>Take a long-document prompt of 100,000 tokens. At that length, the causal mask leaves n(n+1)/2 query-key pairs, where n is the prompt length. For n=100,000, that is 100,000 times 100,001 divided by 2, or 5,000,050,000 pairs. Each pair is a dot product of a query vector and a key vector. The scores go through a softmax, and the result weights a sum of value vectors. The previous chapter explained that writing the attention matrix to memory and reading it back is the bottleneck. Sparse attention reduces the number of scores computed and the number of keys read. The prefix cache saves work when two requests share a prefix. Sparse attention saves work within a single request by reducing the keys each token reads.</p>
+<p>Take a long-document prompt of 100,000 tokens. At that length, the causal mask leaves n(n+1)/2 query-key pairs, where n is the prompt length. For n=100,000, that is 100,000 times 100,001 divided by 2, or 5,000,050,000 pairs.</p>
+<p>Each pair is a dot product of a query vector and a key vector. The scores go through a softmax, and the result weights a sum of value vectors. The previous chapter explained that writing the attention matrix to memory and reading it back is the bottleneck.</p>
+<p>Sparse attention reduces the number of scores computed and the number of keys read. The prefix cache saves work when two requests share a prefix. Sparse attention saves work within a single request by reducing the keys each token reads.</p>
 <h3 id="local-dilated-and-global-sparse-patterns">Local, dilated, and global sparse patterns</h3>
 <p>Sparse Transformer, by Child, Gray, Radford and Sutskever in 2019, factored attention into local and strided patterns. A token needs its neighbors and a few long-range connections, but it does not need every other token. Longformer, by Beltagy, Peters and Cohan in 2020, turned that idea into a practical encoder. It combined a sliding window, dilated windows, and global tokens.</p>
 
@@ -591,17 +650,27 @@ Schematic 10 x 10 grid with W = 4. In the deployment W = 4,096; the band has 4,0
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to price full attention against the sparse patterns built on it.", "steps": [{"label": "Full causal attention at n = 131,072 costs 131,072 x 131,073 / 2 = 8,589,869,056 pairs.", "highlight": ["full-cost"]}, {"label": "A window of W = 4,096 costs at most 131,072 x 4,096 = 536,870,912 pairs, 16x fewer, and after L = 32 layers the receptive field is L(W - 1) + 1 = 32 x 4,095 + 1 = 131,041 positions.", "highlight": ["full-cost", "window-cost"]}, {"label": "Dilation 2 lets 4,096 scores cover 8,191 positions, and global tokens attend to and are attended by every token.", "highlight": ["window-cost"]}, {"label": "A hybrid of 16 full plus 16 local layers costs 51.6% of 32 full layers: half the stack pays full price, the other half pays the window.", "highlight": ["full-cost", "window-cost", "hybrid"]}]}</script>
 </figure>
 
-<p>The sliding window is the simplest. Each token attends to a fixed number of previous tokens. In a causal model, token i attends to the W positions ending at i. The cost per token is W instead of n. Take n=131,072 and W=4,096. At the last position, full attention reads 131,072 keys. The window reads 4,096 keys. Over the whole prompt, full causal attention has 131,072 times 131,073 divided by 2, or 8,589,869,056 pairs. A sliding window has at most n times W pairs, or 131,072 times 4,096, which is 536,870,912 pairs. The ratio is 8,589,869,056 divided by 536,870,912, or about 16. The window caps each token's read at W, so the total cost grows linearly with n instead of quadratically.</p>
-<p>Stack the layers and the receptive field grows. With a window of W positions including the current one, one layer lets token i see i-W+1 through i. Two layers let token i see the union of the windows around those positions, which reaches back to i-2W+2. After L layers, the earliest visible position is i-L(W-1). The receptive field size is L(W-1)+1. Take W=4,096 and L=32. The receptive field is 32 times 4,095 plus 1, or 131,041 positions. A 131,072-token prompt is longer than that by 131,072 − 131,041 = 31 positions, so a token at the final position reaches back to position 32 through the chain. The path is indirect. A token at position 1 reaches the final token through a chain of 32 attention operations. At each layer, the representation of the earlier token is mixed with up to 4,095 other tokens by a softmax that sums to one.</p>
+<p>The sliding window is the simplest. Each token attends to a fixed number of previous tokens. In a causal model, token i attends to the W positions ending at i. The cost per token is W instead of n. Take n=131,072 and W=4,096.</p>
+<p>At the last position, full attention reads 131,072 keys. The window reads 4,096 keys. Over the whole prompt, full causal attention has 131,072 times 131,073 divided by 2, or 8,589,869,056 pairs. A sliding window has at most n times W pairs, or 131,072 times 4,096, which is 536,870,912 pairs. The ratio is 8,589,869,056 divided by 536,870,912, or about 16.</p>
+<p>The window caps each token's read at W, so the total cost grows linearly with n instead of quadratically.</p>
+<p>Stack the layers and the receptive field grows. With a window of W positions including the current one, one layer lets token i see i-W+1 through i. Two layers let token i see the union of the windows around those positions, which reaches back to i-2W+2. After L layers, the earliest visible position is i-L(W-1). The receptive field size is L(W-1)+1.</p>
+<p>Take W=4,096 and L=32. The receptive field is 32 times 4,095 plus 1, or 131,041 positions. A 131,072-token prompt is longer than that by 131,072 − 131,041 = 31 positions, so a token at the final position reaches back to position 32 through the chain.</p>
+<p>The path is indirect. A token at position 1 reaches the final token through a chain of 32 attention operations. At each layer, the representation of the earlier token is mixed with up to 4,095 other tokens by a softmax that sums to one.</p>
 <p>The final hidden state can carry a compressed trace of the clause, but it has no addressable slot for the exact string. A name or a number that appears once is averaged with everything else along the path. The residual stream keeps the token's original embedding, but later layers add updates to that stream, and the exact key-value pair from the first layer is not stored as a lookup key in the final layer.</p>
-<p>Longformer added two refinements. A dilated window attends to every d-th token in a wider span. With 4,096 scores and dilation 2, the window covers 8,191 positions. A dense window with 4,096 scores covers 4,096 positions. The score count is the same, and the span doubles. Global tokens are a few positions that attend to every token and are attended by every token. Longformer marks task-specific positions as global, such as the classification token or the question in a question-answering task. BigBird in 2020 adds random attention edges alongside the same global-token pattern; the global tokens themselves are fixed or task-specific, not randomly selected. Training includes the global attention mask, so gradients flow through the global token. The global token gives every position a two-hop path to every other position: position → global token → other position.</p>
-<p>That path passes through the global token's hidden state, which is a weighted sum of values. It is not a copy of each key-value pair. The graph is connected, and the information is lossy. With g=4 global tokens and n=131,072, the extra dense component is about 2 times g times n, or 1,048,576 pairs. That is about 0.012 percent of the causal full count. The cost is small, the benefit is a direct path, and the information cost is that the global token carries a summary.</p>
+<p>Longformer added two refinements. A dilated window attends to every d-th token in a wider span. With 4,096 scores and dilation 2, the window covers 8,191 positions. A dense window with 4,096 scores covers 4,096 positions. The score count is the same, and the span doubles.</p>
+<p>Global tokens are a few positions that attend to every token and are attended by every token. Longformer marks task-specific positions as global, such as the classification token or the question in a question-answering task. BigBird in 2020 adds random attention edges alongside the same global-token pattern; the global tokens themselves are fixed or task-specific, not randomly selected. Training includes the global attention mask, so gradients flow through the global token.</p>
+<p>The global token gives every position a two-hop path, position → global token → other position. That path passes through the global token's hidden state, which is a weighted sum of values. It is not a copy of each key-value pair. The graph is connected, and the information is lossy.</p>
+<p>With g=4 global tokens and n=131,072, the extra dense component is about 2 times g times n, or 1,048,576 pairs. That is about 0.012 percent of the causal full count. The cost is small, the benefit is a direct path, and the information cost is that the global token carries a summary.</p>
 <h3 id="attention-sinks-and-the-softmax-denominator">Attention sinks and the softmax denominator</h3>
-<p>Attention sinks are a separate mechanism. StreamingLLM, by Xiao and colleagues in 2023, found that a pure sliding window fails when it evicts the first few tokens. The softmax has to sum to one. If no key is strongly relevant, the model needs a place to put the remaining probability mass. Initial tokens often receive high attention regardless of semantic content. Because softmax must sum to one, the model can dump leftover probability mass on them. They need not be identical across sequences or semantically empty; the sink is an empirical behavior, not something learned from their stability. A toy softmax shows the effect. Suppose a query has scores 4.0 for the sink key, 2.0 for a relevant key, and 1.0 for an irrelevant key. The exponentials are 54.598, 7.389, and 2.718. The sum is 64.705. The sink gets 54.598 divided by 64.705, or 0.844. The relevant key gets 0.114.</p>
-<p>The irrelevant key gets 0.042. Remove the sink key and the softmax runs over 2.0 and 1.0. The sum is 10.107. The relevant key gets 0.731, and the irrelevant key gets 0.269. The attention mass redistributes. The sink key matters because it holds the denominator open. Its value matters less if the sink's value vector is near zero or if later layers ignore it. A diagnostic separates the roles. Keep the sink key but set its value to zero. The denominator still includes the sink, so the relevant key keeps 0.114 of the mass. Remove the sink key but keep its value. The value is never read because the key is gone. The first case changes the content added. The second changes the normalization. StreamingLLM reported that keeping a small number of initial tokens plus the recent window recovered the full-cache perplexity on their streaming benchmark.</p>
-<p>The fix follows from the softmax. The sink keys keep the denominator close to what the model saw in pretraining.</p>
+<p>Attention sinks are a separate mechanism. StreamingLLM, by Xiao and colleagues in 2023, found that a pure sliding window fails when it evicts the first few tokens. The softmax has to sum to one.</p>
+<p>If no key is strongly relevant, the model needs a place to put the remaining probability mass. Initial tokens often receive high attention regardless of semantic content. Because softmax must sum to one, the model can dump leftover probability mass on them. They need not be identical across sequences or semantically empty; the sink is an empirical behavior, not something learned from their stability.</p>
+<p>A toy softmax shows the effect. Suppose a query has scores 4.0 for the sink key, 2.0 for a relevant key, and 1.0 for an irrelevant key. The exponentials are 54.598, 7.389, and 2.718. The sum is 64.705.</p>
+<p>The sink gets 54.598 divided by 64.705, or 0.844. The relevant key gets 0.114. The irrelevant key gets 0.042. Remove the sink key and the softmax runs over 2.0 and 1.0. The sum is 10.107. The relevant key gets 0.731, and the irrelevant key gets 0.269. The attention mass redistributes.</p>
+<p>The sink key matters because it holds the denominator open. Its value matters less if the sink's value vector is near zero or if later layers ignore it. A diagnostic separates the roles. Keep the sink key but set its value to zero. The denominator still includes the sink, so the relevant key keeps 0.114 of the mass.</p>
+<p>Remove the sink key but keep its value. The value is never read because the key is gone. The first case changes the content added. The second changes the normalization.</p>
+<p>StreamingLLM reported that keeping a small number of initial tokens plus the recent window recovered the full-cache perplexity on their streaming benchmark. The fix follows from the softmax. The sink keys keep the denominator close to what the model saw in pretraining.</p>
 <h3 id="rolling-kv-cache-and-position-ids">Rolling KV cache and position IDs</h3>
-<p>Mistral 7B in 2023 applied sliding window attention in every layer and used a rolling buffer for the KV cache. The cache holds only the last window of keys and values. Mistral 7B’s fp16 KV cache is about 128 KiB per token (32 layers × 8 KV heads × 128 dim × 2 for K/V × 2 bytes). A 4,096-position window therefore needs about 512 MiB of KV cache per stream. The same 128 KiB multiplies out over longer spans: 65,536 positions come to 65,536 × 128 KiB = 8 GiB, and a full 131,072-token prompt comes to 131,072 × 128 KiB = 16 GiB. The rolling buffer is a circular array. For token i, the slot is i modulo W. The attention mask maps logical positions to slots. When the buffer wraps, the kernel must gather the valid slots in order and mask the rest.</p>
+<p>Mistral 7B in 2023 applied sliding window attention in every layer and used a rolling buffer for the KV cache. The cache holds only the last window of keys and values. Mistral 7B’s fp16 KV cache is about 128 KiB per token (32 layers × 8 KV heads × 128 dim × 2 for K/V × 2 bytes).</p>
 
 <figure class="chapter-figure" data-fig-id="rolling-cache-savings">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="A rolling cache holds W positions, not the whole context">
@@ -623,17 +692,29 @@ Schematic 10 x 10 grid with W = 4. In the deployment W = 4,096; the band has 4,0
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1500, "intro": "Press Play or Next to price a rolling window against a cache that holds the whole prompt.", "steps": [{"label": "Mistral 7B's fp16 cache is 32 layers x 8 KV heads x 128 dims x 2 for K/V x 2 bytes = 128 KiB per token.", "highlight": ["b-window"]}, {"label": "A rolling buffer holds only W = 4,096 positions, so 4,096 x 128 KiB = 512 MiB per stream, whatever the prompt length.", "highlight": ["b-window"]}, {"label": "A cache holding every position instead would pay 65,536 x 128 KiB = 8 GiB, and a full 131,072-token prompt 131,072 x 128 KiB = 16 GiB: 32x the window's footprint.", "highlight": ["b-window", "b-65536", "b-131072"]}]}</script>
 </figure>
 
-<p>Position IDs are absolute, not slot indices. With rotary position embeddings, the dot product between query i and key j depends on i-j. If you renumber positions after eviction, the model sees a different relative distance. The rolling buffer keeps the original position IDs so the rotation stays consistent. Sparse attention and KV eviction are different. Sparse attention changes the score matrix. A block-sparse kernel can skip reads from a full cache. KV eviction deletes entries from the cache. The first preserves the option to read old keys if a later query needs them. The second does not. Mistral combines a local attention pattern with a rolling buffer, so the score matrix is sparse and the cache is evicted. The model computes a softmax over the window, so the attention distribution is normalized over a smaller set, and the layer still has the absolute position IDs to rotate against.</p>
+<p>A 4,096-position window therefore needs about 512 MiB of KV cache per stream. The same 128 KiB multiplies out over longer spans: 65,536 positions come to 65,536 × 128 KiB = 8 GiB, and a full 131,072-token prompt comes to 131,072 × 128 KiB = 16 GiB.</p>
+<p>The rolling buffer is a circular array. For token i, the slot is i modulo W. The attention mask maps logical positions to slots. When the buffer wraps, the kernel must gather the valid slots in order and mask the rest.</p>
+<p>Position IDs are absolute, not slot indices. With rotary position embeddings, the dot product between query i and key j depends on i-j. If you renumber positions after eviction, the model sees a different relative distance. The rolling buffer keeps the original position IDs so the rotation stays consistent.</p>
+<p>Sparse attention and KV eviction are different. Sparse attention changes the score matrix. A block-sparse kernel can skip reads from a full cache. KV eviction deletes entries from the cache. The first preserves the option to read old keys if a later query needs them. The second does not.</p>
+<p>Mistral combines a local attention pattern with a rolling buffer, so the score matrix is sparse and the cache is evicted. The model computes a softmax over the window, so the attention distribution is normalized over a smaller set, and the layer still has the absolute position IDs to rotate against.</p>
 <h3 id="pool-arithmetic-and-hybrid-attention">Pool arithmetic and hybrid attention</h3>
-<p>At serving time, a pool of 262,144 positions split across 4 request slots gives 65,536 positions per stream. A request that fills its slice reserves a 32,768-token reply budget, leaves 16 round-batch rows, and keeps 2 positions of slack, so it can admit 65,536 - 32,768 - 16 - 2 = 32,750 prompt tokens. Full causal attention over 65,536 positions has 65,536 times 65,537 divided by 2, or 2,147,516,416 pairs per stream. A 4,096-position sliding window over the same 65,536 positions has at most 65,536 times 4,096, or 268,435,456 pairs per stream. The window cuts the pair count by about 8 times. The discarded pairs are where the risk lies.</p>
-<p>Hybrid layers mix local and full attention. Gemma 2 in 2024 alternated sliding-window layers with full-attention layers. The full layers give every token a direct edge to every other token. The local layers keep most of the cost down. Take L=32 layers, half local and half full, with W=4,096. At the last token, a full layer reads 131,072 keys. A local layer reads 4,096 keys. The 16 full layers cost 16 times 131,072, or 2,097,152 key comparisons. The 16 local layers cost 16 times 4,096, or 65,536. The total is 2,162,688. All 32 full layers would cost 32 times 131,072, or 4,194,304. The hybrid is 2,162,688 divided by 4,194,304, or 51.6 percent of the full cost. The full layers are arranged every few layers, and training uses the same pattern.</p>
+<p>At serving time, a pool of 262,144 positions split across 4 request slots gives 65,536 positions per stream. A request that fills its slice reserves a 32,768-token reply budget, leaves 16 round-batch rows, and keeps 2 positions of slack, so it can admit 65,536 - 32,768 - 16 - 2 = 32,750 prompt tokens.</p>
+<p>Full causal attention over 65,536 positions has 65,536 times 65,537 divided by 2, or 2,147,516,416 pairs per stream. A 4,096-position sliding window over the same 65,536 positions has at most 65,536 times 4,096, or 268,435,456 pairs per stream. The window cuts the pair count by about 8 times. The discarded pairs are where the risk lies.</p>
+<p>Hybrid layers mix local and full attention. Gemma 2 in 2024 alternated sliding-window layers with full-attention layers. The full layers give every token a direct edge to every other token. The local layers keep most of the cost down.</p>
+<p>Take L=32 layers, half local and half full, with W=4,096. At the last token, a full layer reads 131,072 keys. A local layer reads 4,096 keys. The 16 full layers cost 16 times 131,072, or 2,097,152 key comparisons. The 16 local layers cost 16 times 4,096, or 65,536. The total is 2,162,688.</p>
+<p>All 32 full layers would cost 32 times 131,072, or 4,194,304. The hybrid is 2,162,688 divided by 4,194,304, or 51.6 percent of the full cost. The full layers are arranged every few layers, and training uses the same pattern.</p>
 <p>A full layer gives a direct edge from query i to key j, so the exact key-value pair is available at that layer. The architecture removes the information bottleneck that a pure local stack imposes, though it does not guarantee that the model learns to use the edge. For retrieval, that edge is the difference between reading the clause's key and reconstructing the clause from a summary.</p>
 <h3 id="block-sparse-kernels-and-retrieval-evaluation">Block-sparse kernels and retrieval evaluation</h3>
-<p>A GPU attention kernel tiles queries and keys. It loads blocks of keys and values from high-bandwidth memory into shared memory, computes the query-key products for the tile, updates the online softmax running max and denominator across live key blocks, and accumulates the weighted value block; final normalization happens after all live key blocks are processed. Full attention reads every key-value block for every query block. A block-sparse pattern marks some blocks as entirely masked. The kernel skips those blocks. It does not load their keys and values from memory, does not compute their query-key products, and does not include them in the softmax denominator. That is how fewer scores become fewer memory reads. The pattern has to align with the kernel's block shape. If the mask is irregular, the kernel may still load a full block or use a gather, and the memory saving shrinks.</p>
-<p>Coalesced loads want contiguous blocks. A sliding window is contiguous, so it maps well to block masks. A strided or dilated pattern is less contiguous, so it may need a different kernel or a gather. FlashAttention tiles the attention computation and avoids materializing the full score matrix, but it still reads all keys and values. A sparse kernel skips tiles. The two techniques compose. The sparse mask decides which tiles are live, and the tiled kernel computes only those tiles.</p>
-<p>Language modeling asks whether the next token is predicted well. Retrieval asks whether an exact string from a distant position can be recovered. A sliding-window model can have low perplexity on ordinary prose and still fail a needle-in-a-haystack test that asks for a clause beyond the window. The two metrics test different paths through the computation graph. Perplexity mostly exercises local continuation. Retrieval exercises the direct edge from the question token to the clause token. If no layer provides that edge, the answer must come through hidden-state summaries. A summary often preserves the gist of the clause but not the exact string; residual connections can in principle carry token identity along indirect paths, so exact copying through summaries is possible but generally unreliable. That is why a hybrid with at least one full layer is a different architecture from a pure sliding window, even when most layers are local.</p>
-<p>For a 131,072-token prompt, the question token at the final position needs an edge to a clause at position 32, the earliest position its receptive field reaches. In a pure sliding-window model with W=4,096 and L=32, the edge exists only through 32 layers of averaging. The receptive field reaches the clause, but the path is indirect. In a hybrid with one full layer, the edge exists directly at that layer. The difference is whether the key-value pair for the clause is read by the question's query at some layer. If it is, the model can copy the exact string. If it is not, the model can only use what survived in the hidden states. The test for a long-context model is to find the layer where the question token's query reads the clause token's key.</p>
-<p>If no such layer exists, the model must rely on indirect, multi-hop propagation through intermediate hidden states. That path can sometimes carry exact strings, but it is less reliable and often degrades to gist-level summarization. So the direct-edge test is strong evidence for retrieval, not a proof against it.</p>
+<p>A GPU attention kernel tiles queries and keys. It loads blocks of keys and values from high-bandwidth memory into shared memory, computes the query-key products for the tile, updates the online softmax running max and denominator across live key blocks, and accumulates the weighted value block; final normalization happens after all live key blocks are processed.</p>
+<p>Full attention reads every key-value block for every query block. A block-sparse pattern marks some blocks as entirely masked. The kernel skips those blocks. It does not load their keys and values from memory, does not compute their query-key products, and does not include them in the softmax denominator. That is how fewer scores become fewer memory reads.</p>
+<p>The pattern has to align with the kernel's block shape. If the mask is irregular, the kernel may still load a full block or use a gather, and the memory saving shrinks. Coalesced loads want contiguous blocks. A sliding window is contiguous, so it maps well to block masks. A strided or dilated pattern is less contiguous, so it may need a different kernel or a gather.</p>
+<p>FlashAttention tiles the attention computation and avoids materializing the full score matrix, but it still reads all keys and values. A sparse kernel skips tiles. The two techniques compose. The sparse mask decides which tiles are live, and the tiled kernel computes only those tiles.</p>
+<p>Language modeling asks whether the next token is predicted well. Retrieval asks whether an exact string from a distant position can be recovered. A sliding-window model can have low perplexity on ordinary prose and still fail a needle-in-a-haystack test that asks for a clause beyond the window.</p>
+<p>The two metrics test different paths through the computation graph. Perplexity mostly exercises local continuation. Retrieval exercises the direct edge from the question token to the clause token. If no layer provides that edge, the answer must come through hidden-state summaries.</p>
+<p>A summary often preserves the gist of the clause but not the exact string; residual connections can in principle carry token identity along indirect paths, so exact copying through summaries is possible but generally unreliable. That is why a hybrid with at least one full layer is a different architecture from a pure sliding window, even when most layers are local.</p>
+<p>For a 131,072-token prompt, the question token at the final position needs an edge to a clause at position 32, the earliest position its receptive field reaches. In a pure sliding-window model with W=4,096 and L=32, the edge exists only through 32 layers of averaging. The receptive field reaches the clause, but the path is indirect.</p>
+<p>In a hybrid with one full layer, the edge exists directly at that layer. The difference is whether the key-value pair for the clause is read by the question's query at some layer. If it is, the model can copy the exact string. If it is not, the model can only use what survived in the hidden states.</p>
+<p>The test for a long-context model is to find the layer where the question token's query reads the clause token's key. If no such layer exists, the model must rely on indirect, multi-hop propagation through intermediate hidden states. That path can sometimes carry exact strings, but it is less reliable and often degrades to gist-level summarization. So the direct-edge test is strong evidence for retrieval, not a proof against it.</p>
 </article>
 
 
@@ -651,6 +732,18 @@ Schematic 10 x 10 grid with W = 4. In the deployment W = 4,096; the band has 4,0
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-15-sparse-sliding">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-15-sparse-sliding">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why sliding-window attention makes cost linear per token but turns long-range retrieval into an indirect, lossy path.</li><li>How dilated, global, and hybrid attention patterns trade cost against direct access to distant tokens.</li><li>How rolling KV caches and position IDs work, and why block-sparse kernels plus retrieval tests matter.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>A token at the end of a long prompt can still reach a token outside its sliding window. What is the cost of that reach?</summary><p>The reach is indirect: information hops through intermediate layers, averaging with other tokens at each step. The model may carry a gist, but it lacks the addressable key-value slot needed to copy an exact distant string reliably.</p></details><details class="guide-q"><summary>Why does a rolling KV cache keep absolute position IDs instead of renumbering its slots?</summary><p>RoPE makes the query-key dot product depend on the relative distance between absolute positions. Renumbering positions after eviction would change the rotations the model sees, so the cache keeps the original IDs and maps them to circular slots.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="14-flash-attention.html"><span class="dir">Previous</span>Attention that never builds the matrix</a><a class="next" href="16-ffn.html"><span class="dir">Next</span>Where most of the parameters actually live</a>
 </nav>
@@ -658,7 +751,7 @@ Schematic 10 x 10 grid with W = 4. In the deployment W = 4,096; the band has 4,0
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-quadratic-cost-of-full-attention" title="The quadratic cost of full attention">The quadratic cost of full attention</a></li><li><a href="#local-dilated-and-global-sparse-patterns" title="Local, dilated, and global sparse patterns">Local, dilated, and global sparse patterns</a></li><li><a href="#attention-sinks-and-the-softmax-denominator" title="Attention sinks and the softmax denominator">Attention sinks and the softmax denominator</a></li><li><a href="#rolling-kv-cache-and-position-ids" title="Rolling KV cache and position IDs">Rolling KV cache and position IDs</a></li><li><a href="#pool-arithmetic-and-hybrid-attention" title="Pool arithmetic and hybrid attention">Pool arithmetic and hybrid attention</a></li><li><a href="#block-sparse-kernels-and-retrieval-evaluation" title="Block-sparse kernels and retrieval evaluation">Block-sparse kernels and retrieval evaluation</a></li></ul>
+<ul><li><a href="#the-quadratic-cost-of-full-attention" title="The quadratic cost of full attention">The quadratic cost of full attention</a></li><li><a href="#local-dilated-and-global-sparse-patterns" title="Local, dilated, and global sparse patterns">Local, dilated, and global sparse patterns</a></li><li><a href="#attention-sinks-and-the-softmax-denominator" title="Attention sinks and the softmax denominator">Attention sinks and the softmax denominator</a></li><li><a href="#rolling-kv-cache-and-position-ids" title="Rolling KV cache and position IDs">Rolling KV cache and position IDs</a></li><li><a href="#pool-arithmetic-and-hybrid-attention" title="Pool arithmetic and hybrid attention">Pool arithmetic and hybrid attention</a></li><li><a href="#block-sparse-kernels-and-retrieval-evaluation" title="Block-sparse kernels and retrieval evaluation">Block-sparse kernels and retrieval evaluation</a></li><li><a href="#guide-title-15-sparse-sliding" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

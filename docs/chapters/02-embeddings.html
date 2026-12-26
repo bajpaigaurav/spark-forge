@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">02 &middot; A vector is a coordinate, not a meaning</span></a>
 <span class="spacer"></span>
 <span class="folio">02 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,10 +601,11 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="01-tokens.html">01 &middot; Text is not numbers yet</a>. Terms: <a href="../glossary.html#bpe">BPE</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#softmax">softmax</a> &middot; <a href="../glossary.html#embedding">embedding</a> &middot; <a href="../glossary.html#logits">logits</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-token-id-carries-no-geometry">The token id carries no geometry</a></li><li><a href="#scoring-pairs-with-dot-products-and-softmax">Scoring pairs with dot products and softmax</a></li><li><a href="#other-routes-to-the-same-geometry">Other routes to the same geometry</a></li><li><a href="#cosine-similarity-and-the-anisotropic-cone">Cosine similarity and the anisotropic cone</a></li><li><a href="#analogies-and-the-embedding-table">Analogies and the embedding table</a></li><li><a href="#what-cosine-actually-measures">What cosine actually measures</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#the-token-id-carries-no-geometry" title="The token id carries no geometry">The token id carries no geometry</a></li><li><a href="#scoring-pairs-with-dot-products-and-softmax" title="Scoring pairs with dot products and softmax">Scoring pairs with dot products and softmax</a></li><li><a href="#other-routes-to-the-same-geometry" title="Other routes to the same geometry">Other routes to the same geometry</a></li><li><a href="#cosine-similarity-and-the-anisotropic-cone" title="Cosine similarity and the anisotropic cone">Cosine similarity and the anisotropic cone</a></li><li><a href="#analogies-and-the-embedding-table" title="Analogies and the embedding table">Analogies and the embedding table</a></li><li><a href="#what-cosine-actually-measures" title="What cosine actually measures">What cosine actually measures</a></li><li><a href="#guide-title-02-embeddings" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>The tokenizer hands the model an integer, and that integer is a name badge. Byte-pair encoding builds it in a fixed order. Training starts with 256 single-byte symbols, then repeatedly counts adjacent pairs across the corpus, merges the most frequent pair into a new symbol, and assigns that symbol the next free id. A token produced by an early merge gets a low number. One assembled late gets a high number. The id records when a merge happened and nothing else. The id for "cat" is not close to the id for "kitten," and the id for "the" sits wherever the merge order dropped it. Nothing in the number is ordered, weighted, or comparable to anything else.</p>
+<p>The tokenizer hands the model an integer, and that integer is a name badge. Byte-pair encoding builds it in a fixed order. Training starts with 256 single-byte symbols, then repeatedly counts adjacent pairs across the corpus, merges the most frequent pair into a new symbol, and assigns that symbol the next free id.</p>
+<p>A token produced by an early merge gets a low number. One assembled late gets a high number. The id records when a merge happened and nothing else. The id for "cat" is not close to the id for "kitten," and the id for "the" sits wherever the merge order dropped it. Nothing in the number is ordered, weighted, or comparable to anything else.</p>
 <h3 id="the-token-id-carries-no-geometry">The token id carries no geometry</h3>
 <p>So the first operation in every language model throws the integer away and replaces it with a vector.</p>
 
@@ -568,22 +625,26 @@ button, input, select, textarea { font: inherit; }
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1400, "intro": "Press Play or Next to follow one lookup.", "steps": [{"label": "A BPE id arrives as an integer. It is a merge rank, so it carries no geometry.", "highlight": ["id"]}, {"label": "The integer is an offset into E, which has V rows of width d_model.", "highlight": ["table"]}, {"label": "The gather returns exactly one row, (0.8, 0.1); no arithmetic mixes rows.", "highlight": ["row"]}, {"label": "That row becomes x, the residual stream's input at this position.", "highlight": ["vector"]}]}</script>
 </figure>
 
-<p>The obvious construction is one-hot. Give the vocabulary a hundred thousand entries and each token becomes a list of a hundred thousand numbers, all zero except a single one at the token's own position. The dot product of two distinct one-hot vectors is exactly zero, because no position holds a one in both. Every word is equally unrelated to every other word.</p>
+<p>The obvious construction is one-hot. Give the vocabulary a hundred thousand entries, and each token becomes a list of a hundred thousand numbers, all zero except a single one at the token's own position. The dot product of two distinct one-hot vectors is exactly zero, because no position holds a one in both. Every word is equally unrelated to every other word.</p>
 <p>A linear layer over one-hot inputs does have a gradient. Feed it "cat" and the row at cat's index receives a nonzero update. That row moves. What the loss never does is compare two input rows. "Cat" and "kitten" are trained against separate output slots, and no term in the objective pulls their input rows toward each other. Each row learns a private association with the output vocabulary. The table stays a lookup, and no geometry forms.</p>
-<p>The dense representation is the same linear layer viewed as a lookup table: one row per vocabulary entry, each row a few thousand numbers wide, learned rather than assigned. The geometry comes from training those rows under a shared prediction objective, not from replacing one-hot with dense. Yoshua Bengio and colleagues did this in 2003 in "A Neural Probabilistic Language Model" (JMLR), learning a distributed representation for each word as a side effect of predicting the next one. Ronan Collobert and Jason Weston made the representation the point in 2008 in "A Unified Architecture for Natural Language Processing" (ICML). Tomas Mikolov and colleagues at Google turned it into a standard tool in 2013 with "Distributed Representations of Words and Phrases and their Compositionality" (NIPS).</p>
+<p>The dense representation is the same linear layer viewed as a lookup table: one row per vocabulary entry, each row a few thousand numbers wide, learned rather than assigned. The geometry comes from training those rows under a shared prediction objective, not from replacing one-hot with dense.</p>
+<p>Yoshua Bengio and colleagues did this in 2003 in "A Neural Probabilistic Language Model" (JMLR), learning a distributed representation for each word as a side effect of predicting the next one. Ronan Collobert and Jason Weston made the representation the point in 2008 in "A Unified Architecture for Natural Language Processing" (ICML). Tomas Mikolov and colleagues at Google turned it into a standard tool in 2013 with "Distributed Representations of Words and Phrases and their Compositionality" (NIPS).</p>
 <h3 id="scoring-pairs-with-dot-products-and-softmax">Scoring pairs with dot products and softmax</h3>
-<p>The dot product of two vectors is the sum of their coordinatewise products, a single number that grows when the vectors point the same way. The softmax turns a list of scores into a probability distribution by exponentiating each score and dividing by the sum of all the exponentials.</p>
-<p>The skip-gram objective explains why the resulting geometry is useful. Take a sentence, pick a center word, then pick a context word from a window around it. The model keeps two vectors per vocabulary item, one for when the word is the center and one for when it is context, and scores the pair with their dot product. Write v_c for the center vector and u_o for the context vector. A softmax over the whole vocabulary would turn the score into a probability, but the denominator needs one exponential per vocabulary entry for every training pair. At fifty thousand tokens and a few billion pairs, that is on the order of a hundred trillion exponentials.</p>
+<p>The dot product of two vectors is the sum of their coordinatewise products. It is a single number that grows when the vectors point the same way. The softmax turns a list of scores into a probability distribution by exponentiating each score and dividing by the sum of all the exponentials.</p>
+<p>The skip-gram objective explains why the resulting geometry is useful. Take a sentence, pick a center word, then pick a context word from a window around it. The model keeps two vectors per vocabulary item, one for when the word is the center and one for when it is context, and scores the pair with their dot product. Write v_c for the center vector and u_o for the context vector.</p>
+<p>A softmax over the whole vocabulary would turn the score into a probability. The denominator needs one exponential per vocabulary entry for every training pair. At fifty thousand tokens and a few billion pairs, that is on the order of a hundred trillion exponentials.</p>
 <p>Negative sampling avoids the denominator. For each real center-context pair, draw a handful of words from the corpus, label them noise, and train a binary classifier. The negatives come from the unigram distribution raised to the 0.75 power, which dampens the dominance of "the" and "of" without flattening the distribution entirely. With k negatives the loss for one pair is</p>
 <p>L = -log σ(v_c · u_o) - Σ_{i=1}^{k} log σ(-v_c · u_{n_i})</p>
 <p>where σ is the logistic function. The cost per pair is k+1 sigmoid evaluations instead of fifty thousand exponentials. With k=5 that is a factor of roughly eight thousand.</p>
-<p>The gradient on the positive term is what pulls the two vectors together. Differentiate L with respect to u_o and you get -(1-σ(v_c·u_o)) v_c. With v_c = (0.5, -0.2) and u_o = (0.3, 0.4), the score is 0.15 - 0.08 = 0.07, and σ(0.07) = 1/(1+e^{-0.07}) = 0.517. The positive loss is -ln(0.517) = 0.659. The gradient with respect to u_o is -0.483 × (0.5, -0.2) = (-0.241, 0.097). With a learning rate of 0.1, stochastic gradient descent updates u_o ← (0.3, 0.4) - 0.1 × (-0.241, 0.097) = (0.324, 0.390). The new score is 0.162 - 0.078 = 0.084, higher than before. The context vector has moved toward the center vector. The negative terms do the reverse, pushing noise vectors away.</p>
-<p>Over billions of pairs the geometry settles. At equilibrium the positive gradient and the summed negative gradients balance, and v_c is pulled toward a frequency-weighted combination of the context vectors it actually co-occurred with, corrected by the negative-sampling term over frequency-sampled non-contexts, not simply their average. Words that keep turning up in the same neighborhoods end up with similar averages, so their vectors point in similar directions. "Cat" and "kitten" share contexts, and their vectors converge because they are pulled toward the same mean.</p>
+<p>The gradient on the positive term is what pulls the two vectors together. Differentiate L with respect to u_o and you get -(1-σ(v_c·u_o)) v_c. A worked example makes the update concrete:</p>
+<ul><li>Start with v_c = (0.5, -0.2) and u_o = (0.3, 0.4).</li><li>The score is 0.15 - 0.08 = 0.07, and σ(0.07) = 1/(1+e^{-0.07}) = 0.517. The positive loss is -ln(0.517) = 0.659.</li><li>The gradient with respect to u_o is -0.483 × (0.5, -0.2) = (-0.241, 0.097).</li><li>With a learning rate of 0.1, stochastic gradient descent updates u_o ← (0.3, 0.4) - 0.1 × (-0.241, 0.097) = (0.324, 0.390).</li><li>The new score is 0.162 - 0.078 = 0.084, higher than before. The context vector has moved toward the center vector. The negative terms do the reverse, pushing noise vectors away.</li></ul>
+<p>Over billions of pairs the geometry settles. At equilibrium the positive gradient and the summed negative gradients balance. Then v_c is pulled toward a frequency-weighted combination of the context vectors it actually co-occurred with, corrected by the negative-sampling term over frequency-sampled non-contexts, not simply their average. Words that keep turning up in the same neighborhoods end up with similar averages, so their vectors point in similar directions. "Cat" and "kitten" share contexts, and their vectors converge because they are pulled toward the same mean.</p>
 <h3 id="other-routes-to-the-same-geometry">Other routes to the same geometry</h3>
-<p>Jeffrey Pennington, Richard Socher and Christopher Manning reached a similar geometry in 2014 from the opposite direction. GloVe, published at EMNLP as "GloVe: Global Vectors for Word Representation," factorizes a word-word co-occurrence matrix instead of running a prediction task. Its objective is a weighted least-squares fit to the log of the co-occurrence counts, and the vectors it produces behave much like word2vec's. Two routes arriving at the same place suggests the geometry tracks language use rather than the algorithm.</p>
-<p>Piotr Bojanowski and colleagues added a third route with fastText, "Enriching Word Vectors with Subword Information," which went up on arXiv in 2016 and appeared in TACL volume 5 in 2017. Each word's vector is the sum of vectors for its character n-grams, for n from 3 to 6, plus a vector for the whole word. "Running" is the sum of the vectors for &lt;ru, run, unn, nni, nin, ing, ng&gt;, with angle brackets marking word boundaries, plus a vector for the whole word. A word never seen in training still gets a vector, assembled from whatever n-grams it shares with known words. That is why morphology leaks into fastText's geometry, and why it handles rare and misspelled tokens better than a pure lookup table.</p>
+<p>Jeffrey Pennington, Richard Socher and Christopher Manning reached a similar geometry in 2014 from the opposite direction. GloVe, published at EMNLP as "GloVe: Global Vectors for Word Representation," factorizes a word-word co-occurrence matrix instead of running a prediction task. Its objective is a weighted least-squares fit to the log of the co-occurrence counts, and the vectors it produces behave much like word2vec's. Two routes arriving at the same place suggest the geometry tracks language use rather than the algorithm.</p>
+<p>Piotr Bojanowski and colleagues added a third route with fastText, "Enriching Word Vectors with Subword Information," which went up on arXiv in 2016 and appeared in TACL volume 5 in 2017. Each word's vector is the sum of vectors for its character n-grams, for n from 3 to 6, plus a vector for the whole word.</p>
+<p>"Running" is the sum of the vectors for &lt;ru, run, unn, nni, nin, ing, ng&gt;, with angle brackets marking word boundaries, plus a vector for the whole word. A word never seen in training still gets a vector, assembled from whatever n-grams it shares with known words. That is why morphology leaks into fastText's geometry, and why it handles rare and misspelled tokens better than a pure lookup table.</p>
 <h3 id="cosine-similarity-and-the-anisotropic-cone">Cosine similarity and the anisotropic cone</h3>
-<p>Once you have vectors you need a way to compare them. Cosine similarity is the dot product divided by the product of the two lengths. Take a = (3, 4) and b = (4, 3). The dot product is 12 + 12 = 24, both lengths are 5, and the cosine is 24/25 = 0.96. Now scale a by ten to (30, 40). The dot product with b is 120 + 120 = 240, the lengths are 50 and 5, and the cosine is 240/250 = 0.96 again. Length changed by a factor of ten and the angle did not move. Compare a with c = (0, 5) instead. The dot product is 20, the lengths are 5 and 5, and the cosine is 0.8, an angle of about 37 degrees.</p>
+<p>Once you have vectors, you need a way to compare them. Cosine similarity is the dot product divided by the product of the two lengths.</p>
 
 <figure class="chapter-figure" data-fig-id="anisotropy-cone">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Same two rows, before and after the shared component comes out">
@@ -605,13 +666,16 @@ Both rows score 0.917 before centering because the table sits in a narrow cone. 
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to watch the shared component come out.", "steps": [{"label": "Two unrelated rows, a = (1.6, 1.05) and b = (1.05, 1.6): nearly the same ray.", "highlight": ["rays-raw"]}, {"label": "Subtract the table mean m = (1, 1) from both rows.", "highlight": ["mean"]}, {"label": "a′ = (0.6, 0.05) and b′ = (0.05, 0.6): shorter, and almost perpendicular.", "highlight": ["rays-centered"]}, {"label": "Cosine falls from 0.917 to 0.166. That drop is the cone coming out.", "highlight": ["arc-raw", "arc-centered"]}]}</script>
 </figure>
 
+<ul><li>Take a = (3, 4) and b = (4, 3). The dot product is 12 + 12 = 24, both lengths are 5, and the cosine is 24/25 = 0.96.</li><li>Scale a by ten to (30, 40). The dot product with b is 120 + 120 = 240, the lengths are 50 and 5, and the cosine is 240/250 = 0.96. Length changed by a factor of ten and the angle did not move.</li><li>Compare a with c = (0, 5). The dot product is 20, the lengths are 5 and 5, and the cosine is 0.8, an angle of about 37 degrees.</li></ul>
 <p>Training with an unnormalized dot product lets frequent words drift to large magnitudes, because a big vector scores high against everything. Cosine discards the length and keeps the angle.</p>
 <p>Two random words from a trained table do not give a cosine near zero. They give something comfortably positive. Kawin Ethayarajh measured this in 2019 in "How Contextual are Contextualized Word Representations?" (EMNLP) and confirmed the pattern across layers of several models. The name for it is anisotropy. The vectors occupy a narrow cone rather than filling the space around the origin.</p>
-<p>A toy table shows the mechanism. Let the mean vector of the table be m = (1, 1), and let two rows be a = (1.6, 1.05) and b = (1.05, 1.6). Their dot product is 1.68 + 1.68 = 3.36. Each length is √(2.56 + 1.1025) = 1.914, so the cosine is 3.36/3.662 = 0.917. Now subtract m from both. The rows become a' = (0.6, 0.05) and b' = (0.05, 0.6). The dot product is 0.03 + 0.03 = 0.06, each length is √0.3625 = 0.602, and the cosine is 0.06/0.3625 = 0.166. Same two words, same table, and the similarity fell from 0.917 to 0.166 once the shared component came out.</p>
-<p>Where does the shared component come from? Negative sampling draws its negatives from the unigram distribution raised to the 3/4 power (the exponent flattens the distribution somewhat, but frequent words still dominate), so every center vector is pushed away from the same small set of very frequent words. That push adds a common direction to the whole table. The softmax denominator does something similar, since every prediction is normalized against the same vocabulary. Frequent words dominate both terms, and their direction spreads to everything else.</p>
+<p>A toy table shows the mechanism. Let the mean vector of the table be m = (1, 1), and let two rows be a = (1.6, 1.05) and b = (1.05, 1.6).</p>
+<ul><li>Their dot product is 1.68 + 1.68 = 3.36. Each length is √(2.56 + 1.1025) = 1.914, so the cosine is 3.36/3.662 = 0.917.</li><li>Now subtract m from both. The rows become a' = (0.6, 0.05) and b' = (0.05, 0.6).</li><li>The dot product is 0.03 + 0.03 = 0.06, each length is √0.3625 = 0.602, and the cosine is 0.06/0.3625 = 0.166.</li></ul>
+<p>Same two words, same table, and the similarity fell from 0.917 to 0.166 once the shared component came out.</p>
+<p>Where does the shared component come from? Negative sampling draws its negatives from the unigram distribution raised to the 3/4 power. The exponent flattens the distribution somewhat, but frequent words still dominate. Every center vector is pushed away from the same small set of very frequent words. That push adds a common direction to the whole table. The softmax denominator does something similar, since every prediction is normalized against the same vocabulary. Frequent words dominate both terms, and their direction spreads to everything else.</p>
 <p>The fix is unglamorous and takes two steps. First, compute the mean of all rows and subtract it from every row. Second, compute the top few principal components of the centered table and remove each vector's projection onto them, v' = v - Σ (v · p_i) p_i over the components you keep. Mu and Viswanath published this recipe in 2018 as "All-but-the-Top" (ICLR). To check whether it worked, sample ten thousand random word pairs, record the mean cosine before and after, and watch it fall toward zero.</p>
 <h3 id="analogies-and-the-embedding-table">Analogies and the embedding table</h3>
-<p>The parallelogram is the standard demonstration. Take man = (1.0, 0.2), woman = (0.9, 0.7), king = (0.8, 0.1), queen = (0.7, 0.6). The offset from man to woman is (-0.1, 0.5). Add it to king and you get (0.7, 0.6), which is queen exactly, so the cosine between the query and queen is 1.0. The arithmetic works because the training data made the two offsets nearly parallel. Anna Rogers, Aleksandr Drozd and Bofang Li showed in 2017, in "The (too many) problems of analogical reasoning with word vectors" (*SEM), that the result is fragile. They took the standard analogy test set, added small random perturbations to the vectors, and re-ran the ranking. Accuracy fell sharply, which is a warning about reading too much into any single nearest neighbor.</p>
+<p>The parallelogram is the standard demonstration. Take man = (1.0, 0.2), woman = (0.9, 0.7), king = (0.8, 0.1), queen = (0.7, 0.6). The offset from man to woman is (-0.1, 0.5). Add it to king and you get (0.7, 0.6), which is queen exactly, so the cosine between the query and queen is 1.0.</p>
 
 <figure class="chapter-figure" data-fig-id="tied-embeddings">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Tying saves a second copy of the embedding matrix">
@@ -633,11 +697,16 @@ Both rows score 0.917 before centering because the table sits in a narrow cone. 
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1700, "intro": "Press Play or Next to follow one matrix through both of its jobs.", "steps": [{"label": "A token id is an integer. The model's first move is to look it up.", "highlight": ["stage-token"]}, {"label": "The lookup is a gather: row k of E, width 768, becomes the residual stream.", "highlight": ["stage-gather"]}, {"label": "At the end, h is dotted with every row of E again. The projection is Eᵀ.", "highlight": ["stage-h", "stage-logits"]}, {"label": "One matrix, two jobs: 38,597,376 numbers stored once, not twice.", "highlight": ["bypass"]}]}</script>
 </figure>
 
-<p>A second piece of housekeeping is about memory rather than linguistics. A transformer needs two matrices that touch the vocabulary. The input embedding E has shape V × d, where V is the vocabulary size and d is the model width. The output projection W has shape d × V, turning the final hidden vector h into a score per vocabulary item. If W = Eᵀ, the logits are h Eᵀ, which is the dot product of h with every row of E. Press and Wolf described the trick in a 2016 preprint published at EACL 2017, "Using the Output Embedding to Improve Language Models," and Inan and colleagues proposed it independently in a 2016 preprint that appeared at ICLR 2017, "Tying Word Vectors and Word Classifiers."</p>
+<p>The arithmetic works because the training data made the two offsets nearly parallel. Anna Rogers, Aleksandr Drozd and Bofang Li showed in 2017, in "The (too many) problems of analogical reasoning with word vectors" (*SEM), that the result is fragile. They took the standard analogy test set, added small random perturbations to the vectors, and re-ran the ranking. Accuracy fell sharply, a warning about reading too much into any single nearest neighbor.</p>
+<p>A second piece of housekeeping is about memory rather than linguistics. A transformer needs two matrices that touch the vocabulary. The input embedding E has shape V × d, where V is the vocabulary size and d is the model width. The output projection W has shape d × V, turning the final hidden vector h into a score per vocabulary item. If W = Eᵀ, the logits are h Eᵀ, which is the dot product of h with every row of E.</p>
+<p>Press and Wolf described the trick in a 2016 preprint published at EACL 2017, "Using the Output Embedding to Improve Language Models," and Inan and colleagues proposed it independently in a 2016 preprint that appeared at ICLR 2017, "Tying Word Vectors and Word Classifiers."</p>
 <p>Tying changes the gradient. The embedding lookup contributes a scatter of the incoming gradient into the rows that appeared in the batch. The output projection contributes an outer product of the logits gradient with h, transposed back into the same shape. Both land on E and sum. The direction that means "cat" when the model reads is the direction that scores "cat" when it writes, and both losses shape it.</p>
-<p>The savings are easy to count. GPT-2 small has V = 50,257 and d = 768, so the embedding matrix holds 38,597,376 parameters. GPT-2 ties its matrices, and its published 124 million parameters already count that matrix once. Untie them and the model would carry a second copy of the same 38.6 million, taking the total from about 124 million to about 163 million, so tying saves roughly 24 percent of the untied weight count. Not every model ties. LLaMA-7B has V = 32,000 and d = 4,096, an embedding of 131 million parameters, and it leaves the two matrices untied.</p>
-<p>Training the transformer table works differently from training word2vec. The embedding is optimized by the language-modeling loss, and the gradient reaches only the rows for tokens that appear in the batch. A batch of B sequences of length T touches at most B × T rows out of V, so the update is sparse. The row itself stays static. What changes across sentences is the output of the block stack, where attention mixes projected hidden states derived from those rows. "Bank" gets the same input row in both sentences, and a different contextual vector at the end, because the surrounding tokens pull different rows into the mix.</p>
-<p>Computationally the lookup is a gather. Multiplying a one-hot row by the table selects one row and adds a row of zeros, and every implementation notices this and indexes directly into a contiguous array. The memory cost is exactly V × d × bytes, with no sparsity tricks available. A vocabulary of 128,256 against 4,096 dimensions comes to 525,336,576 numbers. At two bytes each that is about 1.05 GB, and at four bytes it doubles. Vocabulary size is a design decision with teeth, and multilingual models pay for their coverage partly in this currency (larger vocabularies also raise output-layer/optimizer memory and softmax compute, and tokenizer fertility affects sequence length).</p>
+<p>The savings are easy to count. GPT-2 small has V = 50,257 and d = 768, so the embedding matrix holds 38,597,376 parameters. GPT-2 ties its matrices, and its published 124 million parameters already count that matrix once.</p>
+<p>Untie them and the model would carry a second copy of the same 38.6 million. The total would rise from about 124 million to about 163 million, so tying saves roughly 24 percent of the untied weight count. Not every model ties. LLaMA-7B has V = 32,000 and d = 4,096, an embedding of 131 million parameters, and it leaves the two matrices untied.</p>
+<p>Training the transformer table works differently from training word2vec. The embedding is optimized by the language-modeling loss, and the gradient reaches only the rows for tokens that appear in the batch. A batch of B sequences of length T touches at most B × T rows out of V, so the update is sparse.</p>
+<p>The row itself stays static. What changes across sentences is the output of the block stack, where attention mixes projected hidden states derived from those rows. "Bank" gets the same input row in both sentences, and a different contextual vector at the end, because the surrounding tokens pull different rows into the mix.</p>
+<p>Computationally the lookup is a gather. Multiplying a one-hot row by the table selects one row and adds a row of zeros. Every implementation notices this and indexes directly into a contiguous array. The memory cost is exactly V × d × bytes, with no sparsity tricks available. A vocabulary of 128,256 against 4,096 dimensions comes to 525,336,576 numbers. At two bytes each that is about 1.05 GB, and at four bytes it doubles.</p>
+<p>Vocabulary size is a design decision with teeth. Multilingual models pay for their coverage partly in this currency. Larger vocabularies also raise output-layer and optimizer memory and softmax compute, and tokenizer fertility affects sequence length.</p>
 <h3 id="what-cosine-actually-measures">What cosine actually measures</h3>
 <p>Nearest-neighbor and cosine benchmarks measure distributional overlap, not meaning. A high cosine says two vectors were pulled toward similar context averages. It does not say the model understands either word. Report the postprocessed number, the sample size, and the model.</p>
 </article>
@@ -657,6 +726,18 @@ Both rows score 0.917 before centering because the table sits in a narrow cone. 
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-02-embeddings">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-02-embeddings">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why a token id carries no geometry, and why one-hot inputs leave the table a lookup.</li><li>How skip-gram with negative sampling pulls words with shared contexts toward the same direction.</li><li>Why raw cosine is inflated by anisotropy, and how mean-centering and All-but-the-Top remove the shared component.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>The tokenizer gives two tokens neighbouring ids. What does that ordering tell you about the words?</summary><p>Nothing about their meanings. The ids record when each merge happened in tokenizer training, not any relationship between the tokens.</p></details><details class="guide-q"><summary>Two tokens have a high raw cosine, but their cosine drops after removing the mean. Which number should you trust, and why?</summary><p>The centered number. The shared component comes from frequent words pushing the same direction, so raw cosine is inflated by anisotropy; subtracting the mean removes that shared component.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="01-tokens.html"><span class="dir">Previous</span>Text is not numbers yet</a><a class="next" href="03-residual-stream.html"><span class="dir">Next</span>The one lane everything writes into</a>
 </nav>
@@ -664,7 +745,7 @@ Both rows score 0.917 before centering because the table sits in a narrow cone. 
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#the-token-id-carries-no-geometry" title="The token id carries no geometry">The token id carries no geometry</a></li><li><a href="#scoring-pairs-with-dot-products-and-softmax" title="Scoring pairs with dot products and softmax">Scoring pairs with dot products and softmax</a></li><li><a href="#other-routes-to-the-same-geometry" title="Other routes to the same geometry">Other routes to the same geometry</a></li><li><a href="#cosine-similarity-and-the-anisotropic-cone" title="Cosine similarity and the anisotropic cone">Cosine similarity and the anisotropic cone</a></li><li><a href="#analogies-and-the-embedding-table" title="Analogies and the embedding table">Analogies and the embedding table</a></li><li><a href="#what-cosine-actually-measures" title="What cosine actually measures">What cosine actually measures</a></li></ul>
+<ul><li><a href="#the-token-id-carries-no-geometry" title="The token id carries no geometry">The token id carries no geometry</a></li><li><a href="#scoring-pairs-with-dot-products-and-softmax" title="Scoring pairs with dot products and softmax">Scoring pairs with dot products and softmax</a></li><li><a href="#other-routes-to-the-same-geometry" title="Other routes to the same geometry">Other routes to the same geometry</a></li><li><a href="#cosine-similarity-and-the-anisotropic-cone" title="Cosine similarity and the anisotropic cone">Cosine similarity and the anisotropic cone</a></li><li><a href="#analogies-and-the-embedding-table" title="Analogies and the embedding table">Analogies and the embedding table</a></li><li><a href="#what-cosine-actually-measures" title="What cosine actually measures">What cosine actually measures</a></li><li><a href="#guide-title-02-embeddings" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>

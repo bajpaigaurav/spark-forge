@@ -27,7 +27,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   --color-paper: oklch(84% 0.012 245); --color-paper-2: oklch(81% 0.012 245); --color-paper-3: oklch(77% 0.012 245);
   --color-ink: oklch(16% 0.020 245); --color-ink-2: oklch(24% 0.018 245); --color-muted: oklch(38% 0.016 245);
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
-  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
+  --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-accent-text: oklch(45% 0.180 350); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
   --color-wash: color-mix(in oklab, var(--color-accent) 7%, var(--color-sheet));
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +168,7 @@ button, input, select, textarea { font: inherit; }
 /* the head owns no bottom padding: the margin alone sets the gap after the rule */
 .chapter-head > *:last-child { margin-bottom: var(--space-lg); }
 .chapter-head .num { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.02em; color: var(--color-accent); display: block; margin-bottom: var(--space-md); }
+.chapter-head .num::before { content: ""; display: block; width: 2rem; height: var(--rule-bar); background: var(--color-accent); margin: 0 0 var(--space-sm); }
 .chapter-head h1 { font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 var(--space-md); max-width: 26ch; text-wrap: balance; }
 .chapter-head .thesis { font-family: var(--font-body); font-size: var(--text-lg); color: var(--color-ink-2); line-height: 1.5; margin: 0; max-width: 52ch; }
 .chapter-head .tldr { font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; margin: var(--space-md) 0 0; max-width: 62ch; }
@@ -177,6 +178,14 @@ button, input, select, textarea { font: inherit; }
 .chapter-head .prereq a, .chapter-head .terms a { color: var(--color-ink-2); text-decoration-color: var(--color-accent); }
 .chapter-head .prereq a:hover, .chapter-head .terms a:hover { color: var(--color-accent); }
 .chapter-head .xref { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+@keyframes chapter-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-head .num { animation: chapter-rise 140ms cubic-bezier(.2,.8,.2,1) both; }
+  .chapter-head h1 { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 20ms both; }
+  .chapter-head .thesis { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 40ms both; }
+  .chapter-head .tldr { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+  .chapter-head .meta-line { animation: chapter-rise 180ms cubic-bezier(.2,.8,.2,1) 80ms both; }
+}
 
 .mini-toc { display: none; margin: var(--space-lg) 0 0; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); grid-template-columns: minmax(0, 1fr); gap: 0; }
 .mini-toc h2 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; margin: 0 0 var(--space-2xs); grid-column: 1 / -1; }
@@ -185,6 +194,8 @@ button, input, select, textarea { font: inherit; }
 .mini-toc li:first-child a { border-top: 0; }
 .mini-toc a { color: var(--color-ink-2); text-decoration: none; display: block; padding: 4px 0; line-height: 1.3; overflow-wrap: break-word; border-top: var(--rule-hair) solid var(--color-rule); }
 .mini-toc a:hover { color: var(--color-accent); }
+.mini-toc a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.mini-toc a.toc-guide:hover { color: var(--color-accent); }
 .prose h3 { scroll-margin-top: calc(var(--topbar-h) + var(--space-md)); }
 
 /* Glossary chips: same weight as the prerequisite strip, one line, never loud. */
@@ -389,6 +400,34 @@ button, input, select, textarea { font: inherit; }
 .provenance table { min-width: 30rem; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
+/* ---- chapter guide: recall check at the end ---- */
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
+.guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
+.guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
+.guide details[open] summary::before { content: "−"; }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
+.guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) backwards; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
+@media (max-width: 40rem) { .guide { padding: var(--space-md); } }
+
 /* ---- margin rail ---- */
 .prose { position: relative; }
 .prose .sidenote { display: none; }
@@ -414,7 +453,8 @@ button, input, select, textarea { font: inherit; }
 }
 .topbar .tool { display: inline-flex; align-items: center; gap: var(--space-2xs); height: 2rem; padding: 0 var(--space-sm); font-family: var(--font-display); font-weight: 500; font-size: var(--text-xs); color: var(--color-ink); background: transparent; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); cursor: pointer; }
 .topbar .tool:hover { background: var(--color-paper-2); }
-.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.6875rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool kbd { font-family: var(--font-outlier); font-size: 0.75rem; color: var(--color-muted); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; padding: 0 3px; }
+.topbar .tool-icon { display: none; flex: none; }
 .rail-toggle { display: none; }
 .rail { grid-column: 1; grid-row: 2; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg) var(--space-lg) var(--space-3xl); border-right: var(--rule-hair) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-xs); line-height: 1.4; }
 .rail h2 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); letter-spacing: 0; margin: 0 0 var(--space-sm); max-width: none; }
@@ -422,7 +462,7 @@ button, input, select, textarea { font: inherit; }
 .rail .part > h3 { font-size: 0.6875rem; font-weight: 500; color: var(--color-muted); margin: 0 0 var(--space-2xs); max-width: none; line-height: 1.3; }
 .rail ol { list-style: none; margin: 0; padding: 0; }
 .rail a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--space-2xs); align-items: baseline; padding: var(--space-2xs) var(--space-xs); margin-left: calc(-1 * var(--space-xs)); color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-pill); }
-.rail a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail a > span:last-child { overflow-wrap: anywhere; white-space: normal; }
 .rail a:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .rail a .n { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; font-size: 0.6875rem; color: var(--color-muted); text-align: right; }
 .rail a[aria-current="page"] { background: var(--color-wash); color: var(--color-ink); font-weight: 600; }
@@ -442,6 +482,8 @@ button, input, select, textarea { font: inherit; }
 .chapter-rail a { color: var(--color-muted); text-decoration: none; display: block; padding: 3px 0; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; }
 .chapter-rail li { min-width: 0; }
 .chapter-rail a:hover { color: var(--color-ink); }
+.chapter-rail a.toc-guide { color: var(--color-accent-text); font-weight: 600; }
+.chapter-rail a.toc-guide:hover { color: var(--color-accent); }
 .chapter-rail a.active { color: var(--color-accent-text); font-weight: 600; }
 /* not colour alone: a rule and a bullet mark the section you are in */
 .chapter-rail a.active::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; vertical-align: 2px; background: var(--color-accent-text); border-radius: 50%; }
@@ -503,11 +545,17 @@ button, input, select, textarea { font: inherit; }
   .chapter-nav a.next { text-align: left; }
   .contents li a { grid-template-columns: 2rem minmax(0, 1fr); }
   .contents li a .m { display: none; }
+  .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: var(--space-xs); }
+  .topbar .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+  .mini-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--space-xs) 0; }
+  .provenance details.prov-more summary { display: flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 40rem) {
-  .topbar { padding-inline: var(--space-md); }
+  .topbar { padding-inline: var(--space-sm); gap: var(--space-xs); }
   .page { padding-inline: var(--space-sm); }
   .topbar .wordmark .part { display: none; }
+  .topbar .wordmark { font-size: var(--text-xs); }
+  .topbar .tool-icon { display: block; }
   .topbar .tool .label { display: none; }
   .masthead h1 { font-size: var(--text-2xl); }
   .chapter-head h1 { font-size: var(--text-2xl); }
@@ -517,19 +565,27 @@ button, input, select, textarea { font: inherit; }
   .topbar .tool .label { display: none; }
   .topbar .tool { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
 }
+@media (max-width: 20rem) {
+  .topbar .wordmark { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .chapter-nav a { white-space: normal; overflow: visible; text-overflow: clip; }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false">Contents</button>
+<button class="tool rail-toggle" type="button" data-rail-toggle aria-controls="rail" aria-expanded="false" aria-label="Contents">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+<span class="label">Contents</span>
+</button>
 <a class="wordmark" href="../index.html">The Shape of a Token<span class="part">25 &middot; Guessing ahead and checking cheaply</span></a>
 <span class="spacer"></span>
 <span class="folio">25 / 31</span>
-<button class="tool" type="button" data-open-search aria-keyshortcuts="/">
+<button class="tool" type="button" data-open-search aria-keyshortcuts="/" aria-label="Search">
 <span class="label">Search</span><kbd>/</kbd>
 </button>
 <button class="tool" type="button" data-theme-toggle aria-label="Switch between light and dark">
+<svg class="tool-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
 <span class="label">Theme</span>
 </button>
 </header>
@@ -545,13 +601,16 @@ button, input, select, textarea { font: inherit; }
   <p class="meta-line">Assumes <a class="xref" href="24-sampling.html">24 &middot; Temperature, top-k, top-p, and what each one does</a> and <a class="xref" href="26-prefill-decode.html">26 &middot; Two regimes in one machine</a>. Terms: <a href="../glossary.html#decode">decode</a> &middot; <a href="../glossary.html#token">token</a> &middot; <a href="../glossary.html#kv-cache">KV cache</a> &middot; <a href="../glossary.html#prefill">prefill</a> &middot; <a href="../glossary.html#speculative-decoding">speculative decoding</a> &middot; <a href="../glossary.html#throughput">throughput</a> &middot; <a href="../glossary.html#logits">logits</a> &middot; <a href="../glossary.html#temperature">temperature</a></p>
 </header>
 
-<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#how-speculative-decoding-works">How speculative decoding works</a></li><li><a href="#the-verification-pass-is-a-batched-gemm">The verification pass is a batched GEMM</a></li><li><a href="#the-acceptance-rule-and-its-exactness-proof">The acceptance rule and its exactness proof</a></li><li><a href="#the-arithmetic-of-the-speedup">The arithmetic of the speedup</a></li><li><a href="#drafting-with-heads-trees-and-features">Drafting with heads, trees, and features</a></li><li><a href="#what-acceptance-rates-look-like-in-practice">What acceptance rates look like in practice</a></li></ul></nav>
+<nav class="mini-toc" aria-label="In this chapter"><h2>In this chapter</h2><ul><li><a href="#how-speculative-decoding-works" title="How speculative decoding works">How speculative decoding works</a></li><li><a href="#the-verification-pass-is-a-batched-gemm" title="The verification pass is a batched GEMM">The verification pass is a batched GEMM</a></li><li><a href="#the-acceptance-rule-and-its-exactness-proof" title="The acceptance rule and its exactness proof">The acceptance rule and its exactness proof</a></li><li><a href="#the-arithmetic-of-the-speedup" title="The arithmetic of the speedup">The arithmetic of the speedup</a></li><li><a href="#drafting-with-heads-trees-and-features" title="Drafting with heads, trees, and features">Drafting with heads, trees, and features</a></li><li><a href="#what-acceptance-rates-look-like-in-practice" title="What acceptance rates look like in practice">What acceptance rates look like in practice</a></li><li><a href="#guide-title-25-speculative" class="toc-guide" title="Study guide">Study guide</a></li></ul></nav>
 
 <article class="prose">
-<p>A decode step on a large model is mostly a memory errand. During decode, each layer’s weight matrices, the attention projections and the MLP matrices, are streamed from memory and multiplied by one token’s activation vector. A transformer decoder stores, for each past token, a key and value vector per layer. That store is the KV cache. Decode appends one token at a time and reads the whole cache. Prefill processes many prompt tokens at once. Decode processes one token per stream per step unless a kernel packs rows from several streams. A kernel is memory-bound when the bytes it moves per arithmetic operation exceed the machine’s bandwidth-to-compute ratio. It is compute-bound when arithmetic saturates. On an H100 the ratio is 989 TFLOPS against 3,350 GB/s of HBM3, or 295 FLOPs per byte.</p>
-<p>A single-stream decode step sits near one FLOP per byte, so it is memory-bound by a wide margin, and adding a faster clock buys nothing while the units wait on memory. That is why speculative decoding targets the number of steps rather than the speed of any one step. A batch of 16 rows per weight load amortises that read across the batch, so throughput rises sublinearly with concurrency rather than linearly.</p>
+<p>A decode step on a large model is mostly a memory errand.</p>
+<p>During decode, each layer’s weight matrices, the attention projections and the MLP matrices, are streamed from memory and multiplied by one token’s activation vector. A transformer decoder stores, for each past token, a key and value vector per layer. That store is the KV cache. Decode appends one token at a time and reads the whole cache. Prefill processes many prompt tokens at once. Decode processes one token per stream per step unless a kernel packs rows from several streams.</p>
+<p>A kernel is memory-bound when the bytes it moves per arithmetic operation exceed the machine’s bandwidth-to-compute ratio. It is compute-bound when arithmetic saturates. On an H100 the ratio is 989 TFLOPS against 3,350 GB/s of HBM3, or 295 FLOPs per byte.</p>
+<p>A single-stream decode step sits near one FLOP per byte, so it is memory-bound by a wide margin, and adding a faster clock buys nothing while the units wait on memory. That is why speculative decoding targets the number of steps rather than the speed of any one step.</p>
+<p>A batch of 16 rows per weight load amortises that read across the batch, so throughput rises sublinearly with concurrency rather than linearly.</p>
 <h3 id="how-speculative-decoding-works">How speculative decoding works</h3>
-<p>Speculative decoding reduces the number of decode steps rather than the cost of each one. A cheap drafter guesses several tokens ahead. The target model checks all of them in one forward pass. The drafter can be a smaller model from the same family, a set of auxiliary heads, or a separate network trained for the job. It generates k candidate tokens autoregressively with its own weights. The drafter’s own decode is also bandwidth-bound, but its weights are smaller, so it usually runs faster than the target. The target model then runs a forward pass over the prompt plus the k candidates. Because attention is causal, the target’s logits at position i are conditioned on tokens up to and including i; the distribution used to score the draft token at position i is therefore conditioned only on the tokens before i.</p>
+<p>Speculative decoding reduces the number of decode steps rather than the cost of each one. A cheap drafter guesses several tokens ahead. The target model checks all of them in one forward pass.</p>
 
 <figure class="chapter-figure" data-fig-id="draft-verify-round">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="One speculative round: draft, verify, accept, emit">
@@ -573,20 +632,27 @@ Exactness: a token drafted with probability q and target probability p is emitte
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to walk one draft-and-verify round.", "steps": [{"label": "The drafter proposes k = 4 tokens, x1 to x4, at t_d each. Its own decode is bandwidth-bound too, but its weights are smaller, so it runs faster than the target.", "highlight": ["draft"]}, {"label": "The target scores all four positions in one forward pass. The kernel loads each weight matrix once and multiplies it by a k-row activation matrix, so weight traffic matches a one-token decode while arithmetic grows by roughly k = 4.", "highlight": ["draft", "verify"]}, {"label": "Accept left to right with probability min(1, p/q). A token the target believes in at least as much as the draft is always kept; otherwise it survives only part of the time.", "highlight": ["draft", "verify", "accept"]}, {"label": "At the first rejection, sample the residual proportional to max(0, p - q) and stop. The accepted mass and the residual mass add up to p exactly, so the output stays target-distributed.", "highlight": ["draft", "verify", "accept", "residual"]}, {"label": "Emit the accepted prefix plus one replacement or bonus token: between 1 and k + 1 = 5 tokens per round. Rejected drafts have their KV entries truncated to the accepted prefix length.", "highlight": ["draft", "verify", "accept", "residual", "emit"]}]}</script>
 </figure>
 
+<p>The drafter can be a smaller model from the same family, a set of auxiliary heads, or a separate network trained for the job. It generates k candidate tokens autoregressively with its own weights. The drafter’s own decode is also bandwidth-bound, but its weights are smaller, so it usually runs faster than the target.</p>
+<p>The target model then runs a forward pass over the prompt plus the k candidates. Because attention is causal, the target’s logits at position i are conditioned on tokens up to and including i; the distribution used to score the draft token at position i is therefore conditioned only on the tokens before i.</p>
 <p>One pass gives a target distribution for every draft position at once. The target scores candidates. It does not generate them.</p>
 <h3 id="the-verification-pass-is-a-batched-gemm">The verification pass is a batched GEMM</h3>
-<p>A verification pass over k draft tokens is a batched GEMM. The kernel loads each weight matrix once and multiplies it by a k-row activation matrix. Weight traffic is the same as a one-token decode step. Arithmetic grows by roughly k. Attention and KV writes also grow by k. For each draft token, the target computes attention over the prompt and all preceding draft tokens (acceptance is decided after the pass; KV entries for rejected drafts are discarded), then writes a key and value vector per layer. At a 100,000-token context, attention over the context is a real term. A k=4 pass does four rows of attention over 100,000 keys per layer plus four KV writes. The wall-clock cost is one weight stream plus that attention and write work.</p>
+<p>A verification pass over k draft tokens is a batched GEMM. The kernel loads each weight matrix once and multiplies it by a k-row activation matrix. Weight traffic is the same as a one-token decode step. Arithmetic grows by roughly k. Attention and KV writes also grow by k.</p>
+<p>For each draft token, the target computes attention over the prompt and all preceding draft tokens (acceptance is decided after the pass; KV entries for rejected drafts are discarded), then writes a key and value vector per layer.</p>
+<p>At a 100,000-token context, attention over the context is a real term. A k=4 pass does four rows of attention over 100,000 keys per layer plus four KV writes. The wall-clock cost is one weight stream plus that attention and write work.</p>
 <p>It is about one decode step only when the extra k-row attention and KV-write work is small compared with the weight stream, that is, when context length is short relative to model size, not merely when k is small relative to context. At long context the verification pass costs more than the weight stream alone, and the speedup shrinks.</p>
 <h3 id="the-acceptance-rule-and-its-exactness-proof">The acceptance rule and its exactness proof</h3>
-<p>The verifier walks the draft left to right. Let q(x) be the probability the draft assigned to token x, and let p(x) be the probability the target assigns to that same token. The draft samples x from q. The verifier accepts x with probability min(1, p(x)/q(x)). If p is at least q, the token is always accepted. If p is smaller than q, the token is accepted only part of the time, in proportion to how much the target believes in it relative to the draft. When the verifier rejects a token, it samples a replacement from the residual distribution proportional to max(0, p(x) - q(x)). The accepted mass and the residual mass add up to p exactly. The accepted branch contributes min(q(x), p(x)). The reject probability is R = Σ_y max(0, q(y) - p(y)).</p>
-<p>Since Σ p = Σ q = 1, R equals Z = Σ_y max(0, p(y) - q(y)). The reject branch contributes R times the normalized residual, which is max(0, p(x) - q(x)). The sum is min(p(x), q(x)) + max(0, p(x) - q(x)) = p(x). That is the exactness proof for one token.</p>
-<p>Let the vocabulary have three tokens A, B, C. Let q = (0.5, 0.3, 0.2) and p = (0.2, 0.5, 0.3). The draft samples A with probability 0.5. The target assigns A probability 0.2, so the accept probability is min(1, 0.2/0.5) = 0.4. If the draft samples A and the verifier rejects it, the residual is max(0, p - q) = (0, 0.2, 0.1). The normalizer is Z = 0.3, so the normalized residual is (0, 2/3, 1/3). The verifier samples B with probability 2/3 or C with probability 1/3. The output probabilities are A: 0.5 × 0.4 = 0.2; B: 0.3 × 1 + 0.5 × 0.6 × (2/3) = 0.3 + 0.2 = 0.5; C: 0.2 × 1 + 0.5 × 0.6 × (1/3) = 0.2 + 0.1 = 0.3. The output distribution is p.</p>
+<p>The verifier walks the draft left to right. Let q(x) be the probability the draft assigned to token x, and let p(x) be the probability the target assigns to that same token. The draft samples x from q. The verifier accepts x with probability min(1, p(x)/q(x)).</p>
+<p>If p is at least q, the token is always accepted. If p is smaller than q, the token is accepted only part of the time, in proportion to how much the target believes in it relative to the draft. When the verifier rejects a token, it samples a replacement from the residual distribution proportional to max(0, p(x) - q(x)).</p>
+<p>The accepted mass and the residual mass add up to p exactly. The accepted branch contributes min(q(x), p(x)). The reject probability is R = Σ_y max(0, q(y) - p(y)). Since Σ p = Σ q = 1, R equals Z = Σ_y max(0, p(y) - q(y)). The reject branch contributes R times the normalized residual, which is max(0, p(x) - q(x)). The sum is min(p(x), q(x)) + max(0, p(x) - q(x)) = p(x). That is the exactness proof for one token.</p>
+<p>Let the vocabulary have three tokens A, B, C. Let q = (0.5, 0.3, 0.2) and p = (0.2, 0.5, 0.3). The draft samples A with probability 0.5. The target assigns A probability 0.2, so the accept probability is min(1, 0.2/0.5) = 0.4.</p>
+<p>If the draft samples A and the verifier rejects it, the residual is max(0, p - q) = (0, 0.2, 0.1). The normalizer is Z = 0.3, so the normalized residual is (0, 2/3, 1/3). The verifier samples B with probability 2/3 or C with probability 1/3.</p>
+<p>The output probabilities are A: 0.5 × 0.4 = 0.2; B: 0.3 × 1 + 0.5 × 0.6 × (2/3) = 0.3 + 0.2 = 0.5; C: 0.2 × 1 + 0.5 × 0.6 × (1/3) = 0.2 + 0.1 = 0.3. The output distribution is p.</p>
 <p>To implement this, compute p and q over the vocabulary, draw u from Uniform(0,1), accept if u ≤ min(1, p(x)/q(x)); otherwise compute r_i = max(0, p_i - q_i), sum Z, and draw from r/Z.</p>
 <p>Temperature and top-p need care. Apply temperature and top-p to p and q before the ratio. The q in the ratio must be the draft’s actual sampling distribution after its own temperature and top-p. Different truncation does not break exactness, provided q is the draft’s actual post-truncation distribution and p is the target’s post-truncation distribution; it only changes the acceptance rate. The residual must be over the target’s support. A token that the target’s top-p sets to zero can still appear in the draft, and the verifier will reject it with probability one.</p>
-<p>For k &gt; 1, apply the same rule left to right. Conditional on the accepted prefix, the draft’s next-token distribution q_i and the target’s p_i are the distributions at that position. The single-token argument says the next output token is distributed as p_i. If token i is rejected, the procedure samples from the residual and stops. Later draft tokens are discarded because they were conditioned on a token the target would not have produced. If all k pass, the target samples one bonus token from p_{k+1}. By induction on positions, each output token conditional on the prior output is target-distributed. The joint distribution of the output prefix is the target’s autoregressive distribution. This is the theorem in Leviathan et al. “Fast Inference from Transformers via Speculative Decoding,” ICML 2023, and Chen et al. “Accelerating Large Language Model Decoding with Speculative Sampling,” arXiv 2302.01318, 2023. Both prove exactness, not approximation.</p>
-<p>The target model remains the authority. The drafter only supplies candidates.</p>
+<p>For k &gt; 1, apply the same rule left to right. Conditional on the accepted prefix, the draft’s next-token distribution q_i and the target’s p_i are the distributions at that position. The single-token argument says the next output token is distributed as p_i. If token i is rejected, the procedure samples from the residual and stops. Later draft tokens are discarded because they were conditioned on a token the target would not have produced.</p>
+<p>If all k pass, the target samples one bonus token from p_{k+1}. By induction on positions, each output token conditional on the prior output is target-distributed. The joint distribution of the output prefix is the target’s autoregressive distribution. This is the theorem in Leviathan et al. “Fast Inference from Transformers via Speculative Decoding,” ICML 2023, and Chen et al. “Accelerating Large Language Model Decoding with Speculative Sampling,” arXiv 2302.01318, 2023. Both prove exactness, not approximation. The target model remains the authority. The drafter only supplies candidates.</p>
 <h3 id="the-arithmetic-of-the-speedup">The arithmetic of the speedup</h3>
-<p>If acceptance is independent with probability α, the expected number of output tokens per round is E = 1 + α + α^2 + … + α^k = (1 - α^{k+1}) / (1 - α). Let t_d be draft time per token, t_v verification time for k tokens, and t_t baseline target decode time per token. Round time is k t_d + t_v. Speedup over target decode is E t_t / (k t_d + t_v). With k = 4, α = 0.7, t_d = 0.2 t_t, and t_v = 1.0 t_t, E = 1 + 0.7 + 0.49 + 0.343 + 0.2401 = 2.7731. Round time is 4 × 0.2 t_t + 1.0 t_t = 1.8 t_t. Speedup is 2.7731 / 1.8 = 1.54. A faster drafter with α = 0.3 and t_d = 0.05 t_t gives E = 1 + 0.3 + 0.09 + 0.027 + 0.0081 = 1.4251.</p>
+<p>If acceptance is independent with probability α, the expected number of output tokens per round is E = 1 + α + α^2 + … + α^k = (1 - α^{k+1}) / (1 - α). Let t_d be draft time per token, t_v verification time for k tokens, and t_t baseline target decode time per token. Round time is k t_d + t_v. Speedup over target decode is E t_t / (k t_d + t_v).</p>
 
 <figure class="chapter-figure" data-fig-id="speculation-speedup-bars">
 <div class="fig-scroll" tabindex="0" role="group" aria-label="Acceptance alone does not decide the speedup">
@@ -608,19 +674,31 @@ Each bar is the formula in the chapter: E = (1 − α^{k+1}) / (1 − α) over t
 <script type="application/json" class="fig-anim">{"mode": "step", "interval": 1600, "intro": "Press Play or Next to price three drafters against the same verification pass.", "steps": [{"label": "Expected tokens per round are E = 1 + α + α^2 + ... + α^k = (1 - α^(k+1))/(1 - α). With k = 4 and α = 0.7 that is 1 + 0.7 + 0.49 + 0.343 + 0.2401 = 2.7731.", "highlight": ["b-alpha07"]}, {"label": "Round time is k·t_d + t_v = 4 x 0.2 t_t + 1.0 t_t = 1.8 t_t, so speedup is 2.7731/1.8 = 1.54x.", "highlight": ["b-alpha07"]}, {"label": "A faster drafter at α = 0.3 and t_d = 0.05 t_t gives E = 1.4251 over a round of 4 x 0.05 t_t + 1.0 t_t = 1.2 t_t, so speedup is 1.4251/1.2 = 1.19x. It loses to the slower, higher-acceptance drafter.", "highlight": ["b-alpha07", "b-alpha03"]}, {"label": "At t_v = 1.2 t_t and α = 0.1, E = 1.1111 over a round of 1.24 t_t gives 0.896x. Verification costs more than the round saves, so this drafter loses to no speculation at all.", "highlight": ["b-alpha07", "b-alpha03", "b-alpha01"]}]}</script>
 </figure>
 
-<p>Round time is 4 × 0.05 t_t + 1.0 t_t = 1.2 t_t. Speedup is 1.4251 / 1.2 = 1.19. The faster drafter loses to the slower, higher-acceptance drafter. If t_v = 1.2 t_t and α = 0.1, E = 1.1111 and round time is 1.24 t_t, so speedup is 0.896. That drafter loses to no speculation at all. k follows from this formula: increase it while α^k remains high and k t_d stays small relative to t_v. If acceptance decays with k, a smaller k wins. Choose the drafter by measured end-to-end speedup on your traffic, since acceptance, draft time, k, and verification time interact; high acceptance is a strong signal but not sufficient by itself. A drafter with higher α but slower t_d can win when t_v is large. Measure α on your traffic, not paper numbers.</p>
-<p>A round that accepts only one token has two cases. If the verifier rejects the first draft token, the round outputs one token, the replacement. That round bought one token and paid draft plus verification, so it loses ground. If it accepts the first token and rejects the second, the round outputs two tokens, the accepted first plus the residual second. That round bought two tokens for one verification pass. The accounting is prefix length plus one replacement or bonus.</p>
-<p>The verification pass writes KV entries for draft tokens. If token i is rejected, entries for i and later are discarded. The cache truncates to the accepted prefix length. If all k pass, the bonus token is sampled from the final logits, but its KV entry is not written during verification; it must be computed in a later forward pass. The cache after the round holds the accepted draft prefix. Tree verification needs branch-aware rollback. Keep the KV entries on the accepted path and free the rest.</p>
+<p>With k = 4, α = 0.7, t_d = 0.2 t_t, and t_v = 1.0 t_t, E = 1 + 0.7 + 0.49 + 0.343 + 0.2401 = 2.7731. Round time is 4 × 0.2 t_t + 1.0 t_t = 1.8 t_t. Speedup is 2.7731 / 1.8 = 1.54.</p>
+<p>A faster drafter with α = 0.3 and t_d = 0.05 t_t gives E = 1 + 0.3 + 0.09 + 0.027 + 0.0081 = 1.4251. Round time is 4 × 0.05 t_t + 1.0 t_t = 1.2 t_t. Speedup is 1.4251 / 1.2 = 1.19. The faster drafter loses to the slower, higher-acceptance drafter.</p>
+<p>If t_v = 1.2 t_t and α = 0.1, E = 1.1111 and round time is 1.24 t_t, so speedup is 0.896. That drafter loses to no speculation at all.</p>
+<p>k follows from this formula: increase it while α^k remains high and k t_d stays small relative to t_v. If acceptance decays with k, a smaller k wins. Choose the drafter by measured end-to-end speedup on your traffic, since acceptance, draft time, k, and verification time interact; high acceptance is a strong signal but not sufficient by itself. A drafter with higher α but slower t_d can win when t_v is large. Measure α on your traffic, not paper numbers.</p>
+<p>A round that accepts only one token has two cases. If the verifier rejects the first draft token, the round outputs one token, the replacement. That round bought one token and paid draft plus verification, so it loses ground.</p>
+<p>If it accepts the first token and rejects the second, the round outputs two tokens, the accepted first plus the residual second. That round bought two tokens for one verification pass. The accounting is prefix length plus one replacement or bonus.</p>
+<p>The verification pass writes KV entries for draft tokens. If token i is rejected, entries for i and later are discarded. The cache truncates to the accepted prefix length.</p>
+<p>If all k pass, the bonus token is sampled from the final logits, but its KV entry is not written during verification; it must be computed in a later forward pass. The cache after the round holds the accepted draft prefix. Tree verification needs branch-aware rollback. Keep the KV entries on the accepted path and free the rest.</p>
 <h3 id="drafting-with-heads-trees-and-features">Drafting with heads, trees, and features</h3>
-<p>Medusa, from Cai et al. “Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads,” arXiv 2401.10774, 2024, removed the separate draft model. It attaches several decoding heads to the target model’s final hidden state. Each head predicts a token at a different offset. One head predicts the next token, another predicts the token after that, and so on. At inference, the heads produce a tree of candidate continuations. A tree attention mask lets the target model verify all branches in one pass. The heads are trained with cross-entropy against the ground-truth next tokens from the training data, using the frozen target model’s hidden states as input; conditioning on those hidden states lets them approximate the target model’s continuation distribution rather than a separate draft model’s.</p>
-<p>A draft tree with root prompt and four draft positions has token A at position 1, B as a child of A at position 2, C as a child of A at position 3, and D as a child of the root at position 4. The attention mask rows for the four draft positions are row 1: 1 0 0 0; row 2: 1 1 0 0; row 3: 1 0 1 0; row 4: 0 0 0 1. Every row also attends the prompt. Row 2 attends A and B. Row 3 attends A and C. Row 4 attends D only. The mask is a lower-triangular pattern on each branch, with zeros across sibling branches. The kernel computes A once and shares its KV entry between the B and C branches.</p>
+<p>Medusa, from Cai et al. “Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads,” arXiv 2401.10774, 2024, removed the separate draft model. It attaches several decoding heads to the target model’s final hidden state. Each head predicts a token at a different offset. One head predicts the next token, another predicts the token after that, and so on.</p>
+<p>At inference, the heads produce a tree of candidate continuations. A tree attention mask lets the target model verify all branches in one pass. The heads are trained with cross-entropy against the ground-truth next tokens from the training data, using the frozen target model’s hidden states as input; conditioning on those hidden states lets them approximate the target model’s continuation distribution rather than a separate draft model’s.</p>
+<p>A draft tree with root prompt and four draft positions has token A at position 1, B as a child of A at position 2, C as a child of A at position 3, and D as a child of the root at position 4. The attention mask rows for the four draft positions are:</p>
+<ul><li>row 1: 1 0 0 0</li><li>row 2: 1 1 0 0</li><li>row 3: 1 0 1 0</li><li>row 4: 0 0 0 1</li></ul>
+<p>Every row also attends the prompt. Row 2 attends A and B. Row 3 attends A and C. Row 4 attends D only. The mask is a lower-triangular pattern on each branch, with zeros across sibling branches. The kernel computes A once and shares its KV entry between the B and C branches.</p>
 <p>After verification, if B is accepted and C and D are rejected, the cache keeps prompt, A, B and frees C, D. That is branch dedup plus rollback.</p>
-<p>EAGLE, from Li et al. “EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty,” arXiv 2401.15077, 2024, drafts at the feature level. The draft model takes the target model’s hidden state at position t together with the embedding of the next token, and predicts the hidden state at t+1. The target’s LM head converts that predicted state to a token distribution. Training minimizes a regression loss against the target’s hidden states, with a token-level cross-entropy term. A sampled token ID is a single choice from a distribution. The hidden state that produced it contains the context that shaped the choice. Drafting from features gives the drafter a richer signal, and that can raise acceptance. EAGLE’s draft model is still small, but it operates in the target model’s feature space rather than in vocabulary space.</p>
-<p>Multi-token prediction trains the capability into the model itself. Gloeckle et al. “Better &amp; Faster Large Language Models via Multi-token Prediction,” arXiv 2404.19737, 2024, showed that auxiliary heads predicting several future tokens improve training. DeepSeek-V3, “DeepSeek-V3 Technical Report,” arXiv 2412.19437, 2024, built multi-token prediction modules into pretraining. With heads at offsets 1, 2, and 3, head 1 predicts token t+1 from hidden state h_t. Head 2 predicts t+2 from h_t and the embedding of t+1. Head 3 predicts t+3 from h_t and the embeddings of t+1 and t+2. The heads share the embedding and output head. Training adds cross-entropy at each offset to the main next-token loss. At inference, those heads draft a chain and the target verifies it. There is no separate small model to train or load. The target model’s own weights produce the draft, and the same weights verify it.</p>
-<p>Joint training gives the heads the target’s own distribution, which can raise acceptance.</p>
+<p>EAGLE, from Li et al. “EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty,” arXiv 2401.15077, 2024, drafts at the feature level. The draft model takes the target model’s hidden state at position t together with the embedding of the next token, and predicts the hidden state at t+1. The target’s LM head converts that predicted state to a token distribution.</p>
+<p>Training minimizes a regression loss against the target’s hidden states, with a token-level cross-entropy term. A sampled token ID is a single choice from a distribution. The hidden state that produced it contains the context that shaped the choice. Drafting from features gives the drafter a richer signal, and that can raise acceptance. EAGLE’s draft model is still small, but it operates in the target model’s feature space rather than in vocabulary space.</p>
+<p>Multi-token prediction trains the capability into the model itself. Gloeckle et al. “Better &amp; Faster Large Language Models via Multi-token Prediction,” arXiv 2404.19737, 2024, showed that auxiliary heads predicting several future tokens improve training. DeepSeek-V3, “DeepSeek-V3 Technical Report,” arXiv 2412.19437, 2024, built multi-token prediction modules into pretraining.</p>
+<p>With heads at offsets 1, 2, and 3, head 1 predicts token t+1 from hidden state h_t. Head 2 predicts t+2 from h_t and the embedding of t+1. Head 3 predicts t+3 from h_t and the embeddings of t+1 and t+2. The heads share the embedding and output head. Training adds cross-entropy at each offset to the main next-token loss. At inference, those heads draft a chain and the target verifies it.</p>
+<p>There is no separate small model to train or load. The target model’s own weights produce the draft, and the same weights verify it. Joint training gives the heads the target’s own distribution, which can raise acceptance.</p>
 <h3 id="what-acceptance-rates-look-like-in-practice">What acceptance rates look like in practice</h3>
-<p>Reported acceptance rates vary widely with the drafter, the sampling settings, and the traffic. A draft model trained on the same data as the target and sampling at the same temperature can reach acceptance well above half on ordinary prose; a generic small model asked to continue another model's distribution does worse, and highly open-ended prompts do worse still. Papers in this area typically report acceptance per draft position rather than a single number, because acceptance decays as the draft chain lengthens: the first drafted token is usually right, the fourth is often not. That decay is why k is usually small, and why a drafter trained to match the target's distribution beats a larger generic one.</p>
-<p>The number to optimise is end-to-end speedup on your own traffic, not acceptance on someone else's benchmark. Measure acceptance at the k you intend to use, with your temperature and top-p, and multiply by the draft cost. A faster drafter that is accepted less often can lose ground, because the target pass is the expensive unit. Draft cost enters the break-even at every acceptance level. The speedup is roughly the accepted tokens per target pass divided by 1 + k·c, where c is the drafter's cost per token as a fraction of the target's decode step.</p>
+<p>Reported acceptance rates vary widely with the drafter, the sampling settings, and the traffic. A draft model trained on the same data as the target and sampling at the same temperature can reach acceptance well above half on ordinary prose; a generic small model asked to continue another model's distribution does worse, and highly open-ended prompts do worse still.</p>
+<p>Papers in this area typically report acceptance per draft position rather than a single number, because acceptance decays as the draft chain lengthens: the first drafted token is usually right, the fourth is often not. That decay is why k is usually small, and why a drafter trained to match the target's distribution beats a larger generic one.</p>
+<p>The number to optimise is end-to-end speedup on your own traffic, not acceptance on someone else's benchmark. Measure acceptance at the k you intend to use, with your temperature and top-p, and multiply by the draft cost. A faster drafter that is accepted less often can lose ground, because the target pass is the expensive unit.</p>
+<p>Draft cost enters the break-even at every acceptance level. The speedup is roughly the accepted tokens per target pass divided by 1 + k·c, where c is the drafter's cost per token as a fraction of the target's decode step.</p>
 <p>The first thing to measure before enabling speculation is a per-k verification kernel timing at your real context length. Without it, acceptance and concurrency are guesses about the payoff rather than bounds on it.</p>
 </article>
 
@@ -639,6 +717,18 @@ Each bar is the formula in the chapter: E = (1 − α^{k+1}) / (1 − α) over t
 </section>
 
 
+
+<section class="guide" aria-labelledby="guide-title-25-speculative">
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-25-speculative">You can now explain</h2>
+  </div>
+  <ul class="can-explain"><li>Why speculative decoding targets the number of decode steps rather than the cost of one step.</li><li>How the acceptance rule works and why it preserves the target distribution exactly.</li><li>How acceptance rate, draft cost, k, and verification time determine the speedup.</li></ul>
+  <h3>Check yourself</h3>
+  <details class="guide-q"><summary>Why is the acceptance rule exact rather than approximate?</summary><p>The accepted branch contributes min(q(x), p(x)) and the rejected branch contributes the residual max(0, p(x) - q(x)). Since the residual mass is normalized by Z = R, the two branches add to p(x) for every token.</p></details><details class="guide-q"><summary>In the chapter's worked example, what is the speedup for k = 4, α = 0.7, t_d = 0.2 t_t, and t_v = 1.0 t_t?</summary><p>E = 2.7731 and the round time is 1.8 t_t, so the speedup is 2.7731 / 1.8 = 1.54. That beats the faster, lower-acceptance drafter, whose speedup is 1.19.</p></details>
+</section>
+
+
 <nav class="chapter-nav" aria-label="Previous and next chapter">
 <a href="24-sampling.html"><span class="dir">Previous</span>Temperature, top-k, top-p, and what each one does</a><a class="next" href="26-prefill-decode.html"><span class="dir">Next</span>Two regimes in one machine</a>
 </nav>
@@ -646,7 +736,7 @@ Each bar is the formula in the chapter: E = (1 − α^{k+1}) / (1 − α) over t
 </div>
 <aside class="chapter-rail" aria-label="In this chapter">
 <h2>In this chapter</h2>
-<ul><li><a href="#how-speculative-decoding-works" title="How speculative decoding works">How speculative decoding works</a></li><li><a href="#the-verification-pass-is-a-batched-gemm" title="The verification pass is a batched GEMM">The verification pass is a batched GEMM</a></li><li><a href="#the-acceptance-rule-and-its-exactness-proof" title="The acceptance rule and its exactness proof">The acceptance rule and its exactness proof</a></li><li><a href="#the-arithmetic-of-the-speedup" title="The arithmetic of the speedup">The arithmetic of the speedup</a></li><li><a href="#drafting-with-heads-trees-and-features" title="Drafting with heads, trees, and features">Drafting with heads, trees, and features</a></li><li><a href="#what-acceptance-rates-look-like-in-practice" title="What acceptance rates look like in practice">What acceptance rates look like in practice</a></li></ul>
+<ul><li><a href="#how-speculative-decoding-works" title="How speculative decoding works">How speculative decoding works</a></li><li><a href="#the-verification-pass-is-a-batched-gemm" title="The verification pass is a batched GEMM">The verification pass is a batched GEMM</a></li><li><a href="#the-acceptance-rule-and-its-exactness-proof" title="The acceptance rule and its exactness proof">The acceptance rule and its exactness proof</a></li><li><a href="#the-arithmetic-of-the-speedup" title="The arithmetic of the speedup">The arithmetic of the speedup</a></li><li><a href="#drafting-with-heads-trees-and-features" title="Drafting with heads, trees, and features">Drafting with heads, trees, and features</a></li><li><a href="#what-acceptance-rates-look-like-in-practice" title="What acceptance rates look like in practice">What acceptance rates look like in practice</a></li><li><a href="#guide-title-25-speculative" class="toc-guide" title="Study guide">Study guide</a></li></ul>
 <p class="progress"><span id="read-pct">Read 0%</span><span class="bar"><span id="read-bar"></span></span></p>
 </aside>
 </div>
