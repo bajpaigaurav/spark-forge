@@ -1,7 +1,7 @@
-# seeded defect: appended numeric claim 999,999 bytes to a guide answer absent from chapter 01 (must fail: invariant)
+# seeded defect: appended numeric token 12 to a 01-tokens guide answer; 12 occurs only inside a larger number in the chapter (must fail: invariant)
 # command: python3 verify/check_guides.py --kind invariant
-# run in a throwaway copy: /tmp/revamp/final-red-def2-T8gzhk
+# run in a throwaway copy: /tmp/revamp/final-red-invariant-def-E7NaZC
 == invariant ==
 LEVEL: exhaustive
-  - 01-tokens: numeric token 999,999 is not in the chapter (from 'How byte-pair encoding compresses a corpus into an ordered merge list that becom')
+  - 01-tokens: numeric token 12 is not in the chapter (from 'How byte-pair encoding compresses a corpus into an ordered merge list that becom')
 FAIL invariant: 213 numeric tokens all present in their chapters; 31 chapter files unchanged

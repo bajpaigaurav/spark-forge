@@ -438,19 +438,24 @@ def load_guides():
     return json.load(open(GUIDES, encoding="utf-8"))
 
 
+def guide_has_content(g):
+    """True when a guide record has content that guide_section will render."""
+    if not isinstance(g, dict):
+        return False
+    return bool(g.get("can_explain") or g.get("check"))
+
+
 def guide_section(cid, guides):
     """One chapter's 'You can now explain' list and 'Check yourself' questions.
 
     Everything from guides.json is escaped. Native details elements carry the
-    answers, so the block reads with JavaScript off and prints with the page.
+    answers, so the block reads with JavaScript off.
     """
     g = guides.get(cid)
-    if not g:
+    if not guide_has_content(g):
         return ""
     items = g.get("can_explain") or []
     checks = g.get("check") or []
-    if not items and not checks:
-        return ""
     item_html = "".join(f"<li>{esc(x)}</li>" for x in items)
     check_parts = []
     for c in checks:
@@ -2006,10 +2011,10 @@ time. The prose is the model's. The shape of the thing is not.</p>
         prose_html = place_figures(prose_html, c["id"], headings)
         BOOK["current"] = c["id"]
         toc_headings = headings
-        if guides.get(c["id"]):
+        if guide_has_content(guides.get(c["id"])):
             toc_headings = headings + [("Study guide", f"guide-title-{c['id']}")]
         chapter_rail = ""
-        if len(headings) >= 3:
+        if len(toc_headings) >= 3:
             links = "".join(
                 f'<li>{_toc_anchor(t, sid)}</li>' for t, sid in toc_headings
             )

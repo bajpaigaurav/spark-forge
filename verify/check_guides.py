@@ -133,6 +133,8 @@ def check_transition(root):
             errs.append(f"{cid}: guide_section is not idempotent")
     if build.guide_section("__no_such_chapter__", guides) != "":
         errs.append("guide_section must return an empty string for a chapter without a record")
+    if build.guide_section("01-tokens", {"01-tokens": {"can_explain": [], "check": []}}) != "":
+        errs.append("guide_section must return an empty string for an empty guide record")
     p1 = subprocess.run([sys.executable, "build.py"], cwd=root, capture_output=True, text=True)
     h1 = chapter_hashes(root)
     if p1.returncode != 0:
@@ -146,7 +148,7 @@ def check_transition(root):
     elif h1 != h2:
         errs.append("two builds produced different chapter pages")
     return emit("transition", "exhaustive", not errs,
-                f"{renders} guide renders, missing-record guard, two builds {len(h1)} pages identical",
+                f"{renders} guide renders, missing-record and empty-record guards, two builds {len(h1)} pages identical",
                 errs)
 
 
@@ -253,6 +255,18 @@ def check_postcondition(root):
                 errs)
 
 
+def number_present(tok, txt, txt_nocomma):
+    """True when a numeric token appears as a number, not inside a larger one."""
+    tok = tok.strip(",")
+    tok_nc = tok.replace(",", "")
+    before = r"(?<![\d.])"
+    after = r"(?!\d|\.\d)"
+    return bool(
+        re.search(before + re.escape(tok) + after, txt)
+        or re.search(before + re.escape(tok_nc) + after, txt_nocomma)
+    )
+
+
 def check_invariant(root):
     pub = published(root)
     guides = guides_for(root)
@@ -275,7 +289,7 @@ def check_invariant(root):
         for s in strings:
             for tok in ITEM_RE.findall(s):
                 tokens += 1
-                if tok not in txt and tok.replace(",", "") not in txt_nocomma:
+                if not number_present(tok, txt, txt_nocomma):
                     missing.append((cid, tok, s[:80]))
         build.guide_section(cid, guides)
     after = {p.name: p.read_bytes() for p in sorted(chapter_dir.glob("*.md"))}
