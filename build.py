@@ -461,7 +461,10 @@ def guide_section(cid, guides):
     check_html = "".join(check_parts)
     return f"""
 <section class="guide" aria-labelledby="guide-title-{esc(cid)}">
-  <h2 id="guide-title-{esc(cid)}">You can now explain</h2>
+  <div class="guide-head">
+    <p class="guide-eyebrow">Study guide</p>
+    <h2 id="guide-title-{esc(cid)}">You can now explain</h2>
+  </div>
   <ul class="can-explain">{item_html}</ul>
   <h3>Check yourself</h3>
   {check_html}
@@ -887,10 +890,13 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 40rem) { .provenance table { min-width: 26rem; } }
 
 /* ---- chapter guide: recall check at the end ---- */
-.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); max-width: var(--read-measure); }
-.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0 0 var(--space-sm); }
-.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 1.1rem; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
-.guide .can-explain li { margin: 0 0 var(--space-2xs); }
+.guide { margin: var(--space-2xl) 0 0; padding: var(--space-lg); background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-bar) solid var(--color-accent); max-width: var(--read-measure); }
+.guide-head { margin: 0 0 var(--space-md); }
+.guide-eyebrow { font-family: var(--font-outlier); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent); margin: 0 0 var(--space-2xs); }
+.guide h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-ink); margin: 0; }
+.guide .can-explain { margin: 0 0 var(--space-lg); padding-left: 0; list-style: none; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .can-explain li { position: relative; margin: 0 0 var(--space-xs); padding-left: 1.4rem; }
+.guide .can-explain li::before { content: ""; position: absolute; left: 0.1rem; top: 0.32em; width: 0.45em; height: 0.8em; border-right: 2px solid var(--color-accent); border-bottom: 2px solid var(--color-accent); transform: rotate(45deg); }
 .guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
 .guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
 .guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
