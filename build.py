@@ -73,6 +73,11 @@ def esc(s):
     return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
+def attr_esc(s):
+    """Escape a value placed inside a quoted HTML attribute."""
+    return esc(s).replace('"', "&quot;").replace("'", "&#x27;")
+
+
 # ---- math ----
 #
 # The chapters carry LaTeX inline: \( ... \) and $ ... $. Nothing rendered it,
@@ -442,11 +447,18 @@ def guide_section(cid, guides):
     if not items and not checks:
         return ""
     item_html = "".join(f"<li>{esc(x)}</li>" for x in items)
-    check_html = "".join(
-        f'<details class="guide-q"><summary>{esc(c.get("q", ""))}</summary>'
-        f'<p>{esc(c.get("a", ""))}</p></details>'
-        for c in checks
-    )
+    check_parts = []
+    for c in checks:
+        link = c.get("link")
+        link_html = (
+            f'<a class="guide-link" href="{attr_esc(link)}">Open the interactive</a>'
+            if link else ""
+        )
+        check_parts.append(
+            f'<details class="guide-q"><summary>{esc(c.get("q", ""))}</summary>'
+            f'<p>{esc(c.get("a", ""))}</p>{link_html}</details>'
+        )
+    check_html = "".join(check_parts)
     return f"""
 <section class="guide" aria-labelledby="guide-title-{esc(cid)}">
   <h2 id="guide-title-{esc(cid)}">You can now explain</h2>
@@ -888,6 +900,9 @@ button, input, select, textarea { font: inherit; }
 .guide details[open] summary::before { content: "−"; }
 .guide summary:hover { color: var(--color-accent); }
 .guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
+.guide .guide-link { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.guide .guide-link::after { content: " →"; }
+.guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 40rem) { .guide { padding: var(--space-md); } }
 

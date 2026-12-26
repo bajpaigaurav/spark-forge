@@ -8,7 +8,8 @@
     "check": [
       {
         "q": "In the small corpus, l o and o w both occur eight times. What is rank 0, and what decides the tie?",
-        "a": "Rank 0 is l o to lo. A deterministic tie-break such as lexicographic order picks it from the tied pairs, and the corpus is rewritten before the next count."
+        "a": "Rank 0 is l o to lo. A deterministic tie-break such as lexicographic order picks it from the tied pairs, and the corpus is rewritten before the next count.",
+        "link": "#token-forest-host"
       },
       {
         "q": "Why can a model get 1234 + 5678 wrong even when it can follow a sentence easily?",
@@ -76,7 +77,8 @@
     "check": [
       {
         "q": "Why does dividing query-key scores by the square root of the key width help training?",
-        "a": "Under unit-variance components, a dot product of width d_k has variance d_k, so scores spread out like the square root of d_k. Dividing by that square root restores unit variance and keeps softmax from saturating into a flat gradient."
+        "a": "Under unit-variance components, a dot product of width d_k has variance d_k, so scores spread out like the square root of d_k. Dividing by that square root restores unit variance and keeps softmax from saturating into a flat gradient.",
+        "link": "#attn-host"
       },
       {
         "q": "Why does attention need a position signal if it already compares every query to every key?",
@@ -93,7 +95,8 @@
     "check": [
       {
         "q": "A head looks at the previous token, but what does it actually write into the residual stream?",
-        "a": "Its attention pattern is filtered through its slice of the output projection W_O. The map shows where the head looks; the write is a learned linear combination of values in the head's column subspace."
+        "a": "Its attention pattern is filtered through its slice of the output projection W_O. The map shows where the head looks; the write is a learned linear combination of values in the head's column subspace.",
+        "link": "#mh-host"
       },
       {
         "q": "Why did eight narrow heads beat one wide head in the two-relation example?",
@@ -165,7 +168,8 @@
       },
       {
         "q": "A model has 80 layers, 8 KV heads, and 128-dimension heads at two bytes per element. How many bytes of KV cache does one position take?",
-        "a": "Use 2 × layers × kv_heads × head_dim × bytes: 2 × 80 × 8 × 128 × 2 = 327,680 bytes per position."
+        "a": "Use 2 × layers × kv_heads × head_dim × bytes: 2 × 80 × 8 × 128 × 2 = 327,680 bytes per position.",
+        "link": "#kv-host"
       }
     ]
   },
