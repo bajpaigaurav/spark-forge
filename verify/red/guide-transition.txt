@@ -1,0 +1,7 @@
+# seeded defect: stamped each chapter page with the build PID so two builds differ (must fail: transition)
+# command: python3 verify/check_guides.py --kind transition
+# run in a throwaway copy: /tmp/revamp/final-red-def2-TYrTyh
+== transition ==
+LEVEL: exhaustive
+  - two builds produced different chapter pages
+FAIL transition: 31 guide renders, missing-record guard, two builds 31 pages identical
