@@ -22,7 +22,9 @@ The 4-bit case is the configuration the rest of the book has been computing with
 
 Tensor parallelism splits each weight matrix by row or by column, so each rank holds half of every matrix rather than half of the layers. For a 70B model at four bits the shard is 35 GB ÷ 2 = 17.5 GB per rank. Each rank reads its own 17.5 GB per decode step and neither reads the other's half.
 
-The split needs agreement at two points per transformer layer, after the attention output projection and after the MLP down-projection. A model with 32 layers therefore runs 2 × 32 = 64 all-reduces per forward pass. Each one moves the activation matrix in bf16 across the cable and blocks both ranks until it lands. At decode the batch is small, so the payload is small and the cost is latency rather than bandwidth. At prefill the matrix has one row per prompt token, so the payload grows with the prompt and the collective becomes a bandwidth problem of its own.
+The split needs agreement at two points per transformer layer, after the attention output projection and after the MLP down-projection. A model with 32 layers therefore runs 2 × 32 = 64 all-reduces per forward pass. Each one moves the activation matrix in bf16 across the cable and blocks both ranks until it lands.
+
+At decode the batch is small, so the payload is small and the cost is latency rather than bandwidth. At prefill the matrix has one row per prompt token, so the payload grows with the prompt and the collective becomes a bandwidth problem of its own.
 
 This is the structural difference between one box and two. On one box the decode step is one read of the weights and nothing else. On two boxes the same step is one read of half the weights plus 64 waits, and no roofline contains those waits.
 
@@ -46,6 +48,12 @@ The third is the fraction of the roof a real kernel reaches. A published bandwid
 
 A 70B model at four bits fits on one box with room to spare. The pair doubles the pool and halves the per-rank weight read. The per-rank roof is 15.6 tokens per second and the aggregate roof is 31.2. A single H100's roof is 95.7, about three times higher. Every one of those figures follows from 273 GB/s, 35 GB and arithmetic printed beside it.
 
-It cannot tell you what the pair will actually do. One configuration, one model size, one precision, and a roofline that is an upper bound rather than a result. The link between the boxes is unspecified. The achieved kernel bandwidth is unspecified. The context length is unspecified. Any of those can move the real number by a factor of two, and none can be filled in from a specification sheet.
+It cannot tell you what the pair will actually do. One configuration, one model size, one precision, and a roofline that is an upper bound rather than a result.
+
+- The link between the boxes is unspecified.
+- The achieved kernel bandwidth is unspecified.
+- The context length is unspecified.
+
+Any of those can move the real number by a factor of two, and none can be filled in from a specification sheet.
 
 What it can do is make a prediction checkable. Run the pair and see something far below 31.2 tokens per second at batch one, and the gap is collectives, kernel efficiency or cache traffic, in that order of likelihood. See something far above it, and one of the inputs is wrong, because a bandwidth roof is a roof.
