@@ -451,7 +451,8 @@ def guide_section(cid, guides):
     for c in checks:
         link = c.get("link")
         link_html = (
-            f'<a class="guide-link" href="{attr_esc(link)}">Open the interactive</a>'
+            f'<a class="guide-link" href="{attr_esc(link)}">Open the interactive'
+            f'<svg class="guide-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>'
             if link else ""
         )
         check_parts.append(
@@ -900,16 +901,21 @@ button, input, select, textarea { font: inherit; }
 .guide h3 { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 var(--space-xs); }
 .guide .guide-q { border-top: var(--rule-hair) solid var(--color-rule); }
 .guide .guide-q:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
-.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; }
+.guide summary { display: flex; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-sm) 0; cursor: pointer; font-family: var(--font-display); font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); list-style: none; transition: color 150ms ease; }
 .guide summary::-webkit-details-marker { display: none; }
 .guide summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-outlier); color: var(--color-accent); }
 .guide details[open] summary::before { content: "−"; }
-.guide summary:hover { color: var(--color-accent); }
+.guide summary:hover, .guide summary:focus-visible { color: var(--color-accent); }
 .guide details p { margin: 0 0 var(--space-sm); padding-left: calc(1ch + var(--space-xs)); font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); max-width: 58ch; }
-.guide .guide-link { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 2px; }
-.guide .guide-link::after { content: " →"; }
+.guide .guide-link { display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; min-height: 44px; margin: 0 0 var(--space-sm) calc(1ch + var(--space-xs)); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-accent-text); font-family: var(--font-display); font-size: var(--text-sm); text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.guide .guide-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
+.guide .guide-link:active { transform: translateY(1px); }
+.guide .guide-link-icon { flex: none; }
 .guide .guide-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .guide summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@keyframes guide-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .guide details[open] > p, .guide details[open] > .guide-link { animation: guide-reveal 180ms cubic-bezier(.2,.8,.2,1) both; } }
+@media (prefers-reduced-motion: reduce) { .guide summary, .guide .guide-link { transition: none; } }
 @media (max-width: 40rem) { .guide { padding: var(--space-md); } }
 
 /* ---- margin rail ---- */
